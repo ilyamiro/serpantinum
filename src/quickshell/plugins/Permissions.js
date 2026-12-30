@@ -12,7 +12,7 @@ var catalogue = [
     { id: "notifications", icon: "󰂚", label: "Notifications", desc: "Read, clear and mute notifications" },
     { id: "clipboard", icon: "󰅍", label: "Clipboard", desc: "Read the clipboard history and copy text" },
     { id: "wallpaper", icon: "󰸉", label: "Wallpaper", desc: "See and change the wallpaper" },
-    { id: "theme-control", icon: "󰏘", label: "Theme control", desc: "Switch theme presets and the Matugen colors" },
+    { id: "theme-control", icon: "󰏘", label: "Theme control", desc: "Switch theme presets, the Matugen colors and the icons in the shell" },
     { id: "power", icon: "󰐥", label: "Power actions", desc: "Lock, suspend, restart, power off and log out" },
     { id: "shell-settings", icon: "󰒓", label: "Shell settings", desc: "Read and change the global shell settings" },
     { id: "ipc", icon: "󰘦", label: "Shell IPC", desc: "Call other IPC targets of the shell" },

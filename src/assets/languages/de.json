@@ -3473,7 +3473,7 @@
       },
       "theme-control": {
         "label": "Designsteuerung",
-        "desc": "Design-Voreinstellungen und Matugen-Farben wechseln"
+        "desc": "Design-Voreinstellungen, Matugen-Farben und die Symbole der Shell wechseln"
       },
       "power": {
         "label": "Energieaktionen",

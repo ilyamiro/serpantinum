@@ -3472,7 +3472,7 @@
       },
       "theme-control": {
         "label": "主题控制",
-        "desc": "切换主题预设和 Matugen 颜色"
+        "desc": "切换主题预设、Matugen 颜色和 Shell 图标"
       },
       "power": {
         "label": "电源操作",

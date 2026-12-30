@@ -3472,7 +3472,7 @@
       },
       "theme-control": {
         "label": "테마 제어",
-        "desc": "테마 프리셋과 Matugen 색상을 전환"
+        "desc": "테마 프리셋, Matugen 색상, 셸 아이콘을 전환"
       },
       "power": {
         "label": "전원 동작",

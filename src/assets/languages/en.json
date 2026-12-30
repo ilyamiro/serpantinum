@@ -3472,7 +3472,7 @@
       },
       "theme-control": {
         "label": "Theme control",
-        "desc": "Switch theme presets and the Matugen colors"
+        "desc": "Switch theme presets, the Matugen colors and the icons in the shell"
       },
       "power": {
         "label": "Power actions",

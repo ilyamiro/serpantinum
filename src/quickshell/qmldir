@@ -78,6 +78,7 @@ singleton FirstLaunch 1.0 singletons/system/FirstLaunch.qml
 singleton WhatsNew 1.0 singletons/system/WhatsNew.qml
 singleton CommunityPresets 1.0 singletons/system/CommunityPresets.qml
 singleton I18n 1.0 singletons/system/I18n.qml
+singleton IconTheme 1.0 singletons/system/IconTheme.qml
 singleton KeyboardLayout 1.0 singletons/system/KeyboardLayout.qml
 CompositorStateBase 1.0 singletons/system/CompositorStateBase.qml
 RefCountedService 1.0 singletons/system/RefCountedService.qml

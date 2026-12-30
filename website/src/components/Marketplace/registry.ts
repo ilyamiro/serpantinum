@@ -50,7 +50,7 @@ export const PERMISSIONS: Record<string, [string, string]> = {
   notifications: ['Notifications', 'Read, clear and mute notifications'],
   clipboard: ['Clipboard', 'Read the clipboard history and copy text'],
   wallpaper: ['Wallpaper', 'See and change the wallpaper'],
-  'theme-control': ['Theme control', 'Switch theme presets and the Matugen colors'],
+  'theme-control': ['Theme control', 'Switch theme presets, the Matugen colors and the icons in the shell'],
   power: ['Power actions', 'Lock, suspend, restart, power off and log out'],
   'shell-settings': ['Shell settings', 'Read and change the global shell settings'],
   ipc: ['Shell IPC', 'Call other IPC targets of the shell'],

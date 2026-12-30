@@ -3472,7 +3472,7 @@
       },
       "theme-control": {
         "label": "Tema denetimi",
-        "desc": "Tema ön ayarlarını ve Matugen renklerini değiştirme"
+        "desc": "Tema ön ayarlarını, Matugen renklerini ve kabuğun simgelerini değiştirme"
       },
       "power": {
         "label": "Güç eylemleri",

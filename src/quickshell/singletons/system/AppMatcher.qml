@@ -135,10 +135,14 @@ Item {
     function iconSource(icon) {
         let ic = String(icon || "");
         if (ic === "") return "";
-        if (ic.startsWith("image://icon/") && ic.indexOf("?") === -1) return ic + "?fallback=" + root.missingIcon;
+        if (ic.startsWith("image://icon/") && ic.indexOf("?") === -1) return root._themeSource(ic.substring("image://icon/".length));
         if (ic.startsWith("file://") || ic.startsWith("image://") || ic.startsWith("http://") || ic.startsWith("https://")) return ic;
         if (ic.startsWith("/")) return Caching.fileUrl(ic);
-        return "image://icon/" + ic.replace(/\.(png|svg|xpm|ico)$/i, "") + "?fallback=" + root.missingIcon;
+        return root._themeSource(ic.replace(/\.(png|svg|xpm|ico)$/i, ""));
+    }
+
+    function _themeSource(name) {
+        return "image://icon/" + IconTheme.resolve(name) + "?fallback=" + root.missingIcon;
     }
 
     function iconMissing(image) {

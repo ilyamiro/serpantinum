@@ -3472,7 +3472,7 @@
       },
       "theme-control": {
         "label": "Sterowanie motywem",
-        "desc": "Przełączanie presetów motywu i kolorów Matugen"
+        "desc": "Przełączanie presetów motywu, kolorów Matugen i ikon powłoki"
       },
       "power": {
         "label": "Akcje zasilania",

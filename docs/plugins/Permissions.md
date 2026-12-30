@@ -32,7 +32,7 @@ They give you the shell's ready-made helpers and tell the user what to expect. A
 | `notifications` | Read, clear and mute notifications | [`plugin.notifications`](./Plugin-object.md#notifications-notifications) |
 | `clipboard` | Read the clipboard history and copy text | [`plugin.clipboard`](./Plugin-object.md#clipboard-clipboard) |
 | `wallpaper` | See and change the wallpaper | [`plugin.wallpaper`](./Plugin-object.md#wallpaper-wallpaper) |
-| `theme-control` | Switch theme presets and the Matugen colors | [`plugin.themeControl`](./Plugin-object.md#themecontrol-theme-control) |
+| `theme-control` | Switch theme presets, the Matugen colors and the icons in the shell | [`plugin.themeControl`](./Plugin-object.md#themecontrol-theme-control) |
 | `power` | Lock, suspend, restart, power off and log out | [`plugin.power`](./Plugin-object.md#power-power) |
 | `shell-settings` | Read and change the global shell settings | [`plugin.shellSettings`](./Plugin-object.md#shellsettings-shell-settings) |
 | `ipc` | Call other IPC targets of the shell | [`plugin.ipcCall`](./Plugin-object.md#ipccall-ipc) |

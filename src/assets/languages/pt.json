@@ -3472,7 +3472,7 @@
       },
       "theme-control": {
         "label": "Controle do tema",
-        "desc": "Trocar as predefinições de tema e as cores do Matugen"
+        "desc": "Trocar as predefinições de tema, as cores do Matugen e os ícones do shell"
       },
       "power": {
         "label": "Ações de energia",

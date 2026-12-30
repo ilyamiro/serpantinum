@@ -3472,7 +3472,7 @@
       },
       "theme-control": {
         "label": "Themabeheer",
-        "desc": "Themavoorinstellingen en Matugen-kleuren wisselen"
+        "desc": "Themavoorinstellingen, Matugen-kleuren en de pictogrammen van de shell wisselen"
       },
       "power": {
         "label": "Energieacties",

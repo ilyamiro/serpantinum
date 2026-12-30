@@ -3472,7 +3472,7 @@
       },
       "theme-control": {
         "label": "Kontrol tema",
-        "desc": "Beralih preset tema dan warna Matugen"
+        "desc": "Beralih preset tema, warna Matugen, dan ikon shell"
       },
       "power": {
         "label": "Aksi daya",

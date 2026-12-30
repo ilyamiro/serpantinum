@@ -3472,7 +3472,7 @@
       },
       "theme-control": {
         "label": "Tema idarəsi",
-        "desc": "Tema hazır parametrlərini və Matugen rənglərini dəyişmək"
+        "desc": "Tema hazır parametrlərini, Matugen rənglərini və qabığın ikonlarını dəyişmək"
       },
       "power": {
         "label": "Qidalanma əməliyyatları",

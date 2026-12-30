@@ -3472,7 +3472,7 @@
       },
       "theme-control": {
         "label": "テーマ制御",
-        "desc": "テーマプリセットと Matugen カラーの切り替え"
+        "desc": "テーマプリセット、Matugen カラー、シェルのアイコンの切り替え"
       },
       "power": {
         "label": "電源操作",

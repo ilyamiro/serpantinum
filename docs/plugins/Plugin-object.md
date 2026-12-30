@@ -279,7 +279,17 @@ Since 2.8.3.
 
 ### `themeControl` (`theme-control`)
 
-`setPreset(name)`, `setMatugen(on)`.
+| Member | Meaning |
+| --- | --- |
+| `setPreset(name)` | Switches to a theme preset. |
+| `setMatugen(on)` | Turns the Matugen colours on or off. |
+| `setIcons(theme)` | Shows the icons of this theme in the shell right away: launcher, dock, notifications and menus. Newer than 2.8.3. |
+
+`theme` is the name of the folder of an [icon theme](https://specifications.freedesktop.org/icon-theme-spec/latest/), such as `Papirus`. An empty text brings back the icons the shell started with. It only changes the shell and lasts until the shell restarts, so call it again when your plugin starts. Other apps follow the icon theme in gsettings, GTK and Qt, which your plugin has to set itself. In older versions the function is missing, so check for it:
+
+```qml
+if (plugin.themeControl && plugin.themeControl.setIcons) plugin.themeControl.setIcons("Papirus");
+```
 
 ### `power` (`power`)
 

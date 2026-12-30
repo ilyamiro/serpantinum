@@ -49,7 +49,7 @@ Scope {
 
         readonly property string resolvedIconPath: {
             if (!PolkitService.flow || !PolkitService.flow.iconName) return "";
-            let p = Quickshell.iconPath(PolkitService.flow.iconName, true);
+            let p = Quickshell.iconPath(IconTheme.resolve(PolkitService.flow.iconName), true);
             return p ? String(p) : "";
         }
 

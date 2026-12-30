@@ -3472,7 +3472,7 @@
       },
       "theme-control": {
         "label": "Contrôle du thème",
-        "desc": "Changer les préréglages de thème et les couleurs Matugen"
+        "desc": "Changer les préréglages de thème, les couleurs Matugen et les icônes du shell"
       },
       "power": {
         "label": "Actions d'alimentation",

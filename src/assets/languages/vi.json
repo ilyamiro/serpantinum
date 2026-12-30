@@ -3472,7 +3472,7 @@
       },
       "theme-control": {
         "label": "Điều khiển giao diện",
-        "desc": "Chuyển đổi các thiết lập sẵn của giao diện và màu Matugen"
+        "desc": "Chuyển đổi các thiết lập sẵn của giao diện, màu Matugen và biểu tượng của shell"
       },
       "power": {
         "label": "Hành động nguồn",
