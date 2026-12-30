@@ -16,7 +16,7 @@ function shuffled<T>(items: T[]): T[] {
   return out;
 }
 
-function pickShown(list: PresetSummary[]): PresetSummary[] {
+export function pickShown<T>(list: T[]): T[] {
   return list.length >= MIN_FRESH ? shuffled(list).slice(0, SHOWN) : [];
 }
 

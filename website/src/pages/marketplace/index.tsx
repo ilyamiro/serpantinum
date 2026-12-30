@@ -2,8 +2,11 @@ import {useEffect, useMemo, useState, type ReactNode} from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
+import {discoverPlugins} from '@site/src/components/Marketplace/discover';
+import FreshPlugins from '@site/src/components/Marketplace/FreshPlugins';
 import LoadFailed from '@site/src/components/Marketplace/LoadFailed';
 import BookmarkIcon from '@site/src/components/Marketplace/BookmarkIcon';
+import PluginCounts from '@site/src/components/Marketplace/PluginCounts';
 import {
   kindsOf,
   ownerAvatar,
@@ -17,7 +20,7 @@ import {
   type PluginStats,
 } from '@site/src/components/Marketplace/registry';
 import own from '@site/src/components/Marketplace/styles.module.css';
-import {formatCount, useSession, type AuthorSort} from '@site/src/components/Presets/api';
+import {useSession, type AuthorSort} from '@site/src/components/Presets/api';
 import AuthBar from '@site/src/components/Presets/AuthBar';
 import {AuthorRanking} from '@site/src/components/Presets/AuthorLeaderboard';
 import PresetImage from '@site/src/components/Presets/PresetImage';
@@ -52,14 +55,12 @@ function matches(plugin: Plugin, words: string[]): boolean {
 interface CardProps {
   plugin: Plugin;
   stats: PluginStats;
+  isNew: boolean;
   onAuthor: (login: string) => void;
 }
 
-function Card({plugin, stats, onAuthor}: CardProps): ReactNode {
+function Card({plugin, stats, isNew, onAuthor}: CardProps): ReactNode {
   const owner = ownerOf(plugin);
-  const downloads = stats.downloads && (stats.downloads[plugin.id] ?? 0);
-  const bookmarks = stats.bookmarks && (stats.bookmarks[plugin.id] ?? 0);
-  const comments = stats.comments && (stats.comments[plugin.id] ?? 0);
   const target = `/marketplace/view?id=${encodeURIComponent(plugin.id)}`;
   return (
     <article className={styles.card}>
@@ -67,6 +68,7 @@ function Card({plugin, stats, onAuthor}: CardProps): ReactNode {
         {plugin.preview && (
           <PresetImage src={plugin.preview} variant="card" alt="" loading="lazy" className={styles.cardImage} />
         )}
+        {isNew && <span className={styles.newBadge}>New</span>}
       </Link>
       <div className={`${styles.cardBody} ${own.cardBody}`}>
         <Link to={target} className={styles.cardTitle}>
@@ -96,28 +98,7 @@ function Card({plugin, stats, onAuthor}: CardProps): ReactNode {
             <span>{plugin.authors?.[0] ?? owner}</span>
           </button>
           <span className={styles.stats}>
-            {downloads !== undefined && (
-              <span title="Installs">
-                <svg viewBox="0 0 24 24" className={styles.statIcon} aria-hidden="true">
-                  <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" />
-                </svg>
-                {formatCount(downloads)}
-              </span>
-            )}
-            {bookmarks !== undefined && (
-              <span title="Bookmarks">
-                <BookmarkIcon className={styles.statIcon} />
-                {formatCount(bookmarks)}
-              </span>
-            )}
-            {comments !== undefined && (
-              <span title="Comments">
-                <svg viewBox="0 0 24 24" className={styles.statIcon} aria-hidden="true">
-                  <path d="M5 5h14a1 1 0 011 1v9a1 1 0 01-1 1h-8l-4 3.5V16H5a1 1 0 01-1-1V6a1 1 0 011-1z" />
-                </svg>
-                {formatCount(comments)}
-              </span>
-            )}
+            <PluginCounts id={plugin.id} stats={stats} />
             <span>v{plugin.version}</span>
           </span>
         </div>
@@ -184,16 +165,24 @@ function Browse(): ReactNode {
   const loading = !registry || !stats || (bookmarked && !session.ready);
   const mine = Boolean(session.me && author.toLowerCase() === session.me.login.toLowerCase());
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const discovery =
+    !loading && sort === 'trending' && !words.length && !tag && !author && !bookmarked
+      ? discoverPlugins(plugins, stats)
+      : null;
+  const fresh = discovery?.fresh ?? [];
   const shown =
     loading || sort === 'authors'
       ? []
-      : sortPlugins(plugins, stats, sort).filter(
-          (plugin) =>
-            (!tag || plugin.tags?.includes(tag)) &&
-            (!author || ownerOf(plugin).toLowerCase() === author.toLowerCase()) &&
-            (!bookmarked || session.me?.bookmarks?.includes(plugin.id)) &&
-            matches(plugin, words),
-        );
+      : (discovery?.cards ??
+        sortPlugins(plugins, stats, sort)
+          .filter(
+            (plugin) =>
+              (!tag || plugin.tags?.includes(tag)) &&
+              (!author || ownerOf(plugin).toLowerCase() === author.toLowerCase()) &&
+              (!bookmarked || session.me?.bookmarks?.includes(plugin.id)) &&
+              matches(plugin, words),
+          )
+          .map((plugin) => ({plugin, isNew: false})));
   const authors = useMemo(
     () => (registry && stats && sort === 'authors' ? rankAuthors(registry.plugins, stats, authorSort) : []),
     [registry, stats, sort, authorSort],
@@ -307,25 +296,28 @@ function Browse(): ReactNode {
               </button>
             </div>
           )}
-          <div className={styles.grid}>
-            {loading && Array.from({length: 8}, (_, i) => <div key={i} className={styles.skeleton} />)}
-            {!loading && plugins.length === 0 && (
-              <div className={styles.state}>
-                <p className={styles.stateTitle}>No plugins yet</p>
-                <p>
-                  New plugins show up here once they have been checked. <Link to="/plugins/publishing">Publish yours</Link>
-                </p>
-              </div>
-            )}
-            {!loading && plugins.length > 0 && shown.length === 0 && (
-              <div className={styles.state}>
-                <p className={styles.stateTitle}>Nothing found</p>
-                <p>{bookmarked ? 'Plugins you bookmark will show up here.' : 'Try another search or filter.'}</p>
-              </div>
-            )}
-            {shown.map((plugin) => (
-              <Card key={plugin.id} plugin={plugin} stats={stats ?? {}} onAuthor={setAuthor} />
-            ))}
+          <div className={fresh.length > 0 ? styles.browseWithFresh : undefined}>
+            <div className={styles.grid}>
+              {loading && Array.from({length: 8}, (_, i) => <div key={i} className={styles.skeleton} />)}
+              {!loading && plugins.length === 0 && (
+                <div className={styles.state}>
+                  <p className={styles.stateTitle}>No plugins yet</p>
+                  <p>
+                    New plugins show up here once they have been checked. <Link to="/plugins/publishing">Publish yours</Link>
+                  </p>
+                </div>
+              )}
+              {!loading && plugins.length > 0 && shown.length === 0 && (
+                <div className={styles.state}>
+                  <p className={styles.stateTitle}>Nothing found</p>
+                  <p>{bookmarked ? 'Plugins you bookmark will show up here.' : 'Try another search or filter.'}</p>
+                </div>
+              )}
+              {shown.map(({plugin, isNew}) => (
+                <Card key={plugin.id} plugin={plugin} stats={stats ?? {}} isNew={isNew} onAuthor={setAuthor} />
+              ))}
+            </div>
+            {fresh.length > 0 && <FreshPlugins plugins={fresh} stats={stats ?? {}} />}
           </div>
         </>
       )}
