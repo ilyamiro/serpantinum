@@ -3,6 +3,7 @@ Draggable 1.0 behavior/Draggable.qml
 SubscriptionGate 1.0 behavior/SubscriptionGate.qml
 FestiveTimeline 1.0 behavior/FestiveTimeline.qml
 SpringProgress 1.0 behavior/SpringProgress.qml
+StretchSpring 1.0 behavior/StretchSpring.qml
 EdgeAutohideController 1.0 behavior/EdgeAutohideController.qml
 IdleLazyLoader 1.0 behavior/IdleLazyLoader.qml
 WheelStepper 1.0 behavior/WheelStepper.qml

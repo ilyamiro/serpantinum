@@ -21,6 +21,7 @@ Rectangle {
     readonly property real subIndent: popup.compact ? 0 : popup.s(20)
     readonly property real iconBox: popup.s(24)
     readonly property color activeColor: ThemeBackend.mauve
+    readonly property color activeInk: ThemeBackend.liquidGlass ? ThemeBackend.mauve : ThemeBackend.crust
     readonly property color idleColor: ThemeBackend.subtext1
     readonly property color hoverFill: Qt.alpha(ThemeBackend.text, 0.06)
 
@@ -40,7 +41,7 @@ Rectangle {
         Layout.preferredHeight: sidebar.subH
         radius: sidebar.itemRadius(height)
 
-        readonly property color fg: isCurrent ? sidebar.activeColor : (subMa.containsMouse ? ThemeBackend.text : sidebar.idleColor)
+        readonly property color fg: isCurrent ? sidebar.activeInk : (subMa.containsMouse ? ThemeBackend.text : sidebar.idleColor)
         color: (!isCurrent && subMa.containsMouse && !subHoverGlass.active) ? sidebar.hoverFill : "transparent"
         Behavior on color { ColorAnimation { duration: 90 } }
 
@@ -204,7 +205,7 @@ Rectangle {
                 id: activeHighlight
                 z: -1
                 radius: sidebar.itemRadius(height)
-                color: activeGlass.active ? "transparent" : Qt.alpha(sidebar.activeColor, 0.16)
+                color: activeGlass.active ? "transparent" : sidebar.activeColor
                 property bool ready: false
                 Timer { interval: 500; running: true; onTriggered: activeHighlight.ready = true }
 
@@ -229,7 +230,7 @@ Rectangle {
                 readonly property real targetW: activeRow ? activeRow.width : 0
                 readonly property real targetH: activeRow ? activeRow.height : sidebar.headerH
 
-                readonly property bool isMoving: Math.abs(y - targetY) > 0.5 || Math.abs(x - targetX) > 0.5 || Math.abs(width - targetW) > 0.5
+                readonly property bool isMoving: Math.abs(morph.head - targetY) > 0.5 || Math.abs(morph.tail - targetY) > 0.5 || Math.abs(x - targetX) > 0.5 || Math.abs(width - targetW) > 0.5
                 property real lift: (activeGlass.active && isMoving) ? 1.0 : 0.0
                 Behavior on lift { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                 scale: 1.0 + 0.04 * lift
@@ -239,14 +240,21 @@ Rectangle {
                 visible: activeRow !== null
 
                 x: targetX
-                y: targetY
+                y: Math.max(0, morph.start)
                 width: targetW
-                height: targetH
+                height: Math.max(0, morph.start + morph.stretch + rowHeight - y)
+
+                property real rowHeight: targetH
+
+                StretchSpring {
+                    id: morph
+                    target: activeHighlight.targetY
+                    animated: activeHighlight.ready
+                }
 
                 Behavior on x { enabled: activeHighlight.ready; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
-                Behavior on y { enabled: activeHighlight.ready; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
                 Behavior on width { enabled: activeHighlight.ready; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
-                Behavior on height { enabled: activeHighlight.ready; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+                Behavior on rowHeight { enabled: activeHighlight.ready; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
             }
 
             ColumnLayout {
@@ -311,7 +319,7 @@ Rectangle {
                             radius: sidebar.itemRadius(height)
                             property bool active: false
                             Component.onCompleted: active = Qt.binding(() => tabDelegate.hasSubtabs ? (sidebar.curTab === tabDelegate.tabIndex && !tabDelegate.isExpanded) : (sidebar.curTab === tabDelegate.tabIndex))
-                            readonly property color fg: active ? sidebar.activeColor : (headerMa.containsMouse ? ThemeBackend.text : sidebar.idleColor)
+                            readonly property color fg: active ? sidebar.activeInk : (headerMa.containsMouse ? ThemeBackend.text : sidebar.idleColor)
                             color: (!active && headerMa.containsMouse && !headerHoverGlass.active) ? sidebar.hoverFill : "transparent"
                             Behavior on color { ColorAnimation { duration: 90 } }
 
