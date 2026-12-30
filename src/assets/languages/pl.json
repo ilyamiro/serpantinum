@@ -3227,7 +3227,8 @@
         "checked": "Sprawdzona",
         "local": "Lokalna",
         "unchecked": "Niesprawdzona",
-        "revoked": "Wycofana"
+        "revoked": "Wycofana",
+        "disabled": "Wyłączona"
       },
       "popup": {
         "title": "Zainstalować tę wtyczkę?",

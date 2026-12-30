@@ -28,9 +28,12 @@ Item {
         fillMode: Image.PreserveAspectCrop
         sourceSize.width: 1280
         mipmap: true
-        opacity: root.muted ? 0.5 : 1.0
+        opacity: root.muted ? 0.35 : 1.0
+        Behavior on opacity { NumberAnimation { duration: 150 } }
         layer.enabled: true
         layer.effect: MultiEffect {
+            saturation: root.muted ? -1.0 : 0.0
+            Behavior on saturation { NumberAnimation { duration: 150 } }
             maskEnabled: true
             maskSource: mask
             maskThresholdMin: 0.5

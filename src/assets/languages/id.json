@@ -1771,7 +1771,8 @@
         "checked": "Diperiksa",
         "local": "Lokal",
         "unchecked": "Belum diperiksa",
-        "revoked": "Dicabut"
+        "revoked": "Dicabut",
+        "disabled": "Nonaktif"
       },
       "popup": {
         "title": "Pasang plugin ini?",

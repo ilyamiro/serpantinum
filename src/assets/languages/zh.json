@@ -1771,7 +1771,8 @@
         "checked": "已审核",
         "local": "本地",
         "unchecked": "未审核",
-        "revoked": "已撤销"
+        "revoked": "已撤销",
+        "disabled": "已禁用"
       },
       "popup": {
         "title": "安装此插件？",

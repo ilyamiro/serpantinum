@@ -1771,7 +1771,8 @@
         "checked": "Yoxlanılıb",
         "local": "Lokal",
         "unchecked": "Yoxlanılmayıb",
-        "revoked": "Geri çağırılıb"
+        "revoked": "Geri çağırılıb",
+        "disabled": "Söndürülüb"
       },
       "popup": {
         "title": "Bu plagin quraşdırılsın?",

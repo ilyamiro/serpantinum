@@ -1771,7 +1771,8 @@
         "checked": "Provjeren",
         "local": "Lokalni",
         "unchecked": "Neprovjeren",
-        "revoked": "Opozvan"
+        "revoked": "Opozvan",
+        "disabled": "Onemogućen"
       },
       "popup": {
         "title": "Instalirati ovaj dodatak?",

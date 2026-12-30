@@ -143,6 +143,7 @@ GuideTab {
 
     primaryFlickable: pluginsFlick
     onSelectedIdChanged: pluginsFlick.contentY = 0
+    onFilterQueryChanged: listFlick.contentY = 0
     onVisibleChanged: refresh()
     Component.onCompleted: refresh()
 
@@ -280,26 +281,6 @@ GuideTab {
                     }
                 }
 
-                Input {
-                    Layout.preferredWidth: rootObj.s(230)
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    implicitHeight: rootObj.s(32)
-                    visible: pluginsTabRoot.pluginList.length >= 4
-                    text: pluginsTabRoot.filterQuery
-                    leadingIcon: "󰍉"
-                    showClearButton: true
-                    placeholderText: I18n.t("guide.plugins.installed.filter", "Filter installed plugins")
-                    baseColor: ThemeBackend.surface0
-                    accentColor: ThemeBackend.mauve
-                    textColor: ThemeBackend.text
-                    subTextColor: ThemeBackend.subtext0
-                    borderColor: Qt.alpha(ThemeBackend.surface2, 0.5)
-                    cornerRadius: ThemeBackend.borderRadius
-                    fontPixelSize: rootObj.s(11)
-                    onTextEdited: function(newText) { pluginsTabRoot.filterQuery = newText; }
-                    onCleared: pluginsTabRoot.filterQuery = ""
-                }
-
                 ClickButton {
                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                     visible: pluginsTabRoot.updateCount > 0 && !pluginsTabRoot.confirmingAll
@@ -386,6 +367,49 @@ GuideTab {
                     cornerRadius: ThemeBackend.borderRadius
                     onClicked: pluginsTabRoot.runUpdates(pluginsTabRoot.updatableIds)
                 }
+            }
+
+            SettingsRow {
+                rootObj: pluginsTabRoot.rootObj
+                settingId: "plugins_disable_all"
+                searchKeywords: "disable all plugins safe mode pause troubleshoot"
+                icon: "󰒲"
+                iconAccentColor: pluginsTabRoot.globallyDisabled ? Qt.alpha(ThemeBackend.peach, 0.16) : "transparent"
+                iconTextColor: pluginsTabRoot.globallyDisabled ? ThemeBackend.peach : ThemeBackend.subtext0
+                title: I18n.t("guide.plugins.safe.title", "Disable all plugins")
+                description: I18n.t("guide.plugins.safe.desc", "Load no plugins, useful when the shell misbehaves")
+
+                Toggle {
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    enabled: !pluginsTabRoot.safeMode
+                    Binding on checked { value: pluginsTabRoot.globallyDisabled }
+                    accentColor: ThemeBackend.mauve
+                    baseColor: ThemeBackend.surface1
+                    handleColor: ThemeBackend.crust
+                    handleOffColor: ThemeBackend.text
+                    onToggled: function(val) { PluginManager.setGloballyDisabled(val); }
+                }
+            }
+
+            Input {
+                Layout.fillWidth: true
+                Layout.margins: rootObj.s(12)
+                Layout.topMargin: rootObj.s(4)
+                implicitHeight: rootObj.s(32)
+                visible: pluginsTabRoot.pluginList.length >= 4
+                text: pluginsTabRoot.filterQuery
+                leadingIcon: "󰍉"
+                showClearButton: true
+                placeholderText: I18n.t("guide.plugins.installed.filter", "Filter installed plugins")
+                baseColor: ThemeBackend.surface0
+                accentColor: ThemeBackend.mauve
+                textColor: ThemeBackend.text
+                subTextColor: ThemeBackend.subtext0
+                borderColor: Qt.alpha(ThemeBackend.surface2, 0.5)
+                cornerRadius: ThemeBackend.borderRadius
+                fontPixelSize: rootObj.s(11)
+                onTextEdited: function(newText) { pluginsTabRoot.filterQuery = newText; }
+                onCleared: pluginsTabRoot.filterQuery = ""
             }
 
             ColumnLayout {
@@ -475,6 +499,7 @@ GuideTab {
                 }
 
                 Flickable {
+                    id: listFlick
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     contentWidth: width
@@ -556,30 +581,6 @@ GuideTab {
                         pluginId: pluginsTabRoot.selectedId
                         hasUpdate: info !== null && pluginsTabRoot.hasUpdate(info)
                         onUpdateRequested: pluginsTabRoot.runUpdate(pluginId)
-                    }
-
-                    SettingsBlob {
-                        SettingsRow {
-                            rootObj: pluginsTabRoot.rootObj
-                            settingId: "plugins_disable_all"
-                            searchKeywords: "disable all plugins safe mode pause troubleshoot"
-                            icon: "󰒲"
-                            iconAccentColor: pluginsTabRoot.globallyDisabled ? Qt.alpha(ThemeBackend.peach, 0.16) : "transparent"
-                            iconTextColor: pluginsTabRoot.globallyDisabled ? ThemeBackend.peach : ThemeBackend.subtext0
-                            title: I18n.t("guide.plugins.safe.title", "Disable all plugins")
-                            description: I18n.t("guide.plugins.safe.desc", "Load no plugins, useful when the shell misbehaves")
-
-                            Toggle {
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                enabled: !pluginsTabRoot.safeMode
-                                Binding on checked { value: pluginsTabRoot.globallyDisabled }
-                                accentColor: ThemeBackend.mauve
-                                baseColor: ThemeBackend.surface1
-                                handleColor: ThemeBackend.crust
-                                handleOffColor: ThemeBackend.text
-                                onToggled: function(val) { PluginManager.setGloballyDisabled(val); }
-                            }
-                        }
                     }
                 }
             }

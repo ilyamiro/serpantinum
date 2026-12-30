@@ -1771,7 +1771,8 @@
         "checked": "Gecontroleerd",
         "local": "Lokaal",
         "unchecked": "Niet gecontroleerd",
-        "revoked": "Ingetrokken"
+        "revoked": "Ingetrokken",
+        "disabled": "Uitgeschakeld"
       },
       "popup": {
         "title": "Deze plug-in installeren?",

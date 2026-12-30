@@ -1771,7 +1771,8 @@
         "checked": "확인됨",
         "local": "로컬",
         "unchecked": "미확인",
-        "revoked": "철회됨"
+        "revoked": "철회됨",
+        "disabled": "사용 안 함"
       },
       "popup": {
         "title": "이 플러그인을 설치할까요?",

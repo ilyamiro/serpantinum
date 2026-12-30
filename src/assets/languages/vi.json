@@ -1771,7 +1771,8 @@
         "checked": "Đã kiểm tra",
         "local": "Cục bộ",
         "unchecked": "Chưa kiểm tra",
-        "revoked": "Đã thu hồi"
+        "revoked": "Đã thu hồi",
+        "disabled": "Đã tắt"
       },
       "popup": {
         "title": "Cài đặt plugin này?",

@@ -1771,7 +1771,8 @@
         "checked": "已審核",
         "local": "本機",
         "unchecked": "未審核",
-        "revoked": "已撤銷"
+        "revoked": "已撤銷",
+        "disabled": "已停用"
       },
       "popup": {
         "title": "安裝此外掛？",

@@ -1771,7 +1771,8 @@
         "checked": "Denetlendi",
         "local": "Yerel",
         "unchecked": "Denetlenmedi",
-        "revoked": "Geri çekildi"
+        "revoked": "Geri çekildi",
+        "disabled": "Devre dışı"
       },
       "popup": {
         "title": "Bu eklenti yüklensin mi?",

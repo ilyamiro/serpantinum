@@ -3227,7 +3227,8 @@
         "checked": "確認済み",
         "local": "ローカル",
         "unchecked": "未確認",
-        "revoked": "取り消し済み"
+        "revoked": "取り消し済み",
+        "disabled": "無効"
       },
       "popup": {
         "title": "このプラグインをインストールしますか?",

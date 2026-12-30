@@ -1772,7 +1772,8 @@
         "checked": "Revisado",
         "local": "Local",
         "unchecked": "Sin revisar",
-        "revoked": "Revocado"
+        "revoked": "Revocado",
+        "disabled": "Desactivado"
       },
       "popup": {
         "title": "¿Instalar este plugin?",

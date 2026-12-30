@@ -73,7 +73,7 @@ Rectangle {
                 pluginDir: tile.pluginDir
                 boxSize: 48
                 glyphSize: 24
-                muted: true
+                muted: tile.muted
             }
 
             PluginPreview {
@@ -81,6 +81,28 @@ Rectangle {
                 anchors.fill: parent
                 source: tile.preview
                 muted: tile.muted
+            }
+
+            Rectangle {
+                visible: tile.muted
+                anchors.top: parent.top
+                anchors.right: I18n.rtl ? undefined : parent.right
+                anchors.left: I18n.rtl ? parent.left : undefined
+                anchors.margins: tile.rootObj.s(8)
+                implicitWidth: disabledText.implicitWidth + tile.rootObj.s(16)
+                implicitHeight: tile.rootObj.s(22)
+                radius: Math.min(ThemeBackend.borderRadius, height / 2)
+                color: ThemeBackend.surface1
+
+                Text {
+                    id: disabledText
+                    anchors.centerIn: parent
+                    text: I18n.t("guide.plugins.badge.disabled", "Disabled")
+                    color: ThemeBackend.text
+                    font.family: ThemeBackend.fontFamily
+                    font.pixelSize: tile.rootObj.s(11)
+                    font.weight: Font.Bold
+                }
             }
         }
 
