@@ -702,7 +702,7 @@ ShellOverlayWindow {
         }
     }
     Shortcut {
-        sequences: ["Backtab", "Shift+Tab"]
+        sequence: "Backtab"
         enabled: !root.typing
         onActivated: {
             if (root.isColorPickerMode) {

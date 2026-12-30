@@ -129,7 +129,7 @@ Popup {
     }
 
     Shortcut {
-        sequences: ["Backtab", "Shift+Tab"]
+        sequence: "Backtab"
         enabled: pickerRoot.opened && pickerRoot.allPlaces && pickerRoot.allPlaces.length > 0
         onActivated: {
             let len = pickerRoot.allPlaces.length;
