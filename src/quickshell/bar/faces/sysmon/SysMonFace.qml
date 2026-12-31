@@ -14,10 +14,11 @@ BarFaceBase {
     id: root
 
     property string circleStyle: String(readSetting("sysmonStyle", "sysmon.style", "wave"))
+    readonly property bool isText: circleStyle === "text"
     readonly property bool isChristmas: circleStyle === "christmas"
     readonly property bool useSineWave: circleStyle !== "circle"
     property real lineThickness: Number(readSetting("sysmonLineThickness", "sysmon.lineThickness", 2))
-    readonly property bool christmasRunning: isChristmas && isSysVisible && root.visible && barShown && (!barWindow || (barWindow.visible !== false && barWindow.isStartupReady !== false))
+    readonly property bool christmasRunning: !isText && isChristmas && isSysVisible && root.visible && barShown && (!barWindow || (barWindow.visible !== false && barWindow.isStartupReady !== false))
 
     property var activeStats: {
         if (widget && widget !== root && widget.sysmonStats !== undefined) return widget.sysmonStats;
@@ -27,16 +28,17 @@ BarFaceBase {
             let bs = Config.rawSettings.bar;
             if (Array.isArray(bs.sysmonStats)) return bs.sysmonStats;
             if (bs.sysmon && Array.isArray(bs.sysmon.stats)) return bs.sysmon.stats;
-            if (bs.sysmonShowCpu !== undefined || bs.sysmonShowRam !== undefined || bs.sysmonShowTemp !== undefined || bs.sysmonShowDisk !== undefined) {
+            if (bs.sysmonShowCpu !== undefined || bs.sysmonShowGpu !== undefined || bs.sysmonShowRam !== undefined || bs.sysmonShowTemp !== undefined || bs.sysmonShowDisk !== undefined) {
                 let stats = [];
                 if (bs.sysmonShowCpu !== false) stats.push("cpu");
+                if (bs.sysmonShowGpu === true) stats.push("gpu");
                 if (bs.sysmonShowRam !== false) stats.push("ram");
                 if (bs.sysmonShowTemp !== false) stats.push("temp");
                 if (bs.sysmonShowDisk === true) stats.push("disk");
                 return stats;
             }
         }
-        return ["cpu", "ram", "temp"];
+        return ["cpu", "gpu", "ram", "temp"];
     }
 
     property bool showLayout: (!barWindow || isPreview) ? true : false
@@ -54,8 +56,10 @@ BarFaceBase {
         wanted: root.isSysVisible
     }
 
-    readonly property real layoutLength: isVertical ? sysLayout.implicitHeight : sysLayout.implicitWidth
-    property real targetLength: (moduleActive && layoutLength > 0) ? (layoutLength + s(isCompact ? 8 : 10)) : 0
+    readonly property real layoutLength: isText
+        ? (isVertical ? textVertLayout.implicitHeight : textHorizLayout.implicitWidth)
+        : (isVertical ? sysLayout.implicitHeight : sysLayout.implicitWidth)
+    property real targetLength: (moduleActive && layoutLength > 0) ? (layoutLength + s(isCompact ? (isText ? 10 : 8) : (isText ? 14 : 10))) : 0
     property bool isFaceVisible: showLayout && targetLength > 0
 
     function syncImplicitSize() {
@@ -208,6 +212,7 @@ BarFaceBase {
 
     AxisFlow {
         id: sysLayout
+        visible: !root.isText
         vertical: root.isVertical
         anchors.centerIn: parent
         anchors.verticalCenterOffset: (root.isChristmas && !root.isVertical) ? root.circleSize * 0.1 : 0
@@ -222,6 +227,7 @@ BarFaceBase {
                 sparkleIndex: index
                 value: {
                     if (statType === "cpu") return isNaN(SysData.cpu) ? 0 : SysData.cpu / 100.0;
+                    if (statType === "gpu") return isNaN(SysData.gpu) ? 0 : SysData.gpu / 100.0;
                     if (statType === "ram") return isNaN(SysData.ramPercent) ? 0 : SysData.ramPercent / 100.0;
                     if (statType === "temp") return isNaN(SysData.temp) ? 0 : Math.max(0, Math.min(1, SysData.temp / 100.0));
                     if (statType === "disk") return isNaN(SysData.diskPercent) ? 0 : SysData.diskPercent / 100.0;
@@ -233,6 +239,7 @@ BarFaceBase {
                 }
                 icon: {
                     if (statType === "cpu") return String.fromCodePoint(0xF035B);
+                    if (statType === "gpu") return String.fromCodePoint(0xF08AE);
                     if (statType === "ram") return String.fromCodePoint(0xF035C);
                     if (statType === "temp") return String.fromCodePoint(0xF050F);
                     if (statType === "disk") return String.fromCodePoint(0xF0A0);
@@ -240,6 +247,7 @@ BarFaceBase {
                 }
                 accentColor: {
                     if (statType === "cpu") return Qt.tint(root.basePrimary, Qt.rgba(1.0, 0.22, 0.22, 0.25));
+                    if (statType === "gpu") return Qt.tint(root.basePrimary, Qt.rgba(0.20, 0.85, 0.55, 0.28));
                     if (statType === "ram") return Qt.lighter(root.basePrimary, 1.15);
                     if (statType === "temp") return Qt.darker(root.basePrimary, 1.15);
                     if (statType === "disk") return Qt.darker(root.basePrimary, 1.35);
@@ -248,6 +256,133 @@ BarFaceBase {
             }
         }
     }
+    function statRawNumber(statType) {
+        if (statType === "cpu") return isNaN(SysData.cpu) ? 0 : Math.round(SysData.cpu);
+        if (statType === "gpu") return isNaN(SysData.gpu) ? 0 : Math.round(SysData.gpu);
+        if (statType === "ram") return isNaN(SysData.ramPercent) ? 0 : Math.round(SysData.ramPercent);
+        if (statType === "temp") return isNaN(SysData.temp) ? 0 : Math.round(SysData.temp);
+        if (statType === "disk") return isNaN(SysData.diskPercent) ? 0 : Math.round(SysData.diskPercent);
+        return 0;
+    }
+
+    function statShortLabel(statType, shortMode) {
+        if (statType === "cpu") return shortMode ? "C" : "CPU";
+        if (statType === "gpu") return shortMode ? "G" : "GPU";
+        if (statType === "ram") return shortMode ? "R" : "RAM";
+        if (statType === "temp") return shortMode ? "T" : "TMP";
+        if (statType === "disk") return shortMode ? "D" : "DSK";
+        return statType.toUpperCase();
+    }
+
+    function statFormattedValue(statType) {
+        let v = statRawNumber(statType);
+        if (statType === "temp") return v + "°";
+        return (v < 10 ? "0" : "") + v + "%";
+    }
+
+    function statDotColor(statType) {
+        let v = statRawNumber(statType);
+        let hi = statType === "temp" ? 78 : 70;
+        let mid = statType === "temp" ? 60 : 45;
+        if (v >= hi) return ThemeBackend.red;
+        if (v >= mid) return ThemeBackend.peach;
+        return ThemeBackend.green;
+    }
+
+    Item {
+        id: textStatsContainer
+        visible: root.isText
+        anchors.centerIn: parent
+        implicitWidth: root.isVertical ? textVertLayout.implicitWidth : textHorizLayout.implicitWidth
+        implicitHeight: root.isVertical ? textVertLayout.implicitHeight : textHorizLayout.implicitHeight
+
+        Row {
+            id: textHorizLayout
+            visible: !root.isVertical
+            anchors.centerIn: parent
+            spacing: root.s(root.isCompact ? 5 : 7)
+
+            Repeater {
+                model: root.activeStats
+                delegate: Row {
+                    readonly property string statType: modelData
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: root.s(root.isCompact ? 3 : 4)
+
+                    Rectangle {
+                        visible: index > 0
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 1
+                        height: root.s(9)
+                        color: Qt.alpha(ThemeBackend.surface2, 0.45)
+                    }
+
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: root.s(4)
+                        height: root.s(4)
+                        radius: root.s(2)
+                        color: root.statDotColor(statType)
+                        Behavior on color { ColorAnimation { duration: 200 } }
+                    }
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.statShortLabel(statType, false)
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: root.s(root.isCompact ? 9 : 10)
+                        font.bold: true
+                        color: ThemeBackend.subtext0
+                    }
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.statFormattedValue(statType)
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: root.s(root.isCompact ? 10 : 11)
+                        font.bold: true
+                        color: root.statRawNumber(statType) >= (statType === "temp" ? 78 : 70) ? ThemeBackend.red : ThemeBackend.text
+                        Behavior on color { ColorAnimation { duration: 200 } }
+                    }
+                }
+            }
+        }
+
+        Column {
+            id: textVertLayout
+            visible: root.isVertical
+            anchors.centerIn: parent
+            spacing: root.s(root.isCompact ? 2 : 4)
+
+            Repeater {
+                model: root.activeStats
+                delegate: Row {
+                    readonly property string statType: modelData
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: root.s(2)
+
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: root.s(3)
+                        height: root.s(3)
+                        radius: root.s(1.5)
+                        color: root.statDotColor(statType)
+                        Behavior on color { ColorAnimation { duration: 200 } }
+                    }
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.statShortLabel(statType, true) + " " + root.statRawNumber(statType) + (statType === "temp" ? "°" : "%")
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: root.s(root.isCompact ? 8 : 9)
+                        font.bold: true
+                        color: ThemeBackend.text
+                    }
+                }
+            }
+        }
+    }
+
 
     MouseArea {
         anchors.fill: parent

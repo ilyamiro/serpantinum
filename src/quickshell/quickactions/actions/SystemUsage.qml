@@ -18,11 +18,12 @@ Item {
         { x: 0.0, y: 0.0, w: 0.333, h: 0.5 },
         { x: 0.333, y: 0.0, w: 0.334, h: 0.5 },
         { x: 0.667, y: 0.0, w: 0.333, h: 0.5 },
-        { x: 0.0, y: 0.5, w: 0.5, h: 0.5 },
-        { x: 0.5, y: 0.5, w: 0.5, h: 0.5 }
+        { x: 0.0, y: 0.5, w: 0.28, h: 0.5 },
+        { x: 0.28, y: 0.5, w: 0.32, h: 0.5 },
+        { x: 0.60, y: 0.5, w: 0.40, h: 0.5 }
     ]
 
-    property real baseW: s(360)
+    property real baseW: s(385)
     property real baseL: s(250)
 
     property real preferredWidth: (root.safeActiveEdge === "bottom" || root.safeActiveEdge === "top") ? baseL + 80 : baseW
@@ -79,6 +80,10 @@ Item {
     property real rawCpu: isNaN(SysData.cpu) ? 0.0 : SysData.cpu / 100.0
     property real cpuUsage: rawCpu
     Behavior on cpuUsage { enabled: root.widgetVisible; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
+
+    property real rawGpu: isNaN(SysData.gpu) ? 0.0 : SysData.gpu / 100.0
+    property real gpuUsage: rawGpu
+    Behavior on gpuUsage { enabled: root.widgetVisible; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
 
     property real rawTemp: isNaN(SysData.temp) ? 0.0 : SysData.temp
     property real tempC: rawTemp
@@ -144,6 +149,22 @@ Item {
             width: root.cellW(0.333, 0.334)
             height: root.cellH(0.0, 0.5)
 
+            value: root.gpuUsage
+            colorFill: Qt.tint(root.cMauve, Qt.rgba(0.20, 0.85, 0.55, 0.28))
+            icon: "󰢮"
+            title: I18n.t("quickactions.systemusage.gpu", "GPU")
+            valueText: Math.round(root.gpuUsage * 100) + "%"
+            isLive: root.widgetVisible
+            scaleFunc: root.s
+            bgOpacity: ThemeBackend.elementOpacity
+        }
+
+        SystemUsageCard {
+            x: root.cellX(0.667)
+            y: root.cellY(0.0)
+            width: root.cellW(0.667, 0.333)
+            height: root.cellH(0.0, 0.5)
+
             value: root.ramUsage
             colorFill: Qt.lighter(root.cMauve, 1.15)
             icon: "\uF538"
@@ -155,10 +176,10 @@ Item {
         }
 
         SystemUsageCard {
-            x: root.cellX(0.667)
-            y: root.cellY(0.0)
-            width: root.cellW(0.667, 0.333)
-            height: root.cellH(0.0, 0.5)
+            x: root.cellX(0.0)
+            y: root.cellY(0.5)
+            width: root.cellW(0.0, 0.28)
+            height: root.cellH(0.5, 0.5)
 
             value: Math.max(0.0, Math.min(1.0, root.tempC / 100.0))
             colorFill: root.cMauve
@@ -171,9 +192,9 @@ Item {
         }
 
         SystemUsageCard {
-            x: root.cellX(0.0)
+            x: root.cellX(0.28)
             y: root.cellY(0.5)
-            width: root.cellW(0.0, 0.5)
+            width: root.cellW(0.28, 0.32)
             height: root.cellH(0.5, 0.5)
 
             value: root.diskUsagePercent
@@ -189,9 +210,9 @@ Item {
         }
 
         SystemUsageCard {
-            x: root.cellX(0.5)
+            x: root.cellX(0.60)
             y: root.cellY(0.5)
-            width: root.cellW(0.5, 0.5)
+            width: root.cellW(0.60, 0.40)
             height: root.cellH(0.5, 0.5)
 
             value: 0.12

@@ -724,9 +724,11 @@
           "desc": "Visual appearance of the progress rings",
           "wave": "Rings filled with a liquid wave",
           "circle": "Clean progress rings",
+          "text": "Compact text readout with status dots",
           "name": {
             "wave": "Wave",
             "circle": "Circle",
+            "text": "Text",
             "christmas": "Christmas"
           },
           "christmas": "Ornament rings with candy-cane progress"
@@ -735,6 +737,7 @@
           "title": "Stats",
           "desc": "Drag stats to reorder them, or move them to available to hide them",
           "cpu": "CPU",
+          "gpu": "GPU",
           "ram": "Memory",
           "temp": "Temperature",
           "disk": "Disk"
@@ -2110,6 +2113,7 @@
   "quickactions": {
     "systemusage": {
       "cpu": "CPU",
+      "gpu": "GPU",
       "ram": "RAM",
       "temp": "Temp",
       "disk": "Disk",

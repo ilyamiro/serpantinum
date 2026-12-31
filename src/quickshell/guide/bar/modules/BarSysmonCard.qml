@@ -31,7 +31,7 @@ BarModuleCard {
     SettingsRow {
         rootObj: card.rootObj
         settingId: "bar_sysmon_stats"
-        searchKeywords: "sysmon stats order reorder drag cpu processor ram memory temperature disk storage show hide"
+        searchKeywords: "sysmon stats order reorder drag cpu processor gpu graphics ram memory temperature disk storage show hide"
         baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
         icon: "󰍛"
         title: I18n.t("guide.bar.sysmon.items.title", "Stats")
@@ -41,6 +41,7 @@ BarModuleCard {
             rootObj: card.rootObj
             items: [
                 { id: "cpu", icon: "󰍛", label: I18n.t("guide.bar.sysmon.items.cpu", "CPU") },
+                { id: "gpu", icon: "󰢮", label: I18n.t("guide.bar.sysmon.items.gpu", "GPU") },
                 { id: "ram", icon: "󰘚", label: I18n.t("guide.bar.sysmon.items.ram", "Memory") },
                 { id: "temp", icon: "󰔏", label: I18n.t("guide.bar.sysmon.items.temp", "Temperature") },
                 { id: "disk", icon: "󰋊", label: I18n.t("guide.bar.sysmon.items.disk", "Disk") }
@@ -54,7 +55,7 @@ BarModuleCard {
     }
 
     SettingsRow {
-        readonly property bool hideRow: card.tab.sysmonStyle === "christmas"
+        readonly property bool hideRow: card.tab.sysmonStyle === "christmas" || card.tab.sysmonStyle === "text"
 
         rootObj: card.rootObj
         settingId: "bar_sysmon_line_thickness"

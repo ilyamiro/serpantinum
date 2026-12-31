@@ -10,6 +10,8 @@ RefCountedService {
     id: root
 
     property int cpu: 0
+    property int gpu: 0
+    readonly property string gpuWatchScript: Caching.serpantinumDir + "/scripts/gpu_watch.py"
     property int ramPercent: 0
     property real ramGb: 0.0
     property int temp: 0
@@ -111,6 +113,7 @@ RefCountedService {
             id: track
             required property int interval
             property var cpu: []
+            property var gpu: []
             property var ramPercent: []
             property var ramGb: []
             property var temp: []
@@ -122,12 +125,14 @@ RefCountedService {
                 track.answered = true;
                 if (Array.isArray(u.cpu)) {
                     track.cpu = u.cpu;
+                    track.gpu = track.gpu.length > 0 ? root.pushHistory(track.gpu, root.gpu) : [root.gpu];
                     track.ramPercent = u.ramPercent;
                     track.ramGb = u.ramGb;
                     track.temp = u.temp;
                     return;
                 }
                 track.cpu = root.pushHistory(track.cpu, u.cpu);
+                track.gpu = root.pushHistory(track.gpu, root.gpu);
                 track.ramPercent = root.pushHistory(track.ramPercent, u.ramPercent);
                 track.ramGb = root.pushHistory(track.ramGb, u.ramGb);
                 track.temp = root.pushHistory(track.temp, u.temp);
@@ -182,6 +187,9 @@ RefCountedService {
         if (!fetchProc.running) {
             fetchProc.running = true;
         }
+        if (!gpuFetchProc.running) {
+            gpuFetchProc.running = true;
+        }
     }
 
     property int streamInterval: root.onBattery ? 4 : 2
@@ -199,6 +207,29 @@ RefCountedService {
         active: root.active && !root._restartingStream
         command: ["serpantinum-core", "watch", "sysinfo", "--interval", String(root.streamInterval)]
         messageHandler: function(data) { root.applyUsageObject(data, true); }
+    }
+
+    JsonStreamProcess {
+        id: gpuStreamProc
+        active: (root.active || historyModel.count > 0) && !root._restartingStream
+        command: ["python3", "-I", "-u", root.gpuWatchScript, "--interval", String(root.streamInterval)]
+        messageHandler: function(data) {
+            if (data && data.gpu !== undefined) root.gpu = Number(data.gpu) || 0;
+        }
+    }
+
+    Process {
+        id: gpuFetchProc
+        running: false
+        command: ["python3", "-I", root.gpuWatchScript, "--once"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    let d = JSON.parse(this.text.trim());
+                    if (d && d.gpu !== undefined) root.gpu = Number(d.gpu) || 0;
+                } catch (e) {}
+            }
+        }
     }
 
     Process {
