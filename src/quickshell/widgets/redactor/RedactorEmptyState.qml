@@ -3,13 +3,16 @@ import QtQuick.Layouts
 import "../../"
 import ".."
 
-Item {
+Rectangle {
     function s(val) { return Scaler.s(val); }
 
-    width: s(400)
-    height: s(100)
+    width: column.implicitWidth + s(48)
+    height: column.implicitHeight + s(40)
+    radius: ThemeBackend.borderRadius
+    color: ThemeBackend.base
 
     ColumnLayout {
+        id: column
         anchors.centerIn: parent
         spacing: s(8)
 

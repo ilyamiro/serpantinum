@@ -640,7 +640,7 @@
     },
     "redactor": {
       "no_widgets_active": "Brak aktywnych widżetów",
-      "click_to_add": "Wybierz kategorię lub wyszukaj na dolnym pasku, aby dodać widżet",
+      "click_to_add": "Wybierz widżet na pasku bocznym, aby go dodać",
       "done": "Gotowe",
       "widget_singular": "widżet",
       "widgets_plural": "widżety",

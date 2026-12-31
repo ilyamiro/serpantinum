@@ -2434,7 +2434,7 @@
     },
     "redactor": {
       "no_widgets_active": "Nijedan widget nije aktivan",
-      "click_to_add": "Odaberite kategoriju ili pretražite na donjoj alatnoj traci da biste dodali widget",
+      "click_to_add": "Odaberite widget na bočnoj traci da biste ga dodali",
       "done": "Gotovo",
       "widget_singular": "widget",
       "widgets_plural": "widgeti",

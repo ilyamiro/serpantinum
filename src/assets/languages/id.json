@@ -2434,7 +2434,7 @@
     },
     "redactor": {
       "no_widgets_active": "Tidak ada widget aktif",
-      "click_to_add": "Pilih kategori atau cari di bilah alat bawah untuk menambahkan widget",
+      "click_to_add": "Pilih widget di bilah samping untuk menambahkannya",
       "done": "Selesai",
       "widget_singular": "widget",
       "widgets_plural": "widget",

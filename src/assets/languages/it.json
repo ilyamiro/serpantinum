@@ -2434,7 +2434,7 @@
     },
     "redactor": {
       "no_widgets_active": "Nessun widget attivo",
-      "click_to_add": "Scegli una categoria o cerca nella barra in basso per aggiungere un widget",
+      "click_to_add": "Scegli un widget nella barra laterale per aggiungerlo",
       "done": "Fatto",
       "widget_singular": "widget",
       "widgets_plural": "widgets",

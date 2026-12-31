@@ -13,6 +13,7 @@ Scope {
     readonly property var activeWidgetsModel: (redactorWindowLoader.item && redactorWindowLoader.item.activeWidgetsModel) ? redactorWindowLoader.item.activeWidgetsModel : null
 
     function open(mon, widgetId) {
+        if (redactorWindowLoader.item && redactorWindowLoader.item.isClosing) root.close();
         let target = (mon && typeof mon === "string") ? mon.trim() : "";
         if (target === "" && root.isActive) {
             target = root.targetMonitorName;
@@ -45,9 +46,13 @@ Scope {
         Qt.callLater(gc);
     }
 
+    function leave() {
+        if (redactorWindowLoader.item) redactorWindowLoader.item.exitRedactor();
+    }
+
     function toggle(mon, widgetId) {
         if (root.isActive) {
-            root.close();
+            root.leave();
         } else {
             root.open(mon, widgetId);
         }
@@ -67,7 +72,7 @@ Scope {
         }
 
         function close(): void {
-            root.close();
+            root.leave();
         }
     }
 

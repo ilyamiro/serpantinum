@@ -59,8 +59,14 @@ Item {
         renderStaticIfNeeded();
     }
     onVisibleChanged: renderStaticIfNeeded()
+    onRunningChanged: renderStaticIfNeeded()
+    onRenderStaticFrameChanged: renderStaticIfNeeded()
     onSegmentsChanged: if (root._sim && root._sim.isInitialized()) root._sim.setLength(root.segments)
-    onUnitChanged: root._syncedVersion = -1
+    onUnitChanged: {
+        root._syncedVersion = -1;
+        if (root._sim && root._sim.isInitialized()) root._sim.resize(root.width / root.unit, root.height / root.unit);
+        renderStaticIfNeeded();
+    }
     onShadowStrengthChanged: root._syncedVersion = -1
 
     function sync() {

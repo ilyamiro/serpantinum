@@ -2435,7 +2435,7 @@
     },
     "redactor": {
       "no_widgets_active": "Keine Widgets aktiv",
-      "click_to_add": "Eine Kategorie wählen oder in der unteren Leiste suchen, um ein Widget hinzuzufügen",
+      "click_to_add": "Ein Widget in der Seitenleiste wählen, um es hinzuzufügen",
       "done": "Fertig",
       "widget_singular": "Widget",
       "widgets_plural": "Widgets",

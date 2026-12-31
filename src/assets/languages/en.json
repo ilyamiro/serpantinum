@@ -2434,7 +2434,7 @@
     },
     "redactor": {
       "no_widgets_active": "No widgets active",
-      "click_to_add": "Pick a category or search in the bottom toolbar to add a widget",
+      "click_to_add": "Pick a widget in the sidebar to add it",
       "done": "Done",
       "widget_singular": "widget",
       "widgets_plural": "widgets",

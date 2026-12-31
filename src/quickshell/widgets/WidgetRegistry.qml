@@ -95,6 +95,30 @@ QtObject {
     property var pluginTypes: ({})
     readonly property var types: Object.keys(pluginTypes).length === 0 ? builtinTypes : Object.assign({}, builtinTypes, pluginTypes)
 
+    readonly property var sections: {
+        let types = registry.types;
+        let placed = {};
+        let out = [];
+        let entryOf = id => ({ kind: "widget", id: id, icon: types[id].icon || "", name: types[id].name || id });
+
+        for (let cat of registry.categories) {
+            let items = Object.keys(types).filter(id => types[id].category === cat.id).map(entryOf);
+            items.forEach(it => placed[it.id] = true);
+            if (items.length > 0) out.push({ id: cat.id, name: cat.name, icon: cat.icon, items: items });
+        }
+
+        let rest = Object.keys(types).filter(id => !placed[id]).map(entryOf);
+        if (rest.length > 0) {
+            out.push({
+                id: "__other",
+                name: I18n.t("widgets.redactor.category.other", "Other"),
+                icon: String.fromCodePoint(0xF0431),
+                items: rest
+            });
+        }
+        return out;
+    }
+
     function registerType(key, def) {
         if (!key || !def) return;
         let defaults = {};

@@ -2434,7 +2434,7 @@
     },
     "redactor": {
       "no_widgets_active": "Etkin widget yok",
-      "click_to_add": "Widget eklemek için alt araç çubuğundan bir kategori seçin veya arama yapın",
+      "click_to_add": "Eklemek için kenar çubuğundan bir widget seçin",
       "done": "Tamam",
       "widget_singular": "widget",
       "widgets_plural": "widget",
