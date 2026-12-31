@@ -19,6 +19,7 @@ declare -A PM_PKG_MAP=(
     [tesseract-data-eng]="tesseract-langpack-eng"
     [wl-clipboard]="wl-clipboard"
     [qt6-multimedia]="qt6-qtmultimedia"
+    [qt6-imageformats]="qt6-qtimageformats"
     [jq]="jq"
     [git]="git"
     [ddcutil]="ddcutil"

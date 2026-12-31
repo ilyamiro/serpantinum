@@ -49,6 +49,7 @@ declare -A PM_PKG_MAP=(
     [tesseract-data-eng]="app-text/tessdata_fast"
     [wl-clipboard]="gui-apps/wl-clipboard"
     [qt6-multimedia]="dev-qt/qtmultimedia:6"
+    [qt6-imageformats]="dev-qt/qtimageformats:6"
     [jq]="app-misc/jq"
     [ddcutil]="app-misc/ddcutil"
     [bluez]="net-wireless/bluez"

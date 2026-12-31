@@ -96,7 +96,7 @@ COMPOSITORS = (
 
 DEFAULT_REQUIRED_PKGS = (
     "kitty", "zbar", "tesseract", "tesseract-data-eng",
-    "wl-clipboard", "qt6-multimedia",
+    "wl-clipboard", "qt6-multimedia", "qt6-imageformats",
     "jq", "ddcutil",
     "bluez", "networkmanager", "matugen",
     "pipewire", "wireplumber", "pipewire-pulse", "pipewire-alsa", "libpulse", "python",
