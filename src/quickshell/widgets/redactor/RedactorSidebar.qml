@@ -13,9 +13,9 @@ Item {
 
     readonly property Item glassBackdropItem: surface.backdrop
     readonly property real cornerRadius: ThemeBackend.borderRadius
-    readonly property real gap: Scaler.s(6)
-    readonly property real padding: Scaler.s(10)
-    readonly property real scrollGutter: Scaler.s(10)
+    readonly property real gap: Scaler.s(8)
+    readonly property real padding: Scaler.s(12)
+    readonly property real scrollGutter: Scaler.s(12)
     readonly property var sections: WidgetRegistry.sections
     readonly property int widgetCount: sidebar.redactor.activeWidgetsModel.count
     property int currentIndex: Math.max(0, sidebar.sections.findIndex(section => section.id === WidgetPickerState.lastSectionId))
@@ -71,25 +71,25 @@ Item {
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: sidebar.padding
-        spacing: Scaler.s(7)
+        spacing: Scaler.s(10)
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: Scaler.s(2)
-            spacing: Scaler.s(4)
+            Layout.leftMargin: Scaler.s(3)
+            spacing: Scaler.s(6)
 
             Text {
                 text: I18n.t("guide.tabs.display_widgets", "Widgets")
                 font.family: ThemeBackend.fontFamily
-                font.pixelSize: Scaler.s(12)
+                font.pixelSize: Scaler.s(14)
                 font.bold: true
                 color: ThemeBackend.text
             }
 
             Rectangle {
                 visible: sidebar.widgetCount > 0
-                implicitWidth: Math.max(implicitHeight, countText.implicitWidth + Scaler.s(7))
-                implicitHeight: Scaler.s(14)
+                implicitWidth: Math.max(implicitHeight, countText.implicitWidth + Scaler.s(10))
+                implicitHeight: Scaler.s(18)
                 radius: Math.min(sidebar.cornerRadius, height / 2)
                 color: countGlass.active ? "transparent" : ThemeBackend.surface0
 
@@ -106,7 +106,7 @@ Item {
                     anchors.centerIn: parent
                     text: sidebar.widgetCount
                     font.family: ThemeBackend.fontFamily
-                    font.pixelSize: Scaler.s(9)
+                    font.pixelSize: Scaler.s(10)
                     font.bold: true
                     color: ThemeBackend.subtext0
                 }
@@ -117,10 +117,10 @@ Item {
             }
 
             IconButton {
-                size: Scaler.s(20)
+                size: Scaler.s(26)
                 cornerRadius: Math.min(sidebar.cornerRadius, size / 2)
                 buttonIcon: "󰗩"
-                iconFontSize: Scaler.s(11)
+                iconFontSize: Scaler.s(13)
                 accentColor: ThemeBackend.surface0
                 textColor: isHoveredOrHighlighted ? ThemeBackend.red : ThemeBackend.subtext0
                 visible: sidebar.widgetCount > 0
@@ -128,10 +128,10 @@ Item {
             }
 
             IconButton {
-                size: Scaler.s(20)
+                size: Scaler.s(26)
                 cornerRadius: Math.min(sidebar.cornerRadius, size / 2)
                 buttonIcon: "󰕰"
-                iconFontSize: Scaler.s(11)
+                iconFontSize: Scaler.s(13)
                 accentColor: sidebar.redactor.gridEnabled ? ThemeBackend.mauve : ThemeBackend.surface0
                 textColor: sidebar.redactor.gridEnabled ? ThemeBackend.crust : (isHoveredOrHighlighted ? ThemeBackend.text : ThemeBackend.subtext0)
                 onClicked: {
@@ -141,11 +141,11 @@ Item {
             }
 
             ClickButton {
-                implicitHeight: Scaler.s(20)
-                horizontalPadding: Scaler.s(8)
+                implicitHeight: Scaler.s(26)
+                horizontalPadding: Scaler.s(12)
                 cornerRadius: Math.min(sidebar.cornerRadius, implicitHeight / 2)
                 buttonText: I18n.t("widgets.redactor.done")
-                textFontSize: Scaler.s(10)
+                textFontSize: Scaler.s(11)
                 accentColor: ThemeBackend.mauve
                 textColor: ThemeBackend.crust
                 onClicked: sidebar.redactorWindow.exitRedactor()
@@ -158,12 +158,12 @@ Item {
             readonly property real inset: Scaler.s(2)
             readonly property real innerWidth: width - inset * 2
             readonly property int count: sidebar.sections.length
-            readonly property real idleWidth: count > 1 ? Math.min(Scaler.s(34), (innerWidth - Scaler.s(110)) / (count - 1)) : 0
+            readonly property real idleWidth: count > 1 ? Math.min(Scaler.s(40), (innerWidth - Scaler.s(124)) / (count - 1)) : 0
             readonly property real openWidth: innerWidth - idleWidth * (count - 1)
             readonly property real itemRadius: Math.min(Math.max(0, sidebar.cornerRadius - inset), (height - inset * 2) / 2)
 
             Layout.fillWidth: true
-            Layout.preferredHeight: Scaler.s(23)
+            Layout.preferredHeight: Scaler.s(30)
             radius: Math.min(sidebar.cornerRadius, height / 2)
             color: trackGlass.active ? "transparent" : ThemeBackend.surface0
 
@@ -215,13 +215,13 @@ Item {
 
                     Row {
                         anchors.centerIn: parent
-                        spacing: Scaler.s(5)
+                        spacing: Scaler.s(6)
 
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: tab.modelData.icon
                             font.family: ThemeBackend.iconFont
-                            font.pixelSize: Scaler.s(12)
+                            font.pixelSize: Scaler.s(14)
                             color: tab.ink
                             Behavior on color { ColorAnimation { duration: 150 } }
                         }
@@ -229,12 +229,12 @@ Item {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: tab.current
-                            width: Math.min(implicitWidth, tabBar.openWidth - Scaler.s(30))
+                            width: Math.min(implicitWidth, tabBar.openWidth - Scaler.s(36))
                             text: tab.modelData.name
                             textFormat: Text.PlainText
                             elide: Text.ElideRight
                             font.family: ThemeBackend.fontFamily
-                            font.pixelSize: Scaler.s(10)
+                            font.pixelSize: Scaler.s(11)
                             font.bold: true
                             color: tab.ink
                         }
@@ -305,8 +305,7 @@ Item {
                     ScrollBar.vertical: StyledScrollBar {
                         visible: page.contentHeight > page.height
                         hoveredActive: pageHover.hovered
-                        barWidth: Scaler.s(3)
-                        leftPadding: Scaler.s(3)
+                        leftPadding: Scaler.s(4)
                         rightPadding: Scaler.s(4)
                     }
 

@@ -16,7 +16,7 @@ Rectangle {
 
     signal picked()
 
-    readonly property real inset: Scaler.s(4)
+    readonly property real inset: Scaler.s(5)
     readonly property bool picksFile: !WidgetRegistry.isPluginType(card.entry.id) && WidgetRegistry.pickerFor(card.entry.id) !== null
     readonly property string faceVariant: WidgetRegistry.defaultVariant(card.entry.id)
     readonly property var baseSize: WidgetRegistry.defaultSize(card.entry.id, "", card.hostScreen)
@@ -52,7 +52,7 @@ Rectangle {
         x: card.inset
         y: card.inset
         width: card.width - card.inset * 2
-        height: Scaler.s(56)
+        height: Scaler.s(76)
         radius: Math.max(0, card.radius - card.inset)
         color: ThemeBackend.mantle
 
@@ -70,7 +70,7 @@ Rectangle {
             source: card.seen ? Caching.fileUrl(card.wallpaper) : ""
             asynchronous: true
             fillMode: Image.PreserveAspectCrop
-            sourceSize.width: Scaler.s(480)
+            sourceSize.width: Scaler.s(600)
             mipmap: true
             opacity: status === Image.Ready ? (card.picksFile ? 0.35 : 1) : 0
             Behavior on opacity { NumberAnimation { duration: 150 } }
@@ -90,7 +90,7 @@ Rectangle {
             readonly property point glassCoordOffset: card.hostScreen
                 ? Qt.point((card.hostScreen.width - stage.width) / 2, (card.hostScreen.height - stage.height) / 2)
                 : Qt.point(0, 0)
-            readonly property real fit: Math.min(1, (well.width - Scaler.s(12)) / Math.max(1, width), (well.height - Scaler.s(10)) / Math.max(1, height))
+            readonly property real fit: Math.min(1, (well.width - Scaler.s(16)) / Math.max(1, width), (well.height - Scaler.s(14)) / Math.max(1, height))
             property real lift: cardMa.containsMouse ? 1.06 : 1
             Behavior on lift { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
 
@@ -126,7 +126,7 @@ Rectangle {
         Rectangle {
             visible: card.picksFile || face.status === Loader.Error
             anchors.centerIn: parent
-            width: Scaler.s(28)
+            width: Scaler.s(37)
             height: width
             radius: Math.min(ThemeBackend.borderRadius, width / 2)
             scale: stage.lift
@@ -136,7 +136,7 @@ Rectangle {
                 anchors.centerIn: parent
                 text: card.entry.icon
                 font.family: ThemeBackend.iconFont
-                font.pixelSize: Scaler.s(14)
+                font.pixelSize: Scaler.s(18)
                 color: ThemeBackend.mauve
             }
         }
@@ -147,9 +147,9 @@ Rectangle {
         anchors.top: well.bottom
         anchors.left: well.left
         anchors.right: well.right
-        anchors.leftMargin: Scaler.s(3)
-        anchors.rightMargin: Scaler.s(3)
-        height: Scaler.s(20)
+        anchors.leftMargin: Scaler.s(6)
+        anchors.rightMargin: Scaler.s(5)
+        height: Scaler.s(25)
 
         Text {
             id: nameIcon
@@ -157,7 +157,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: card.entry.icon
             font.family: ThemeBackend.iconFont
-            font.pixelSize: Scaler.s(11)
+            font.pixelSize: Scaler.s(12)
             color: cardMa.containsMouse ? ThemeBackend.mauve : ThemeBackend.subtext0
             Behavior on color { ColorAnimation { duration: 150 } }
         }
@@ -165,14 +165,14 @@ Rectangle {
         Text {
             anchors.left: nameIcon.right
             anchors.right: addIcon.left
-            anchors.leftMargin: Scaler.s(5)
+            anchors.leftMargin: Scaler.s(6)
             anchors.rightMargin: Scaler.s(4)
             anchors.verticalCenter: parent.verticalCenter
             text: card.entry.name
             textFormat: Text.PlainText
             elide: Text.ElideRight
             font.family: ThemeBackend.fontFamily
-            font.pixelSize: Scaler.s(10)
+            font.pixelSize: Scaler.s(11)
             font.bold: true
             color: ThemeBackend.text
         }
@@ -183,7 +183,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: "󰐕"
             font.family: ThemeBackend.iconFont
-            font.pixelSize: Scaler.s(11)
+            font.pixelSize: Scaler.s(12)
             color: ThemeBackend.mauve
             opacity: cardMa.containsMouse ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 150 } }

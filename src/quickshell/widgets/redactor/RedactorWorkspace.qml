@@ -1065,7 +1065,7 @@ Item {
         redactorWindow: redactorMode.redactorWindow
         x: redactorMode.width - redactorMode.sidebarSpace * redactorMode.zoom
         y: redactorMode.s(24)
-        width: Math.min(redactorMode.s(256), redactorMode.width * 0.36)
+        width: Math.min(redactorMode.s(326), redactorMode.width * 0.36)
         height: redactorMode.height - redactorMode.s(48)
         visible: redactorMode.zoom > 0
         enabled: !redactorWindow.isClosing
