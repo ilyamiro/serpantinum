@@ -10,7 +10,7 @@ export interface Allowlist {
 
 export const allowlist: Allowlist = allowlistJson as Allowlist;
 
-const PLUGIN_REF = /^p:([a-z0-9-]+(?:\.[a-z0-9-]+)+)\//;
+const PLUGIN_REF = /^(?:widget:)?p:([a-z0-9-]+(?:\.[a-z0-9-]+)+)\//;
 
 type Json = unknown;
 type PathCheck = (segments: string[], value: unknown) => boolean;
@@ -91,7 +91,7 @@ export function keepPlugins(value: Json, ids: string[]): Json {
     const match = typeof v === "string" ? PLUGIN_REF.exec(v) : null;
     return !!match && !ids.includes(match[1]);
   };
-  if (Array.isArray(value)) return value.filter((v) => !gone(v) && !(isPlainObject(v) && gone(v.type))).map((v) => keepPlugins(v, ids));
+  if (Array.isArray(value)) return value.filter((v) => !gone(v) && !(isPlainObject(v) && (gone(v.type) || gone(v.itype)))).map((v) => keepPlugins(v, ids));
   if (!isPlainObject(value)) return value;
   return Object.fromEntries(
     Object.entries(value)

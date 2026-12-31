@@ -151,6 +151,7 @@ export function withPlugins(parsed: ParsedPreset, ids: string[]): ParsedPreset {
     ...parsed,
     settings: keepPlugins(parsed.settings, ids) as Record<string, unknown>,
     widgets: keepPlugins(parsed.widgets, ids) as Record<string, unknown>[],
+    lockscreen: keepPlugins(parsed.lockscreen, ids) as Lockscreen | null,
   };
 }
 

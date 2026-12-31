@@ -41,6 +41,9 @@ describe("sanitize", () => {
       { type: "p:a.cat/bed" },
       { type: "text", text: "p: hello" },
     ]);
+    expect(keepPlugins({ screen: [{ itype: "widget:p:a.cat/bed" }, { itype: "widget:p:b.dog/bed" }, { itype: "widget:cpu" }] }, ["a.cat"])).toEqual({
+      screen: [{ itype: "widget:p:a.cat/bed" }, { itype: "widget:cpu" }],
+    });
   });
 
   it("names a plugin only when the marketplace lists it", () => {
