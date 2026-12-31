@@ -1936,7 +1936,6 @@
     "default_user": "Pengguna",
     "unknown": "Tidak diketahui",
     "redactor": {
-      "done": "Selesai",
       "element": {
         "avatar": "Avatar",
         "user": "Pengguna",
@@ -1984,6 +1983,10 @@
       },
       "category": {
         "lockscreen": "Layar kunci"
+      },
+      "page": {
+        "screen": "Layar",
+        "panel": "Panel"
       }
     }
   },
@@ -2447,8 +2450,7 @@
         "plugins": "Plugin"
       },
       "search": "Cari widget",
-      "results": "Hasil",
-      "no_results": "Tidak ada yang ditemukan"
+      "results": "Hasil"
     },
     "types": {
       "snake": "Ular",

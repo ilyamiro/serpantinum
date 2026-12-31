@@ -1937,7 +1937,6 @@
     "default_user": "Usuario",
     "unknown": "Desconocido",
     "redactor": {
-      "done": "Listo",
       "element": {
         "avatar": "Avatar",
         "user": "Usuario",
@@ -1985,6 +1984,10 @@
       },
       "category": {
         "lockscreen": "Pantalla de bloqueo"
+      },
+      "page": {
+        "screen": "Pantalla",
+        "panel": "Panel"
       }
     }
   },
@@ -2448,8 +2451,7 @@
         "plugins": "Plugins"
       },
       "search": "Buscar widgets",
-      "results": "Resultados",
-      "no_results": "No se encontró nada"
+      "results": "Resultados"
     },
     "types": {
       "snake": "Serpiente",

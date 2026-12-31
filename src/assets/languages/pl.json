@@ -142,7 +142,6 @@
     "default_user": "Użytkownik",
     "unknown": "Nieznany",
     "redactor": {
-      "done": "Gotowe",
       "element": {
         "avatar": "Awatar",
         "user": "Użytkownik",
@@ -190,6 +189,10 @@
       },
       "category": {
         "lockscreen": "Ekran blokady"
+      },
+      "page": {
+        "screen": "Ekran",
+        "panel": "Panel"
       }
     }
   },
@@ -653,8 +656,7 @@
         "plugins": "Wtyczki"
       },
       "search": "Szukaj widżetów",
-      "results": "Wyniki",
-      "no_results": "Nic nie znaleziono"
+      "results": "Wyniki"
     },
     "types": {
       "snake": "Wąż",

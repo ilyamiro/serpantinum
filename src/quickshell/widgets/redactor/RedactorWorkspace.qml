@@ -1061,14 +1061,27 @@ Item {
 
     RedactorSidebar {
         id: sidebar
-        redactor: redactorMode
-        redactorWindow: redactorMode.redactorWindow
+        title: I18n.t("guide.tabs.display_widgets", "Widgets")
+        count: activeWidgetsModel.count
+        hostScreen: redactorWindow.targetScreen
+        wallpaper: redactorMode.wallpaperStill
+        zoom: redactorMode.zoom
+        gridEnabled: redactorMode.gridEnabled
+        keysEnabled: !redactorMode.imagePickerOpen && !redactorWindow.textInputFocused
+        clearVisible: activeWidgetsModel.count > 0
         x: redactorMode.width - redactorMode.sidebarSpace * redactorMode.zoom
         y: redactorMode.s(24)
         width: Math.min(redactorMode.s(326), redactorMode.width * 0.36)
         height: redactorMode.height - redactorMode.s(48)
         visible: redactorMode.zoom > 0
         enabled: !redactorWindow.isClosing
+        onClearClicked: redactorMode.removeAllWidgets()
+        onGridClicked: {
+            redactorMode.gridEnabled = !redactorMode.gridEnabled;
+            if (redactorMode.gridEnabled) redactorMode.snapAllWidgetsToGrid();
+        }
+        onDoneClicked: redactorWindow.exitRedactor()
+        onPicked: (entry) => redactorMode.addWidget(entry.id)
     }
 
     RedactorImagePickerHost {

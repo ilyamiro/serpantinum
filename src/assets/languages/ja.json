@@ -136,7 +136,6 @@
     "default_user": "ユーザー",
     "unknown": "不明",
     "redactor": {
-      "done": "完了",
       "element": {
         "avatar": "アバター",
         "user": "ユーザー",
@@ -184,6 +183,10 @@
       },
       "category": {
         "lockscreen": "ロック画面"
+      },
+      "page": {
+        "screen": "画面",
+        "panel": "パネル"
       }
     }
   },
@@ -647,8 +650,7 @@
         "plugins": "プラグイン"
       },
       "search": "ウィジェットを検索",
-      "results": "結果",
-      "no_results": "見つかりませんでした"
+      "results": "結果"
     },
     "types": {
       "snake": "ヘビ",

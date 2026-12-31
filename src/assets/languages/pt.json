@@ -1936,7 +1936,6 @@
     "default_user": "Usuário",
     "unknown": "Desconhecido",
     "redactor": {
-      "done": "Concluído",
       "element": {
         "avatar": "Avatar",
         "user": "Usuário",
@@ -1984,6 +1983,10 @@
       },
       "category": {
         "lockscreen": "Tela de bloqueio"
+      },
+      "page": {
+        "screen": "Tela",
+        "panel": "Painel"
       }
     }
   },
@@ -2447,8 +2450,7 @@
         "plugins": "Plugins"
       },
       "search": "Pesquisar widgets",
-      "results": "Resultados",
-      "no_results": "Nada encontrado"
+      "results": "Resultados"
     },
     "types": {
       "snake": "Cobra",

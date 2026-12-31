@@ -2544,7 +2544,6 @@
     },
     "unknown": "غير معروف",
     "redactor": {
-      "done": "تم",
       "element": {
         "avatar": "الصورة الرمزية",
         "user": "المستخدم",
@@ -2592,6 +2591,10 @@
       },
       "category": {
         "lockscreen": "شاشة القفل"
+      },
+      "page": {
+        "screen": "الشاشة",
+        "panel": "اللوحة"
       }
     }
   },
@@ -3146,8 +3149,7 @@
         "plugins": "الإضافات"
       },
       "search": "البحث عن الأدوات",
-      "results": "النتائج",
-      "no_results": "لم يتم العثور على شيء"
+      "results": "النتائج"
     },
     "settings": {
       "snakeLength": "الطول",

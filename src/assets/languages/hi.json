@@ -1936,7 +1936,6 @@
     "default_user": "उपयोगकर्ता",
     "unknown": "अज्ञात",
     "redactor": {
-      "done": "हो गया",
       "element": {
         "avatar": "अवतार",
         "user": "उपयोगकर्ता",
@@ -1984,6 +1983,10 @@
       },
       "category": {
         "lockscreen": "लॉक स्क्रीन"
+      },
+      "page": {
+        "screen": "स्क्रीन",
+        "panel": "पैनल"
       }
     }
   },
@@ -2447,8 +2450,7 @@
         "plugins": "प्लगइन"
       },
       "search": "विजेट खोजें",
-      "results": "परिणाम",
-      "no_results": "कुछ नहीं मिला"
+      "results": "परिणाम"
     },
     "types": {
       "snake": "साँप",

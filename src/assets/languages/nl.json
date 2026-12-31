@@ -1936,7 +1936,6 @@
     "default_user": "Gebruiker",
     "unknown": "Onbekend",
     "redactor": {
-      "done": "Klaar",
       "element": {
         "avatar": "Avatar",
         "user": "Gebruiker",
@@ -1984,6 +1983,10 @@
       },
       "category": {
         "lockscreen": "Vergrendelscherm"
+      },
+      "page": {
+        "screen": "Scherm",
+        "panel": "Paneel"
       }
     }
   },
@@ -2447,8 +2450,7 @@
         "plugins": "Plug-ins"
       },
       "search": "Widgets zoeken",
-      "results": "Resultaten",
-      "no_results": "Niets gevonden"
+      "results": "Resultaten"
     },
     "types": {
       "snake": "Slang",

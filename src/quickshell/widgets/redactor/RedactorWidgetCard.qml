@@ -17,9 +17,10 @@ Rectangle {
     signal picked()
 
     readonly property real inset: Scaler.s(5)
-    readonly property bool picksFile: !WidgetRegistry.isPluginType(card.entry.id) && WidgetRegistry.pickerFor(card.entry.id) !== null
-    readonly property string faceVariant: WidgetRegistry.defaultVariant(card.entry.id)
-    readonly property var baseSize: WidgetRegistry.defaultSize(card.entry.id, "", card.hostScreen)
+    readonly property string widgetType: card.entry.widget ?? card.entry.id
+    readonly property bool picksFile: !WidgetRegistry.isPluginType(card.widgetType) && WidgetRegistry.pickerFor(card.widgetType) !== null
+    readonly property string faceVariant: card.entry.variant ?? WidgetRegistry.defaultVariant(card.widgetType)
+    readonly property var baseSize: card.entry.size ?? WidgetRegistry.defaultSize(card.widgetType, "", card.hostScreen)
     property var faceSize: card.baseSize
     property bool wanted: false
     property bool seen: false
@@ -95,8 +96,8 @@ Rectangle {
             Behavior on lift { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
 
             anchors.centerIn: parent
-            width: card.faceSize.w
-            height: card.faceSize.h
+            width: card.faceSize.w || face.implicitWidth
+            height: card.faceSize.h || face.implicitHeight
             scale: fit * lift
             visible: !card.picksFile
             opacity: face.status === Loader.Ready ? 1 : 0
@@ -109,14 +110,15 @@ Rectangle {
                 asynchronous: true
                 active: card.wanted && !card.picksFile
                 visible: card.inView
-                readonly property url faceUrl: WidgetRegistry.faceFile(card.entry.id, card.faceVariant)
-                onFaceUrlChanged: WidgetRegistry.applyFace(face, card.entry.id, faceUrl)
-                Component.onCompleted: WidgetRegistry.applyFace(face, card.entry.id, faceUrl)
+                readonly property url faceUrl: card.entry.face || WidgetRegistry.faceFile(card.widgetType, card.faceVariant)
+                onFaceUrlChanged: WidgetRegistry.applyFace(face, card.widgetType, faceUrl)
+                Component.onCompleted: WidgetRegistry.applyFace(face, card.widgetType, faceUrl)
                 onLoaded: {
                     if (item.previewMode !== undefined) item.previewMode = true;
                     if (item.previewDemo !== undefined) item.previewDemo = true;
                     if (item.variant !== undefined) item.variant = card.faceVariant;
-                    let props = WidgetRegistry.variantProps(card.entry.id, card.faceVariant);
+                    if (card.entry.face) return;
+                    let props = WidgetRegistry.variantProps(card.widgetType, card.faceVariant);
                     if (props) CanvasGeometry.applyCustomProps(item, props);
                     card.faceSize = CanvasGeometry.clampResize(item, card.baseSize.w, card.baseSize.h, 0, 0, true);
                 }

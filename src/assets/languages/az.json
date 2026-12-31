@@ -1936,7 +1936,6 @@
     "default_user": "İstifadəçi",
     "unknown": "Naməlum",
     "redactor": {
-      "done": "Hazırdır",
       "element": {
         "avatar": "Avatar",
         "user": "İstifadəçi",
@@ -1984,6 +1983,10 @@
       },
       "category": {
         "lockscreen": "Kilid ekranı"
+      },
+      "page": {
+        "screen": "Ekran",
+        "panel": "Panel"
       }
     }
   },
@@ -2447,8 +2450,7 @@
         "plugins": "Plaginlər"
       },
       "search": "Vidcetləri axtar",
-      "results": "Nəticələr",
-      "no_results": "Heç nə tapılmadı"
+      "results": "Nəticələr"
     },
     "types": {
       "snake": "İlan",

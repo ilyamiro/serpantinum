@@ -1936,7 +1936,6 @@
     "default_user": "Người dùng",
     "unknown": "Không rõ",
     "redactor": {
-      "done": "Xong",
       "element": {
         "avatar": "Ảnh đại diện",
         "user": "Người dùng",
@@ -1984,6 +1983,10 @@
       },
       "category": {
         "lockscreen": "Màn hình khóa"
+      },
+      "page": {
+        "screen": "Màn hình",
+        "panel": "Bảng"
       }
     }
   },
@@ -2447,8 +2450,7 @@
         "plugins": "Plugin"
       },
       "search": "Tìm tiện ích",
-      "results": "Kết quả",
-      "no_results": "Không tìm thấy gì"
+      "results": "Kết quả"
     },
     "types": {
       "snake": "Rắn",

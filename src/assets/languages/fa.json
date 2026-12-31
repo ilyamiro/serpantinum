@@ -1936,7 +1936,6 @@
     "default_user": "کاربر",
     "unknown": "ناشناخته",
     "redactor": {
-      "done": "تمام",
       "element": {
         "avatar": "آواتار",
         "user": "کاربر",
@@ -1984,6 +1983,10 @@
       },
       "category": {
         "lockscreen": "صفحه قفل"
+      },
+      "page": {
+        "screen": "صفحه",
+        "panel": "پنل"
       }
     }
   },
@@ -2447,8 +2450,7 @@
         "plugins": "افزونه‌ها"
       },
       "search": "جستجوی ابزارک‌ها",
-      "results": "نتایج",
-      "no_results": "چیزی پیدا نشد"
+      "results": "نتایج"
     },
     "types": {
       "snake": "مار",

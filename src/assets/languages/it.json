@@ -1936,7 +1936,6 @@
     "default_user": "Utente",
     "unknown": "Sconosciuto",
     "redactor": {
-      "done": "Fatto",
       "element": {
         "avatar": "Avatar",
         "user": "Utente",
@@ -1984,6 +1983,10 @@
       },
       "category": {
         "lockscreen": "Schermata di blocco"
+      },
+      "page": {
+        "screen": "Schermo",
+        "panel": "Pannello"
       }
     }
   },
@@ -2447,8 +2450,7 @@
         "plugins": "Plugin"
       },
       "search": "Cerca widget",
-      "results": "Risultati",
-      "no_results": "Nessun risultato"
+      "results": "Risultati"
     },
     "types": {
       "snake": "Serpente",

@@ -1936,7 +1936,6 @@
     "default_user": "Korisnik",
     "unknown": "Nepoznato",
     "redactor": {
-      "done": "Gotovo",
       "element": {
         "avatar": "Avatar",
         "user": "Korisnik",
@@ -1984,6 +1983,10 @@
       },
       "category": {
         "lockscreen": "Zaključani zaslon"
+      },
+      "page": {
+        "screen": "Zaslon",
+        "panel": "Ploča"
       }
     }
   },
@@ -2447,8 +2450,7 @@
         "plugins": "Dodaci"
       },
       "search": "Pretraži widgete",
-      "results": "Rezultati",
-      "no_results": "Ništa nije pronađeno"
+      "results": "Rezultati"
     },
     "types": {
       "snake": "Zmija",

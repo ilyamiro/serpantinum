@@ -1936,7 +1936,6 @@
     "default_user": "Utilisateur",
     "unknown": "Inconnu",
     "redactor": {
-      "done": "Terminé",
       "element": {
         "avatar": "Avatar",
         "user": "Utilisateur",
@@ -1984,6 +1983,10 @@
       },
       "category": {
         "lockscreen": "Écran de verrouillage"
+      },
+      "page": {
+        "screen": "Écran",
+        "panel": "Panneau"
       }
     }
   },
@@ -2447,8 +2450,7 @@
         "plugins": "Plugins"
       },
       "search": "Rechercher des widgets",
-      "results": "Résultats",
-      "no_results": "Aucun résultat"
+      "results": "Résultats"
     },
     "types": {
       "snake": "Serpent",

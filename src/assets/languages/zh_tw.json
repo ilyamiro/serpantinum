@@ -1936,7 +1936,6 @@
     "default_user": "使用者",
     "unknown": "未知",
     "redactor": {
-      "done": "完成",
       "element": {
         "avatar": "大頭貼",
         "user": "使用者",
@@ -1984,6 +1983,10 @@
       },
       "category": {
         "lockscreen": "鎖定畫面"
+      },
+      "page": {
+        "screen": "畫面",
+        "panel": "面板"
       }
     }
   },
@@ -2447,8 +2450,7 @@
         "plugins": "外掛"
       },
       "search": "搜尋小工具",
-      "results": "結果",
-      "no_results": "找不到任何內容"
+      "results": "結果"
     },
     "types": {
       "snake": "蛇",

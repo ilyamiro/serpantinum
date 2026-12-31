@@ -8,25 +8,34 @@ import "../../reusables"
 Item {
     id: sidebar
 
-    required property var redactor
-    required property var redactorWindow
+    property string title: ""
+    property int count: 0
+    property Component headerContent: null
+    property var sections: WidgetRegistry.sections
+    property string scope: ""
+    property var hostScreen: null
+    property string wallpaper: ""
+    property real zoom: 0
+    property bool gridEnabled: false
+    property bool keysEnabled: true
+    property bool clearVisible: true
+    property string clearIcon: "󰗩"
+    property color clearHoverColor: ThemeBackend.red
+
+    signal clearClicked()
+    signal gridClicked()
+    signal doneClicked()
+    signal picked(var entry)
 
     readonly property Item glassBackdropItem: surface.backdrop
     readonly property real cornerRadius: ThemeBackend.borderRadius
     readonly property real gap: Scaler.s(8)
     readonly property real padding: Scaler.s(12)
     readonly property real scrollGutter: Scaler.s(12)
-    readonly property var sections: WidgetRegistry.sections
-    readonly property int widgetCount: sidebar.redactor.activeWidgetsModel.count
     property int currentIndex: Math.max(0, sidebar.sections.findIndex(section => section.id === WidgetPickerState.lastSectionId))
     property bool settled: false
 
-    Connections {
-        target: sidebar.redactor
-        function onZoomChanged() {
-            if (sidebar.redactor.zoom === 1) sidebar.settled = true;
-        }
-    }
+    onZoomChanged: if (sidebar.zoom === 1) sidebar.settled = true
 
     function showSection(index) {
         let section = sidebar.sections[index];
@@ -44,13 +53,13 @@ Item {
 
     Shortcut {
         sequence: "Tab"
-        enabled: !sidebar.redactor.imagePickerOpen && !sidebar.redactorWindow.textInputFocused
+        enabled: sidebar.keysEnabled
         onActivated: sidebar.cycleSection(1)
     }
 
     Shortcut {
         sequence: "Backtab"
-        enabled: !sidebar.redactor.imagePickerOpen && !sidebar.redactorWindow.textInputFocused
+        enabled: sidebar.keysEnabled
         onActivated: sidebar.cycleSection(-1)
     }
 
@@ -75,11 +84,12 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: Scaler.s(3)
+            Layout.leftMargin: sidebar.headerContent ? 0 : Scaler.s(3)
             spacing: Scaler.s(6)
 
             Text {
-                text: I18n.t("guide.tabs.display_widgets", "Widgets")
+                visible: sidebar.title !== ""
+                text: sidebar.title
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: Scaler.s(14)
                 font.bold: true
@@ -87,7 +97,7 @@ Item {
             }
 
             Rectangle {
-                visible: sidebar.widgetCount > 0
+                visible: sidebar.count > 0
                 implicitWidth: Math.max(implicitHeight, countText.implicitWidth + Scaler.s(10))
                 implicitHeight: Scaler.s(18)
                 radius: Math.min(sidebar.cornerRadius, height / 2)
@@ -104,7 +114,7 @@ Item {
                 Text {
                     id: countText
                     anchors.centerIn: parent
-                    text: sidebar.widgetCount
+                    text: sidebar.count
                     font.family: ThemeBackend.fontFamily
                     font.pixelSize: Scaler.s(10)
                     font.bold: true
@@ -112,19 +122,20 @@ Item {
                 }
             }
 
-            Item {
+            Loader {
                 Layout.fillWidth: true
+                sourceComponent: sidebar.headerContent
             }
 
             IconButton {
                 size: Scaler.s(26)
                 cornerRadius: Math.min(sidebar.cornerRadius, size / 2)
-                buttonIcon: "󰗩"
+                buttonIcon: sidebar.clearIcon
                 iconFontSize: Scaler.s(13)
                 accentColor: ThemeBackend.surface0
-                textColor: isHoveredOrHighlighted ? ThemeBackend.red : ThemeBackend.subtext0
-                visible: sidebar.widgetCount > 0
-                onClicked: sidebar.redactor.removeAllWidgets()
+                textColor: isHoveredOrHighlighted ? sidebar.clearHoverColor : ThemeBackend.subtext0
+                visible: sidebar.clearVisible
+                onClicked: sidebar.clearClicked()
             }
 
             IconButton {
@@ -132,12 +143,9 @@ Item {
                 cornerRadius: Math.min(sidebar.cornerRadius, size / 2)
                 buttonIcon: "󰕰"
                 iconFontSize: Scaler.s(13)
-                accentColor: sidebar.redactor.gridEnabled ? ThemeBackend.mauve : ThemeBackend.surface0
-                textColor: sidebar.redactor.gridEnabled ? ThemeBackend.crust : (isHoveredOrHighlighted ? ThemeBackend.text : ThemeBackend.subtext0)
-                onClicked: {
-                    sidebar.redactor.gridEnabled = !sidebar.redactor.gridEnabled;
-                    if (sidebar.redactor.gridEnabled) sidebar.redactor.snapAllWidgetsToGrid();
-                }
+                accentColor: sidebar.gridEnabled ? ThemeBackend.mauve : ThemeBackend.surface0
+                textColor: sidebar.gridEnabled ? ThemeBackend.crust : (isHoveredOrHighlighted ? ThemeBackend.text : ThemeBackend.subtext0)
+                onClicked: sidebar.gridClicked()
             }
 
             ClickButton {
@@ -148,7 +156,7 @@ Item {
                 textFontSize: Scaler.s(11)
                 accentColor: ThemeBackend.mauve
                 textColor: ThemeBackend.crust
-                onClicked: sidebar.redactorWindow.exitRedactor()
+                onClicked: sidebar.doneClicked()
             }
         }
 
@@ -254,7 +262,7 @@ Item {
 
                     Shortcut {
                         sequence: String(tab.index + 1)
-                        enabled: tab.index < 9 && !sidebar.redactor.imagePickerOpen && !sidebar.redactorWindow.textInputFocused
+                        enabled: tab.index < 9 && sidebar.keysEnabled
                         onActivated: sidebar.showSection(tab.index)
                     }
                 }
@@ -277,8 +285,9 @@ Item {
                     required property int index
                     readonly property bool current: sidebar.currentIndex === index
                     readonly property var items: {
-                        let entries = page.modelData.items.map(item => {
-                            let size = WidgetRegistry.defaultSize(item.id, "", sidebar.redactorWindow.targetScreen);
+                        let shown = page.modelData.items.filter(item => !item.scopes || item.scopes.includes(sidebar.scope));
+                        let entries = shown.map(item => {
+                            let size = item.size || WidgetRegistry.defaultSize(item.id, "", sidebar.hostScreen);
                             return { item: item, wide: size.w / size.h >= 2.6 };
                         });
                         let narrow = entries.filter(e => !e.wide);
@@ -321,12 +330,12 @@ Item {
                                 required property var modelData
 
                                 entry: modelData.item
-                                hostScreen: sidebar.redactorWindow.targetScreen
-                                wallpaper: sidebar.redactor.wallpaperStill
+                                hostScreen: sidebar.hostScreen
+                                wallpaper: sidebar.wallpaper
                                 inView: sidebar.settled && page.visible && y < page.contentY + page.height && y + height > page.contentY
                                 loadAllowed: page.x === 0
                                 width: modelData.wide ? cards.width : Math.floor((cards.width - cards.spacing) / 2)
-                                onPicked: sidebar.redactor.addWidget(entry.id)
+                                onPicked: sidebar.picked(entry)
                             }
                         }
                     }

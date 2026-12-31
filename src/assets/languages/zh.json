@@ -1936,7 +1936,6 @@
     "default_user": "用户",
     "unknown": "未知",
     "redactor": {
-      "done": "完成",
       "element": {
         "avatar": "头像",
         "user": "用户",
@@ -1984,6 +1983,10 @@
       },
       "category": {
         "lockscreen": "锁屏"
+      },
+      "page": {
+        "screen": "屏幕",
+        "panel": "面板"
       }
     }
   },
@@ -2447,8 +2450,7 @@
         "plugins": "插件"
       },
       "search": "搜索小组件",
-      "results": "结果",
-      "no_results": "未找到任何内容"
+      "results": "结果"
     },
     "types": {
       "snake": "蛇",

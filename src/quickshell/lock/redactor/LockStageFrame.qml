@@ -12,6 +12,7 @@ Item {
     property string wallpaper: ""
     property string videoPath: ""
     default property alias content: contentItem.data
+    readonly property bool ready: frame.wallpaper === "" || image.status === Image.Ready || image.status === Image.Error
     signal activated()
 
     width: frame.screenW * frame.k
@@ -27,11 +28,13 @@ Item {
         clip: true
 
         Image {
+            id: image
             anchors.fill: parent
             source: frame.wallpaper
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
-            sourceSize: Qt.size(frame.width, frame.height)
+            mipmap: true
+            sourceSize: Qt.size(Math.ceil(frame.screenW * Screen.devicePixelRatio), Math.ceil(frame.screenH * Screen.devicePixelRatio))
         }
 
         Loader {

@@ -1936,7 +1936,6 @@
     "default_user": "Kullanıcı",
     "unknown": "Bilinmiyor",
     "redactor": {
-      "done": "Bitti",
       "element": {
         "avatar": "Avatar",
         "user": "Kullanıcı",
@@ -1984,6 +1983,10 @@
       },
       "category": {
         "lockscreen": "Kilit ekranı"
+      },
+      "page": {
+        "screen": "Ekran",
+        "panel": "Panel"
       }
     }
   },
@@ -2447,8 +2450,7 @@
         "plugins": "Eklentiler"
       },
       "search": "Widget ara",
-      "results": "Sonuçlar",
-      "no_results": "Hiçbir şey bulunamadı"
+      "results": "Sonuçlar"
     },
     "types": {
       "snake": "Yılan",

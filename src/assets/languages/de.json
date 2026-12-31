@@ -1937,7 +1937,6 @@
     "default_user": "Benutzer",
     "unknown": "Unbekannt",
     "redactor": {
-      "done": "Fertig",
       "element": {
         "avatar": "Avatar",
         "user": "Benutzer",
@@ -1985,6 +1984,10 @@
       },
       "category": {
         "lockscreen": "Sperrbildschirm"
+      },
+      "page": {
+        "screen": "Bildschirm",
+        "panel": "Panel"
       }
     }
   },
@@ -2448,8 +2451,7 @@
         "plugins": "Plugins"
       },
       "search": "Widgets suchen",
-      "results": "Ergebnisse",
-      "no_results": "Nichts gefunden"
+      "results": "Ergebnisse"
     },
     "types": {
       "snake": "Schlange",

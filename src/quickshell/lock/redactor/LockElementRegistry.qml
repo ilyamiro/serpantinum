@@ -273,9 +273,18 @@ QtObject {
         }
     }
 
-    function lockTypeList(scope) {
+    function lockTypeList() {
         return registry.lockTypeIds
-            .filter(id => registry.allowedIn(id, scope) && registry.isDeletable(id))
-            .map(id => ({ id: id, icon: registry.typeIcon(id), name: registry.typeName(id) }));
+            .filter(id => registry.isDeletable(id))
+            .map(id => ({
+                id: id,
+                icon: registry.typeIcon(id),
+                name: registry.typeName(id),
+                scopes: registry.types[id].scopes,
+                widget: registry.widgetKey(id),
+                face: registry.isWidget(id) ? "" : Qt.resolvedUrl(registry.types[id].file),
+                variant: registry.defaultVariant(id),
+                size: registry.defaultSize(id)
+            }));
     }
 }
