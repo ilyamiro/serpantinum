@@ -216,10 +216,17 @@ ColumnLayout {
         }
     }
 
-    RowLayout {
+    Flow {
+        id: bottomRow
         visible: chrome.showBottomRow
         spacing: chrome.s(6)
         Layout.alignment: Qt.AlignHCenter
+        Layout.preferredWidth: Math.min(bottomRow.lineWidth, chrome.boundsWidth - chrome.s(16))
+
+        readonly property real lineWidth: {
+            let shown = Array.from(bottomRow.children).filter(item => item.visible && item.width > 0);
+            return shown.reduce((sum, item) => sum + item.width, bottomRow.spacing * (shown.length - 1));
+        }
 
         Repeater {
             model: chrome.bottomSettings
