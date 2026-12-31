@@ -459,7 +459,7 @@ Scope {
                         variants: chrome.hasProxy ? LockElementRegistry.variantList(chrome.pType) : []
                         currentVariant: chrome.pVariant
                         targetItem: chrome.hasProxy ? win.shownProxy.faceItem : null
-                        targetData: chrome.hasProxy ? win.shownProxy.rowData : null
+                        targetData: chrome.hasProxy ? win.shownProxy.pProps : null
                         typeData: (chrome.hasProxy && LockElementRegistry.isWidget(chrome.pType)) ? WidgetRegistry.types[LockElementRegistry.widgetKey(chrome.pType)] : null
                         hostOwner: win.activeScene
                         settingsRevision: LockLayoutStore.revision

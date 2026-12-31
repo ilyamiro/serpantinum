@@ -158,14 +158,13 @@ Item {
         let tid = targetId || scene.selectedId;
         let i = scene.indexOfId(tid);
         if (i < 0) return;
-        scene.itemsModel.setProperty(i, propName, val);
         let proxy = itemRepeater.itemAt(i);
         if (proxy && proxy.faceItem) {
             try {
                 if (proxy.faceItem[propName] !== undefined) proxy.faceItem[propName] = val;
             } catch (e) {}
         }
-        LockLayoutStore.touch();
+        LockLayoutStore.setItemProperty(tid, propName, val);
     }
 
     function handleAdditionalAction(action, proxy, extraArg) {
@@ -235,7 +234,7 @@ Item {
             readonly property real gW: model.iw ?? 0
             readonly property real gH: model.ih ?? 0
             readonly property int pIndex: index
-            readonly property var rowData: (index >= 0 && index < scene.itemsModel.count) ? scene.itemsModel.get(index) : null
+            readonly property var pProps: model.iprops ?? ({})
             readonly property bool isSelected: scene.selectedId === proxy.pId
             readonly property bool rot90: Math.abs(Math.round(proxy.pRotation)) % 180 !== 0
             readonly property bool plugin: LockElementRegistry.isPlugin(proxy.pType)
@@ -266,6 +265,7 @@ Item {
             property bool needsRef: true
             property bool variantSwitch: false
             property bool hasUnsynced: false
+            property int focusGrabs: 0
             property var savedAspects: ({})
             property real resizeStartW: 0
             property real resizeStartH: 0
@@ -299,10 +299,9 @@ Item {
             function applyVariantAndCustomProps() {
                 let it = faceLoader.item;
                 if (!it) return;
-                let row = (proxy.pIndex >= 0 && proxy.pIndex < scene.itemsModel.count) ? scene.itemsModel.get(proxy.pIndex) : null;
-                let vProps = LockElementRegistry.variantProps(proxy.pType, proxy.pVariant, row);
+                let vProps = LockElementRegistry.variantProps(proxy.pType, proxy.pVariant, proxy.pProps);
                 if (vProps) CanvasGeometry.applyCustomProps(it, vProps);
-                if (row) CanvasGeometry.applyCustomProps(it, row, LockLayoutStore.standardKeys);
+                CanvasGeometry.applyCustomProps(it, proxy.pProps);
             }
 
             Connections {
@@ -546,6 +545,14 @@ Item {
                     transformOrigin: Item.TopLeft
                     opacity: (item && item.surfaceOpacity !== undefined) ? 1.0 : (proxy.isSelected ? Math.max(0.35, proxy.pOpacity) : proxy.pOpacity)
                     source: proxy.plugin ? "" : LockElementRegistry.faceSource(proxy.pType, proxy.pVariant)
+                    enabled: proxy.focusGrabs < 10
+
+                    onActiveFocusChanged: {
+                        if (!activeFocus || !proxy.plugin) return;
+                        proxy.focusGrabs++;
+                        focus = false;
+                        scene.forceActiveFocus();
+                    }
 
                     onLoaded: {
                         if (!item) return;
@@ -555,7 +562,7 @@ Item {
                             if (item.surfaceOpacity !== undefined) item.surfaceOpacity = Qt.binding(() => proxy.pOpacity);
                             if (proxy.plugin) {
                                 if (item.lockScreen !== undefined) item.lockScreen = true;
-                                if (item.widgetId !== undefined) item.widgetId = Qt.binding(() => (proxy.rowData ? proxy.rowData.iwidget : "") || proxy.pId);
+                                if (item.widgetId !== undefined) item.widgetId = Qt.binding(() => proxy.pProps.iwidget || proxy.pId);
                                 if (item.variant !== undefined) item.variant = Qt.binding(() => proxy.pVariant);
                                 if (item.editing !== undefined) item.editing = true;
                                 WidgetRegistry.loadImagesInBackground(LockElementRegistry.widgetKey(proxy.pType), item);

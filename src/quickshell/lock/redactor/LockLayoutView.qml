@@ -29,12 +29,13 @@ Item {
             readonly property string sImage: model.iimage ?? ""
             readonly property real sRotation: model.irotation ?? 0
             readonly property real sOpacity: model.iopacity ?? 1
+            readonly property var sProps: model.iprops ?? ({})
             readonly property real gX: model.ix ?? 0
             readonly property real gY: model.iy ?? 0
             readonly property real gW: model.iw ?? 0
             readonly property real gH: model.ih ?? 0
             readonly property bool plugin: LockElementRegistry.isPlugin(slot.sType)
-            readonly property bool sClicks: slot.plugin && model.iclicks === true
+            readonly property bool sClicks: slot.plugin && slot.sProps.iclicks === true
             readonly property bool scaled: LockElementRegistry.isScaled(slot.sType)
             readonly property bool auto: slot.gW <= 0 || slot.gH <= 0
             readonly property bool rot90: Math.abs(Math.round(slot.sRotation)) % 180 !== 0
@@ -67,10 +68,9 @@ Item {
             function syncCustomProps() {
                 let it = faceLoader.item;
                 if (!it) return;
-                let row = (index >= 0 && index < view.itemsModel.count) ? view.itemsModel.get(index) : null;
-                let vProps = LockElementRegistry.variantProps(slot.sType, slot.sVariant, row);
+                let vProps = LockElementRegistry.variantProps(slot.sType, slot.sVariant, slot.sProps);
                 if (vProps) CanvasGeometry.applyCustomProps(it, vProps);
-                if (row) CanvasGeometry.applyCustomProps(it, row, LockLayoutStore.standardKeys);
+                CanvasGeometry.applyCustomProps(it, slot.sProps);
             }
 
             Connections {
@@ -125,8 +125,9 @@ Item {
                             if (item.surfaceOpacity !== undefined) item.surfaceOpacity = Qt.binding(() => slot.sOpacity);
                             if (slot.plugin) {
                                 if (item.lockScreen !== undefined) item.lockScreen = true;
-                                if (item.widgetId !== undefined) item.widgetId = Qt.binding(() => model.iwidget || model.iid);
+                                if (item.widgetId !== undefined) item.widgetId = Qt.binding(() => slot.sProps.iwidget || model.iid);
                                 if (item.variant !== undefined) item.variant = Qt.binding(() => slot.sVariant);
+                                if (item.previewMode !== undefined) item.previewMode = view.asyncFaces;
                             }
                         } else {
                             if (item.variant !== undefined) item.variant = Qt.binding(() => slot.sVariant);
@@ -140,12 +141,16 @@ Item {
 
                 MouseArea {
                     anchors.fill: parent
-                    visible: slot.plugin && !slot.sClicks && faceLoader.status === Loader.Ready
+                    visible: slot.plugin && faceLoader.status === Loader.Ready
                     acceptedButtons: Qt.AllButtons
-                    hoverEnabled: true
+                    hoverEnabled: !slot.sClicks
                     preventStealing: true
+                    onPressed: mouse => {
+                        slot.focusGrabs = 0;
+                        mouse.accepted = !slot.sClicks;
+                    }
                     onClicked: view.ctx.backgroundClicked()
-                    onWheel: wheel => wheel.accepted = true
+                    onWheel: wheel => wheel.accepted = !slot.sClicks
                 }
             }
         }

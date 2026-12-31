@@ -114,7 +114,7 @@ The four types and their fields are the same as for [plugin settings](./Settings
 
 The widget editor shows each setting with its label.
 
-Some keys are taken by the shell, and `validate` rejects them. Among them are `id`, `type`, `variant`, `x`, `y`, `z`, `w`, `h`, `width`, `height`, `opacity`, `rotation`, `scale`, `visible`, `enabled`, `parent`, `data`, `path`, `imagePath`, `anchor`, `anchors`, `state`, `clip`, `focus`, `editing` and `previewMode`. It also rejects a key that starts with `on`, ends with `Changed` or starts with a capital letter.
+Some keys are taken by the shell, and `validate` rejects them. Among them are `id`, `type`, `variant`, `x`, `y`, `z`, `w`, `h`, `width`, `height`, `opacity`, `rotation`, `scale`, `visible`, `enabled`, `parent`, `data`, `path`, `imagePath`, `anchor`, `anchors`, `state`, `clip`, `focus`, `editing`, `lockScreen` and `previewMode`. It also rejects a key that starts with `on`, ends with `Changed` or starts with a capital letter.
 
 `plugin.setting()` is different: it is one value for the whole plugin, shared by all its widgets.
 

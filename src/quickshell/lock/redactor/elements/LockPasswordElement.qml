@@ -110,8 +110,8 @@ Item {
                     el.sr.powerMenuOpen = false;
                 } else {
                     el.sr.inputActive = false;
+                    field.clear();
                 }
-                field.clear();
                 el.sr.restoreFocus();
                 event.accepted = true;
             } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {

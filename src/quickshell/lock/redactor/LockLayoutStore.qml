@@ -63,7 +63,7 @@ QtObject {
     readonly property string stateDir: Caching.getStateDir("lockscreen")
     readonly property string filePath: root.stateDir + "/layout.json"
 
-    readonly property var standardKeys: ["iid", "itype", "ivariant", "ix", "iy", "iw", "ih", "iopacity", "irotation", "iimage", "iclicks", "iwidget"]
+    readonly property var standardKeys: ["iid", "itype", "ivariant", "ix", "iy", "iw", "ih", "iopacity", "irotation", "iimage"]
 
     readonly property var pluginIds: {
         root.revision;
@@ -213,14 +213,14 @@ QtObject {
                 let h = def.h;
                 let x = Math.max(0, (containerW - w) / 2);
                 let y = Math.max(0, containerH - h - 20);
-                m.append(root.makeEntry(typeId, LockElementRegistry.defaultVariant(typeId), x, y, w, h));
+                m.append(root.toRow(root.makeEntry(typeId, LockElementRegistry.defaultVariant(typeId), x, y, w, h)));
             }
         }
     }
 
     function fill(model, list) {
         model.clear();
-        for (let i = 0; i < list.length; i++) model.append(list[i]);
+        for (let i = 0; i < list.length; i++) model.append(root.toRow(list[i]));
     }
 
     function touch() {
@@ -266,7 +266,7 @@ QtObject {
     }
 
     function addItem(scope, entry) {
-        root.modelFor(scope).append(entry);
+        root.modelFor(scope).append(root.toRow(entry));
         root.touch();
         return entry.iid;
     }
@@ -281,7 +281,9 @@ QtObject {
     function setItemProperty(id, prop, value) {
         let f = root.findItem(id);
         if (!f) return;
-        root.modelFor(f.scope).setProperty(f.index, prop, value);
+        let m = root.modelFor(f.scope);
+        if (root.standardKeys.indexOf(prop) >= 0) m.setProperty(f.index, prop, value);
+        else m.setProperty(f.index, "iprops", Object.assign(root.plainProps(m.get(f.index).iprops), { [prop]: value }));
         root.touch();
     }
 
@@ -332,13 +334,28 @@ QtObject {
         root.revision++;
     }
 
-    function rowToJson(row) {
+    function plainProps(props) {
         let o = {};
-        for (let k in row) {
+        for (let k in props) {
             if (!k || typeof k !== "string") continue;
-            if (k === "objectName" || k.endsWith("Changed") || k.startsWith("on") || typeof row[k] === "function" || row[k] === undefined) continue;
-            o[k] = row[k];
+            if (k === "objectName" || k.endsWith("Changed") || k.startsWith("on") || typeof props[k] === "function" || props[k] === undefined) continue;
+            o[k] = props[k];
         }
+        return o;
+    }
+
+    function toRow(entry) {
+        let row = { iprops: {} };
+        for (let k in entry) {
+            if (root.standardKeys.indexOf(k) >= 0) row[k] = entry[k];
+            else row.iprops[k] = entry[k];
+        }
+        return row;
+    }
+
+    function rowToJson(row) {
+        let o = root.plainProps(row.iprops);
+        for (let k of root.standardKeys) o[k] = row[k];
         return o;
     }
 
@@ -402,7 +419,7 @@ QtObject {
             let e = root.sanitize(list[i], scope);
             if (!e || seen[e.iid]) continue;
             seen[e.iid] = true;
-            m.append(e);
+            m.append(root.toRow(e));
         }
     }
 

@@ -42,7 +42,7 @@ Item {
         let b = Infinity;
         for (let i = 0; i < scene.itemsModel.count; i++) {
             let p = scene.proxyAt(i);
-            if (!p) continue;
+            if (!p || !p.visible) continue;
             l = Math.min(l, p.x);
             t = Math.min(t, p.y);
             r = Math.min(r, panel.width - (p.x + p.width));

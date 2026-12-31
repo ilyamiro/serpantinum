@@ -91,8 +91,8 @@ Scope {
         command: ["bash", "-c", "s=\"$WAYLAND_DISPLAY\"; [ \"${s#/}\" != \"$s\" ] || s=\"$XDG_RUNTIME_DIR/$s\"; [ \"$1\" -nt \"$s\" ]; r=$?; rm -f \"$1\"; exit $r", "_", Caching.getRunDir("lock") + "/locked"]
         onExited: (exitCode) => {
             if (exitCode !== 0 || rootLock.locked) return;
-            root.recovered = true;
             root.lockStatic();
+            root.recovered = true;
         }
     }
 
@@ -414,6 +414,7 @@ Scope {
 
     function doLock() {
         root.capturing = false;
+        root.recovered = false;
         root.relockMode = "";
         grimTimeoutTimer.stop();
         SystemInfo.fetch();
@@ -483,7 +484,6 @@ Scope {
     function completeUnlock() {
         if (!rootLock.locked || !root.isUnlocking) return;
         rootLock.locked = false;
-        root.recovered = false;
         root.isUnlocking = false;
         passwordLockoutTimer.stop();
         root.stopAuth();

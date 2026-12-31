@@ -261,9 +261,7 @@ FocusScope {
         }
     }
 
-    Keys.onShortcutOverride: (event) => {
-        event.accepted = event.key !== Qt.Key_Escape || !lockScreenRoot.powerMenuOpen;
-    }
+    Keys.onShortcutOverride: event => event.accepted = true
 
     Keys.onPressed: (event) => {
         // A stalled compositor can hold back the key release (e.g. on resume from suspend),
@@ -289,8 +287,8 @@ FocusScope {
                         lockScreenRoot.powerMenuOpen = false;
                     } else {
                         lockScreenRoot.inputActive = false;
+                        passwordInput.clear();
                     }
-                    passwordInput.clear();
                     event.accepted = true;
                 } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                     lockUI.submitPassword(passwordInput.text);
