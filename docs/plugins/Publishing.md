@@ -30,7 +30,7 @@ Every published plugin needs a preview image that you made yourself. It is shown
 - It must be a real PNG, JPEG or WebP image, at most 5 MiB.
 - About 1280x800 looks best.
 - Use a screenshot, or a drawing that is close to how the plugin really looks. Do not show windows, options or buttons it does not have.
-- Give it a look of its own. A picture with the same background and layout as the preview of another plugin is not accepted, because people could not tell them apart in the list.
+- Give it a look of its own. A picture with the same background and layout as the preview of someone else's plugin is not accepted. Your own plugins may share a style.
 - All text in it must be in English, so set the shell to English before you take it. The only exception is a plugin that needs another language to show what it does, such as a translator.
 
 Without it a plugin cannot be submitted, installed or updated. While you develop, `serpantinum plugin validate` and `link` only warn.
