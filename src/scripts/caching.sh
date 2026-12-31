@@ -62,7 +62,12 @@ fi
 
 qs_ensure_cache "focustime"
 
-if [ -z "${SERPANTINUM_INSTALLER:-}" ]; then
+_versions_dir="${SERPANTINUM_DIR%/*/*}"
+if [ -z "${SERPANTINUM_INSTALLER:-}" ] && {
+    [[ "$_versions_dir" != */versions ]] ||
+    [ ! -e "${_versions_dir%/*}/current" ] ||
+    [ "$SERPANTINUM_DIR" -ef "${_versions_dir%/*}/current/src" ]
+}; then
     ver=""
     if [ -f "$SERPANTINUM_DIR/version.txt" ]; then
         read -r ver < "$SERPANTINUM_DIR/version.txt" 2>/dev/null
@@ -104,5 +109,6 @@ if [ -z "${SERPANTINUM_INSTALLER:-}" ]; then
         unset _ver_match _prev_ver _target_line _line
     fi
 fi
+unset _versions_dir
 
 [ -f "$QS_STATE_DIR/quickactions/palettes.json" ] || printf '[]\n' > "$QS_STATE_DIR/quickactions/palettes.json"
