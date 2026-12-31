@@ -587,7 +587,7 @@ GuideTab {
             let ready = widgetStageRepeater.count === widgetStage.widgets.length && presetsTabRoot.subtreeReady(widgetCaptureBox);
             if (ready) widgetStage.settledFrames++;
             else widgetStage.settledFrames = 0;
-            if (widgetStage.settledFrames < 3 && widgetStage.waitedMs < 2000) return;
+            if (widgetStage.settledFrames < 3 && (widgetStage.waitedMs < 2000 || lockStage.loadingFaces(widgetCaptureBox))) return;
             widgetStage.grabbing = true;
             let gen = widgetStage.generation;
             let capGen = widgetStage.captureGenValue;
