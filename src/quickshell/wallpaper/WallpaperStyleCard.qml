@@ -90,7 +90,8 @@ Item {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: card.cornerRadius
+                    anchors.margins: 2
+                    radius: Math.max(0, card.cornerRadius - 1)
                     color: ThemeBackend.surface0
                 }
 
@@ -99,11 +100,12 @@ Item {
                     anchors.fill: parent
                     active: card.sharedMask === null && bodyRoot.contentLayerActive
                     sourceComponent: Component {
-                        Rectangle {
+                        Item {
                             anchors.fill: parent
-                            radius: card.cornerRadius
+                            Rectangle { anchors.fill: parent; anchors.margins: 1; radius: card.cornerRadius }
                             visible: false
                             layer.enabled: true
+                            layer.smooth: true
                         }
                     }
                 }
@@ -111,8 +113,11 @@ Item {
                 Item {
                     anchors.fill: parent
                     layer.enabled: bodyRoot.contentLayerActive && bodyRoot.activeMask !== null
+                    layer.smooth: true
                     layer.effect: MultiEffect {
                         maskEnabled: true
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1.0
                         maskSource: bodyRoot.activeMask
                     }
 
@@ -171,6 +176,7 @@ Item {
 
                 Rectangle {
                     anchors.fill: parent
+                    anchors.margins: 1
                     radius: card.cornerRadius
                     color: "#000000"
                     opacity: (card.selected || bodyRoot.hovered) ? 0.0 : card.restDim
