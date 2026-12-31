@@ -37,6 +37,11 @@ PopoutMenuWindow {
         }
     }
 
+    onClosed: {
+        animProgress = 0;
+        DesktopMenuController.hide();
+    }
+
     Component.onCompleted: {
         if (menuOpen) {
             Qt.callLater(function() { rootContainerItem.forceActiveFocus(); });
@@ -54,7 +59,7 @@ PopoutMenuWindow {
     Connections {
         target: desktopMenuWindow.rootContainerItem
         function onActiveFocusChanged() {
-            if (!desktopMenuWindow.rootContainerItem.activeFocus && desktopMenuWindow.isVisible && desktopMenuWindow.animProgress > 0.5) {
+            if (!desktopMenuWindow.rootContainerItem.activeFocus && desktopMenuWindow.visible && desktopMenuWindow.isVisible && desktopMenuWindow.animProgress > 0.5) {
                 DesktopMenuController.hide();
             }
         }
