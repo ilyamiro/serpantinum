@@ -1319,6 +1319,35 @@
   overflow-wrap: anywhere;
 }
 
+.commentReply {
+  margin-top: 0.15rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.commentReply:hover,
+.commentReply:focus-visible {
+  color: var(--ifm-color-primary);
+}
+
+.commentReplies {
+  margin-top: 0.8rem;
+}
+
+.commentReplyForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
 .commentDelete {
   display: inline-flex;
   margin-left: auto;
@@ -1332,7 +1361,7 @@
   transition: opacity 150ms ease, color 150ms ease, background-color 150ms ease;
 }
 
-.comment:hover .commentDelete,
+.commentMain:hover .commentDelete,
 .commentDelete:focus-visible {
   opacity: 1;
 }

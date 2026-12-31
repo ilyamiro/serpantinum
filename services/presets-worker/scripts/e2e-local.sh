@@ -367,8 +367,17 @@ expect_eq "cached detail with comments" "$(detail_comments "$ID1")" "love it,nic
 expect_eq "plain detail has no comment page" "$(req GET "/v1/presets/$ID1" '')/$(jq 'has("commentPage")' "$BODY")" "200/false"
 expect_eq "signed-in detail ignores comments=1" "$(detail_comments "$ID1" "$TOKEN_ALICE")/$(jq .mine "$BODY")" "none/true"
 expect_eq "detail with comments on unknown preset" "$(req GET "/v1/presets/zzzzzzzzzz?comments=1" '')" 404
+expect_eq "alice replies to bob" "$(comment "$ID1" "$TOKEN_ALICE" "{\"body\":\"thanks\",\"parent\":$BOB_COMMENT}")/$(jq -r .body "$BODY")" "201/thanks"
+ALICE_REPLY=$(jq -r .id "$BODY")
+expect_eq "reply cooldown" "$(comment "$ID1" "$TOKEN_ALICE" "{\"body\":\"again\",\"parent\":$BOB_COMMENT}")/$(jq -r .error "$BODY")" "429/comment_cooldown"
+expect_eq "comment cooldown does not block a reply" "$(comment "$ID1" "$TOKEN_BOB" "{\"body\":\"welcome\",\"parent\":$ALICE_REPLY}")" 201
+expect_eq "reply to a comment of another preset" "$(comment "$ID3" "$TOKEN_DAVE" "{\"body\":\"hi\",\"parent\":$BOB_COMMENT}")/$(jq -r .error "$BODY")" "404/comment_gone"
+threads() { req GET "/v1/presets/$ID1/comments" '' >/dev/null; jq -r '[.comments[] | .body + "(" + ([.replies[].body] | join(",")) + ")"] | join(",")' "$BODY"; }
+expect_eq "replies share one thread" "$(threads)" "love it(),nice(),cool preset(thanks,welcome)"
+expect_eq "replies are counted" "$(req GET "/v1/presets/$ID1" '')/$(jq .comments "$BODY")" "200/5"
 expect_eq "other users cannot delete a comment" "$(req DELETE "/v1/presets/$ID1/comments/$BOB_COMMENT" "$TOKEN_DAVE")" 403
 expect_eq "author deletes own comment" "$(req DELETE "/v1/presets/$ID1/comments/$BOB_COMMENT" "$TOKEN_BOB")" 204
+expect_eq "deleting a comment deletes its replies" "$(threads)/$(req GET "/v1/presets/$ID1" '')/$(jq .comments "$BODY")" "love it(),nice()/200/2"
 expect_eq "preset owner deletes a comment" "$(req DELETE "/v1/presets/$ID1/comments/$DAVE_COMMENT" "$TOKEN_ALICE")" 204
 expect_eq "deleted comment is gone" "$(req DELETE "/v1/presets/$ID1/comments/$DAVE_COMMENT" "$TOKEN_ADMIN")" 404
 plugin_comment() { req POST "/v1/plugins/$1/comments" "$2" -H 'Content-Type: application/json' -d "$3"; }

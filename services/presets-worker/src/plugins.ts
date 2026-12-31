@@ -1,4 +1,5 @@
 import { requireActive } from "./auth";
+import { PLUGIN_COMMENT_COUNTS_SQL } from "./comments";
 import { ApiError } from "./errors";
 import type { Env } from "./env";
 import type { Ctx } from "./http";
@@ -123,9 +124,7 @@ export async function listPluginStats(ctx: Ctx): Promise<Response> {
   const [[totals, comments], trending] = await Promise.all([
     ctx.env.DB.batch<{ plugin_id: string; count: number; bookmarks: number }>([
       ctx.env.DB.prepare("SELECT plugin_id, count, bookmarks FROM plugin_downloads"),
-      ctx.env.DB.prepare(
-        "SELECT c.preset_id AS plugin_id, COUNT(*) AS count FROM comments c JOIN users u ON u.id = c.user_id WHERE instr(c.preset_id, '.') > 0 AND u.banned = 0 GROUP BY c.preset_id",
-      ),
+      ctx.env.DB.prepare(PLUGIN_COMMENT_COUNTS_SQL),
     ]),
     pluginTrending(ctx.env),
   ]);

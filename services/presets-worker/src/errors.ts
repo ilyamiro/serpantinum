@@ -19,7 +19,8 @@ export type ErrorCode =
   | "registry_failed"
   | "invalid_comment"
   | "comment_limit"
-  | "comment_cooldown";
+  | "comment_cooldown"
+  | "comment_gone";
 
 export class ApiError extends Error {
   constructor(

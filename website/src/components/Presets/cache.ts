@@ -26,6 +26,7 @@ export interface CommentItem {
   body: string;
   created: number;
   author: {login: string; avatar: string};
+  replies?: CommentItem[];
 }
 
 export interface CommentPage {

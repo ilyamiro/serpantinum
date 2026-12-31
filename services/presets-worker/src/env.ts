@@ -1,6 +1,7 @@
 export interface Env {
   DB: D1Database;
   COMMENT_LIMITER: RateLimit;
+  REPLY_LIMITER: RateLimit;
   EXPLORE_LIMITER: RateLimit;
   DEV_FILES?: KVNamespace;
   ENVIRONMENT: string;
