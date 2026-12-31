@@ -2587,7 +2587,8 @@
         }
       },
       "setting": {
-        "show_text": "إظهار النص"
+        "show_text": "إظهار النص",
+        "clicks": "السماح بالنقر"
       },
       "category": {
         "lockscreen": "شاشة القفل"

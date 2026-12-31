@@ -165,7 +165,15 @@ Scope {
                     }
                     let entry = LockLayoutStore.makeEntry(type, LockElementRegistry.defaultVariant(type), x, y, w, h);
                     entry.iimage = imagePath || "";
+                    if (LockElementRegistry.isPlugin(type)) entry.iwidget = win.desktopWidget(type);
                     scene.selectedId = LockLayoutStore.addItem(scene.scope, entry);
+                }
+
+                function desktopWidget(type) {
+                    let placed = Object.values(WidgetSync.placed).reduce((all, list) => all.concat(list), []);
+                    let shown = LockLayoutStore.modelToJson(LockLayoutStore.screenItems).concat(LockLayoutStore.modelToJson(LockLayoutStore.panelItems));
+                    let match = placed.find(w => w.type === LockElementRegistry.widgetKey(type) && !shown.some(e => e.iwidget === w.id));
+                    return match ? match.id : "";
                 }
 
                 function openImagePicker(itemType, itemId, currentPath, rounded) {
@@ -482,7 +490,6 @@ Scope {
                         z: 50
                         maxWidth: ui.width - Scaler.s(48)
                         redactor: widgetAdder
-                        excludePlugins: true
                         leadingSections: [{
                             id: "lockscreen",
                             name: I18n.t("lock.redactor.category.lockscreen", "Lock screen"),

@@ -1979,7 +1979,8 @@
         }
       },
       "setting": {
-        "show_text": "Prikaži tekst"
+        "show_text": "Prikaži tekst",
+        "clicks": "Dopusti klikove"
       },
       "category": {
         "lockscreen": "Zaključani zaslon"

@@ -142,7 +142,7 @@ GuideTab {
     readonly property bool lockLayoutLoaded: LockLayoutStore.loaded
 
     readonly property string stripSettingsFilter: "del(.general.location, .general.avatarPath, .notifications.soundFile, .notifications.emptyGraphicPath, .wallpaperDir, .wallpaper_dir, .screenshotDir, .plugins)"
-    readonly property string stripPluginsFilter: "def ref: type == \"string\" and test(\"^p:[a-z0-9-]+([.][a-z0-9-]+)+/\"); walk(if type == \"array\" then map(select((ref or (type == \"object\" and (.type | ref))) | not)) elif type == \"object\" then with_entries(select(.key | ref | not)) else . end)"
+    readonly property string stripPluginsFilter: "def ref: type == \"string\" and test(\"^(widget:)?p:[a-z0-9-]+([.][a-z0-9-]+)+/\"); walk(if type == \"array\" then map(select((ref or (type == \"object\" and ((.type | ref) or (.itype | ref)))) | not)) elif type == \"object\" then with_entries(select(.key | ref | not)) else . end)"
     readonly property string stripPresetFilter: "del(.wallpapers, .plugins) | if (.settings | type) == \"object\" then .settings |= " + stripSettingsFilter + " else . end | " + stripPluginsFilter
 
     function startProcessRun(run) {

@@ -72,7 +72,7 @@ Item {
     function snapAllToGrid() {
         for (let i = 0; i < itemRepeater.count; i++) {
             let p = itemRepeater.itemAt(i);
-            if (!p || p.rot90) continue;
+            if (!p || !p.visible || p.rot90) continue;
             let res = CanvasGeometry.snapBoxToGrid(scene.constraints(p), p.x, p.y, p.width, p.height, scene.width, scene.height, scene.gridStep);
             scene.itemsModel.setProperty(i, "ix", res.x);
             scene.itemsModel.setProperty(i, "iy", res.y);
@@ -238,6 +238,7 @@ Item {
             readonly property var rowData: (index >= 0 && index < scene.itemsModel.count) ? scene.itemsModel.get(index) : null
             readonly property bool isSelected: scene.selectedId === proxy.pId
             readonly property bool rot90: Math.abs(Math.round(proxy.pRotation)) % 180 !== 0
+            readonly property bool plugin: LockElementRegistry.isPlugin(proxy.pType)
             readonly property bool scaled: LockElementRegistry.isScaled(proxy.pType)
             readonly property bool deletable: LockElementRegistry.isDeletable(proxy.pType)
             readonly property Item faceItem: faceLoader.item
@@ -271,6 +272,7 @@ Item {
             property real resizeStartX: 0
             property real resizeStartY: 0
 
+            visible: !LockElementRegistry.isMissing(proxy.pType)
             x: proxy.gX
             y: proxy.gY
             width: proxy.rot90 ? proxy.gH : proxy.gW
@@ -297,9 +299,9 @@ Item {
             function applyVariantAndCustomProps() {
                 let it = faceLoader.item;
                 if (!it) return;
-                let vProps = LockElementRegistry.variantProps(proxy.pType, proxy.pVariant);
-                if (vProps) CanvasGeometry.applyCustomProps(it, vProps);
                 let row = (proxy.pIndex >= 0 && proxy.pIndex < scene.itemsModel.count) ? scene.itemsModel.get(proxy.pIndex) : null;
+                let vProps = LockElementRegistry.variantProps(proxy.pType, proxy.pVariant, row);
+                if (vProps) CanvasGeometry.applyCustomProps(it, vProps);
                 if (row) CanvasGeometry.applyCustomProps(it, row, LockLayoutStore.standardKeys);
             }
 
@@ -527,6 +529,14 @@ Item {
 
                 Loader {
                     id: faceLoader
+                    readonly property url pluginUrl: proxy.plugin ? LockElementRegistry.faceSource(proxy.pType, proxy.pVariant) : ""
+                    onPluginUrlChanged: loadPlugin()
+                    Component.onCompleted: loadPlugin()
+
+                    function loadPlugin() {
+                        if (proxy.plugin) WidgetRegistry.applyFace(faceLoader, LockElementRegistry.widgetKey(proxy.pType), pluginUrl);
+                    }
+
                     readonly property real factor: proxy.scaled && proxy.refH > 0 ? rotatable.height / proxy.refH : 1
                     x: (rotatable.width - width * factor) / 2
                     y: (rotatable.height - height * factor) / 2
@@ -535,7 +545,7 @@ Item {
                     scale: faceLoader.factor
                     transformOrigin: Item.TopLeft
                     opacity: (item && item.surfaceOpacity !== undefined) ? 1.0 : (proxy.isSelected ? Math.max(0.35, proxy.pOpacity) : proxy.pOpacity)
-                    source: LockElementRegistry.faceSource(proxy.pType, proxy.pVariant)
+                    source: proxy.plugin ? "" : LockElementRegistry.faceSource(proxy.pType, proxy.pVariant)
 
                     onLoaded: {
                         if (!item) return;
@@ -543,6 +553,13 @@ Item {
                         if (LockElementRegistry.isWidget(proxy.pType)) {
                             if (item.imagePath !== undefined) item.imagePath = Qt.binding(() => proxy.pImage);
                             if (item.surfaceOpacity !== undefined) item.surfaceOpacity = Qt.binding(() => proxy.pOpacity);
+                            if (proxy.plugin) {
+                                if (item.lockScreen !== undefined) item.lockScreen = true;
+                                if (item.widgetId !== undefined) item.widgetId = Qt.binding(() => (proxy.rowData ? proxy.rowData.iwidget : "") || proxy.pId);
+                                if (item.variant !== undefined) item.variant = Qt.binding(() => proxy.pVariant);
+                                if (item.editing !== undefined) item.editing = true;
+                                WidgetRegistry.loadImagesInBackground(LockElementRegistry.widgetKey(proxy.pType), item);
+                            }
                             proxy.applyVariantAndCustomProps();
                             if (model.iw > 0 && model.ih > 0) {
                                 let res = CanvasGeometry.clampResize(scene.constraints(proxy), model.iw, model.ih, 0, 0, true);

@@ -22,10 +22,6 @@ Singleton {
     readonly property bool busy: _busy
     readonly property string lastError: _lastError
     readonly property var updates: _updates
-    readonly property ShellApi shellApi: ShellApi {
-        version: root._version
-        used: root._revision > 0
-    }
     readonly property string shellLog: Caching.xdgRuntimeDir + "/quickshell/by-id/" + Quickshell.instanceId + "/log.log"
     readonly property string registrySource: Quickshell.env("SERPANTINUM_PLUGIN_REGISTRY") ? Quickshell.env("SERPANTINUM_PLUGIN_REGISTRY") : "https://raw.githubusercontent.com/ilyamiro/serpantinum-plugins/HEAD/registry.json"
 

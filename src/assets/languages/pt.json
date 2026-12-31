@@ -1979,7 +1979,8 @@
         }
       },
       "setting": {
-        "show_text": "Mostrar texto"
+        "show_text": "Mostrar texto",
+        "clicks": "Permitir cliques"
       },
       "category": {
         "lockscreen": "Tela de bloqueio"

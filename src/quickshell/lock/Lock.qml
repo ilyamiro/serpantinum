@@ -15,6 +15,7 @@ Scope {
     property string relockMode: ""
     readonly property bool unlockStarted: root.isUnlocking || fingerprintUnlockTimer.running
     property bool staticLock: false
+    property bool recovered: false
     property string introAnimation: "wave"
     property bool isUnlocking: false
     property int resumeRevision: 0
@@ -67,7 +68,6 @@ Scope {
     Component.onCompleted: {
         SystemInfo.fetch();
         root.updateScreenCount();
-        Quickshell.execDetached(["rm", "-f", Caching.getRunDir("lock") + "/locked"]);
         root.removeFreezeFiles("*");
         root.defaultPamDir = pam.configDirectory;
         root.defaultPamConfig = pam.config;
@@ -83,6 +83,16 @@ Scope {
         target: Quickshell
         function onScreensChanged() {
             root.updateScreenCount();
+        }
+    }
+
+    Process {
+        running: true
+        command: ["bash", "-c", "s=\"$WAYLAND_DISPLAY\"; [ \"${s#/}\" != \"$s\" ] || s=\"$XDG_RUNTIME_DIR/$s\"; [ \"$1\" -nt \"$s\" ]; r=$?; rm -f \"$1\"; exit $r", "_", Caching.getRunDir("lock") + "/locked"]
+        onExited: (exitCode) => {
+            if (exitCode !== 0 || rootLock.locked) return;
+            root.recovered = true;
+            root.lockStatic();
         }
     }
 
@@ -473,6 +483,7 @@ Scope {
     function completeUnlock() {
         if (!rootLock.locked || !root.isUnlocking) return;
         rootLock.locked = false;
+        root.recovered = false;
         root.isUnlocking = false;
         passwordLockoutTimer.stop();
         root.stopAuth();

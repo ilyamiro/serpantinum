@@ -246,10 +246,23 @@ FocusScope {
         }
     }
 
+    function backgroundClicked() {
+        if (lockScreenRoot.isPlayingIntro || lockScreenRoot.isUnlocking) return;
+        if (lockScreenRoot.powerMenuOpen) lockScreenRoot.powerMenuOpen = false;
+        if (!lockScreenRoot.inputActive) {
+            lockScreenRoot.inputActive = true;
+        }
+        lockScreenRoot.restoreFocus();
+    }
+
     onActiveFocusChanged: {
         if (!activeFocus && rootLock.locked && !isUnlocking) {
             Qt.callLater(lockScreenRoot.restoreFocus);
         }
+    }
+
+    Keys.onShortcutOverride: (event) => {
+        event.accepted = event.key !== Qt.Key_Escape || !lockScreenRoot.powerMenuOpen;
     }
 
     Keys.onPressed: (event) => {
@@ -562,6 +575,7 @@ FocusScope {
     }
 
     readonly property bool backdropSettled: backdrop.wallpaperSettled
+    readonly property bool pluginsReady: surface.framesSwapped > 1 && !root.recovered
 
     LockBackdrop {
         id: backdrop
@@ -603,13 +617,7 @@ FocusScope {
             onPressed: {
                 lockScreenRoot.restoreFocus();
             }
-            onClicked: {
-                if (lockScreenRoot.powerMenuOpen) lockScreenRoot.powerMenuOpen = false;
-                if (!lockScreenRoot.inputActive) {
-                    lockScreenRoot.inputActive = true;
-                }
-                lockScreenRoot.restoreFocus();
-            }
+            onClicked: lockScreenRoot.backgroundClicked()
         }
 
         Item {

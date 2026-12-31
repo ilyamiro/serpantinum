@@ -1979,7 +1979,8 @@
         }
       },
       "setting": {
-        "show_text": "Mostra testo"
+        "show_text": "Mostra testo",
+        "clicks": "Consenti i clic"
       },
       "category": {
         "lockscreen": "Schermata di blocco"

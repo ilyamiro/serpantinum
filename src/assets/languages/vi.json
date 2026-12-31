@@ -1979,7 +1979,8 @@
         }
       },
       "setting": {
-        "show_text": "Hiện văn bản"
+        "show_text": "Hiện văn bản",
+        "clicks": "Cho phép nhấp"
       },
       "category": {
         "lockscreen": "Màn hình khóa"

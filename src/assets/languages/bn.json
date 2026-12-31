@@ -1979,7 +1979,8 @@
         }
       },
       "setting": {
-        "show_text": "টেক্সট দেখান"
+        "show_text": "টেক্সট দেখান",
+        "clicks": "ক্লিকের অনুমতি দিন"
       },
       "category": {
         "lockscreen": "লক স্ক্রিন"

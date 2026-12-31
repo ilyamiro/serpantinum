@@ -1979,7 +1979,8 @@
         }
       },
       "setting": {
-        "show_text": "顯示文字"
+        "show_text": "顯示文字",
+        "clicks": "允許點擊"
       },
       "category": {
         "lockscreen": "鎖定畫面"

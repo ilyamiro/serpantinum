@@ -179,7 +179,8 @@
         }
       },
       "setting": {
-        "show_text": "テキストを表示"
+        "show_text": "テキストを表示",
+        "clicks": "クリックを許可"
       },
       "category": {
         "lockscreen": "ロック画面"

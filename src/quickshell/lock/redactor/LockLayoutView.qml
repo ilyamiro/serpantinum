@@ -15,6 +15,7 @@ Item {
     property bool asyncFaces: false
     readonly property var passwordInput: view.passwordItem ? view.passwordItem.input : null
     readonly property var itemsModel: LockLayoutStore.modelFor(view.scope)
+    readonly property bool pluginsReady: !view.ctx || view.ctx.pluginsReady !== false
     readonly property bool mediaReady: !view.ctx || view.ctx.backdropSettled !== false
 
     Repeater {
@@ -32,6 +33,8 @@ Item {
             readonly property real gY: model.iy ?? 0
             readonly property real gW: model.iw ?? 0
             readonly property real gH: model.ih ?? 0
+            readonly property bool plugin: LockElementRegistry.isPlugin(slot.sType)
+            readonly property bool sClicks: slot.plugin && model.iclicks === true
             readonly property bool scaled: LockElementRegistry.isScaled(slot.sType)
             readonly property bool auto: slot.gW <= 0 || slot.gH <= 0
             readonly property bool rot90: Math.abs(Math.round(slot.sRotation)) % 180 !== 0
@@ -40,9 +43,11 @@ Item {
             readonly property real faceIW: faceLoader.item ? faceLoader.item.implicitWidth : 0
             readonly property real faceIH: faceLoader.item ? faceLoader.item.implicitHeight : 0
             readonly property bool inCore: slot.x + slot.width / 2 >= view.coreLeft && slot.x + slot.width / 2 <= view.coreRight
+            property int focusGrabs: 0
             property real refW: 0
             property real refH: 0
 
+            z: LockElementRegistry.providesPasswordInput(slot.sType) ? 1 : 0
             opacity: slot.inCore ? 1.0 : view.reveal
 
             x: slot.auto ? slot.gX - slot.bw / 2 : slot.gX
@@ -62,9 +67,9 @@ Item {
             function syncCustomProps() {
                 let it = faceLoader.item;
                 if (!it) return;
-                let vProps = LockElementRegistry.variantProps(slot.sType, slot.sVariant);
-                if (vProps) CanvasGeometry.applyCustomProps(it, vProps);
                 let row = (index >= 0 && index < view.itemsModel.count) ? view.itemsModel.get(index) : null;
+                let vProps = LockElementRegistry.variantProps(slot.sType, slot.sVariant, row);
+                if (vProps) CanvasGeometry.applyCustomProps(it, vProps);
                 if (row) CanvasGeometry.applyCustomProps(it, row, LockLayoutStore.standardKeys);
             }
 
@@ -81,11 +86,21 @@ Item {
                 height: slot.bh
                 anchors.centerIn: parent
                 rotation: slot.sRotation
+                opacity: !slot.plugin || faceLoader.status === Loader.Ready ? 1 : 0
+                Behavior on opacity { enabled: !view.asyncFaces; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
                 Loader {
                     id: faceLoader
+                    readonly property url pluginUrl: slot.plugin && view.pluginsReady ? LockElementRegistry.faceSource(slot.sType, slot.sVariant) : ""
+                    onPluginUrlChanged: loadPlugin()
+                    Component.onCompleted: loadPlugin()
+
+                    function loadPlugin() {
+                        if (slot.plugin) WidgetRegistry.applyFace(faceLoader, LockElementRegistry.widgetKey(slot.sType), pluginUrl);
+                    }
+
                     readonly property real factor: slot.scaled && slot.refH > 0 ? rotatable.height / slot.refH : 1
-                    asynchronous: view.asyncFaces
+                    asynchronous: view.asyncFaces || slot.plugin
                     x: (rotatable.width - width * factor) / 2
                     y: (rotatable.height - height * factor) / 2
                     width: slot.scaled && slot.refW > 0 ? slot.refW : rotatable.width
@@ -93,13 +108,26 @@ Item {
                     scale: factor
                     transformOrigin: Item.TopLeft
                     opacity: (item && item.surfaceOpacity !== undefined) ? 1.0 : slot.sOpacity
-                    source: LockElementRegistry.faceSource(slot.sType, slot.sVariant)
+                    source: slot.plugin ? "" : LockElementRegistry.faceSource(slot.sType, slot.sVariant)
+                    enabled: slot.focusGrabs < 10
+
+                    onActiveFocusChanged: {
+                        if (!activeFocus || !slot.plugin || !view.ctx) return;
+                        slot.focusGrabs++;
+                        focus = false;
+                        view.ctx.restoreFocus();
+                    }
 
                     onLoaded: {
                         if (!item) return;
                         if (LockElementRegistry.isWidget(slot.sType)) {
                             if (item.imagePath !== undefined) item.imagePath = Qt.binding(() => view.mediaReady ? slot.sImage : "");
                             if (item.surfaceOpacity !== undefined) item.surfaceOpacity = Qt.binding(() => slot.sOpacity);
+                            if (slot.plugin) {
+                                if (item.lockScreen !== undefined) item.lockScreen = true;
+                                if (item.widgetId !== undefined) item.widgetId = Qt.binding(() => model.iwidget || model.iid);
+                                if (item.variant !== undefined) item.variant = Qt.binding(() => slot.sVariant);
+                            }
                         } else {
                             if (item.variant !== undefined) item.variant = Qt.binding(() => slot.sVariant);
                             if (item.ctx !== undefined) item.ctx = Qt.binding(() => view.ctx);
@@ -108,6 +136,16 @@ Item {
                         slot.syncCustomProps();
                         slot.captureRef();
                     }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    visible: slot.plugin && !slot.sClicks && faceLoader.status === Loader.Ready
+                    acceptedButtons: Qt.AllButtons
+                    hoverEnabled: true
+                    preventStealing: true
+                    onClicked: view.ctx.backgroundClicked()
+                    onWheel: wheel => wheel.accepted = true
                 }
             }
         }

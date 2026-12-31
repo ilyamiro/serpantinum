@@ -8,7 +8,6 @@ Item {
     id: root
 
     property var leadingSections: []
-    property bool excludePlugins: false
     property var redactor: null
     property real maxWidth: 0
     default property alias actions: actionsRow.data
@@ -45,7 +44,7 @@ Item {
     function keyOf(entry) { return entry.kind + ":" + entry.id; }
 
     readonly property var sections: {
-        let types = root.excludePlugins ? WidgetRegistry.builtinTypes : WidgetRegistry.types;
+        let types = WidgetRegistry.types;
         let placed = {};
         let out = [];
 

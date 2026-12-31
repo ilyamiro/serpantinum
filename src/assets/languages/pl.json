@@ -185,7 +185,8 @@
         }
       },
       "setting": {
-        "show_text": "Pokaż tekst"
+        "show_text": "Pokaż tekst",
+        "clicks": "Zezwól na kliknięcia"
       },
       "category": {
         "lockscreen": "Ekran blokady"

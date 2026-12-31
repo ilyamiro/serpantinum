@@ -63,7 +63,19 @@ QtObject {
     readonly property string stateDir: Caching.getStateDir("lockscreen")
     readonly property string filePath: root.stateDir + "/layout.json"
 
-    readonly property var standardKeys: ["iid", "itype", "ivariant", "ix", "iy", "iw", "ih", "iopacity", "irotation", "iimage"]
+    readonly property var standardKeys: ["iid", "itype", "ivariant", "ix", "iy", "iw", "ih", "iopacity", "irotation", "iimage", "iclicks", "iwidget"]
+
+    readonly property var pluginIds: {
+        root.revision;
+        let ids = [];
+        for (let model of [root.screenItems, root.panelItems]) {
+            for (let i = 0; i < model.count; i++) {
+                let type = model.get(i).itype;
+                if (LockElementRegistry.isPlugin(type)) ids.push(type.slice(9, type.indexOf("/")));
+            }
+        }
+        return ids;
+    }
 
     function modelFor(scope) {
         return scope === "panel" ? root.panelItems : root.screenItems;
@@ -357,7 +369,8 @@ QtObject {
         for (let k in raw) e[k] = raw[k];
         e.iid = raw.iid ? String(raw.iid) : root.newId();
         let variant = LockElementRegistry.normalizeVariant(raw.itype, raw.ivariant);
-        e.ivariant = LockElementRegistry.hasVariant(raw.itype, variant) ? variant : LockElementRegistry.defaultVariant(raw.itype);
+        if (LockElementRegistry.isMissing(raw.itype)) e.ivariant = String(raw.ivariant || "");
+        else e.ivariant = LockElementRegistry.hasVariant(raw.itype, variant) ? variant : LockElementRegistry.defaultVariant(raw.itype);
         e.ix = n(raw.ix, 0);
         e.iy = n(raw.iy, 0);
         e.iw = Math.max(0, n(raw.iw, 0));

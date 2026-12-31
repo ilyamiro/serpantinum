@@ -1979,7 +1979,8 @@
         }
       },
       "setting": {
-        "show_text": "显示文字"
+        "show_text": "显示文字",
+        "clicks": "允许点击"
       },
       "category": {
         "lockscreen": "锁屏"

@@ -1979,7 +1979,8 @@
         }
       },
       "setting": {
-        "show_text": "نمایش متن"
+        "show_text": "نمایش متن",
+        "clicks": "اجازه کلیک"
       },
       "category": {
         "lockscreen": "صفحه قفل"

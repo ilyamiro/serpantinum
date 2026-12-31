@@ -1980,7 +1980,8 @@
         }
       },
       "setting": {
-        "show_text": "Text anzeigen"
+        "show_text": "Text anzeigen",
+        "clicks": "Klicks erlauben"
       },
       "category": {
         "lockscreen": "Sperrbildschirm"

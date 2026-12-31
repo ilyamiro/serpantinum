@@ -1980,7 +1980,8 @@
         }
       },
       "setting": {
-        "show_text": "Mostrar texto"
+        "show_text": "Mostrar texto",
+        "clicks": "Permitir clics"
       },
       "category": {
         "lockscreen": "Pantalla de bloqueo"

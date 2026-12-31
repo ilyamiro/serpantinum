@@ -1,6 +1,6 @@
 .pragma library
 
-const PLUGIN_REF = /^p:([a-z0-9-]+(?:\.[a-z0-9-]+)+)\//;
+const PLUGIN_REF = /^(?:widget:)?p:([a-z0-9-]+(?:\.[a-z0-9-]+)+)\//;
 
 function isPlainObject(value) {
     return Object.prototype.toString.call(value) === "[object Object]";
@@ -21,7 +21,7 @@ function pluginsIn(value) {
 function keepPlugins(value, ids) {
     let gone = v => pluginOf(v) !== "" && ids.indexOf(pluginOf(v)) === -1;
     if (Array.isArray(value)) {
-        return value.filter(v => !gone(v) && !(isPlainObject(v) && (gone(v.type) || gone(v.wType)))).map(v => keepPlugins(v, ids));
+        return value.filter(v => !gone(v) && !(isPlainObject(v) && (gone(v.type) || gone(v.wType) || gone(v.itype)))).map(v => keepPlugins(v, ids));
     }
     if (!isPlainObject(value)) return value;
     let result = {};
@@ -133,6 +133,8 @@ function sanitizeLockItems(list, ctx, maxCount) {
         let image = clean.iimage === undefined ? "" : clean.iimage;
         if (image !== "" && !/^image-[0-9]$/.test(image)) continue;
         delete clean.objectName;
+        delete clean.iclicks;
+        delete clean.iwidget;
         clean.iimage = image;
         result.push(clean);
     }

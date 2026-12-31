@@ -1979,7 +1979,8 @@
         }
       },
       "setting": {
-        "show_text": "Mətni göstər"
+        "show_text": "Mətni göstər",
+        "clicks": "Kliklərə icazə ver"
       },
       "category": {
         "lockscreen": "Kilid ekranı"

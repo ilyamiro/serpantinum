@@ -126,8 +126,8 @@ Item {
         });
     }
 
-    function sanitizeLockscreen(data) {
-        return Safety.sanitizeLockscreen(root.allowlist, root.plain(data));
+    function sanitizeLockscreen(data, plugins) {
+        return Safety.sanitizeLockscreen(root.allowlist, root.keepPlugins(data, plugins));
     }
 
     function applyLockscreen(data) {
@@ -417,7 +417,7 @@ Item {
         let screen = Compositor.focusedScreen();
         let monKey = screen ? screen.name.replace(/[^a-zA-Z0-9_-]/g, "_") : "";
         let fittedWidgets = screen ? root.fitWidgets(widgets, preset, settings, screen) : null;
-        let lockData = root.withLockImages(root.sanitizeLockscreen(preset.lockscreen), preset);
+        let lockData = root.withLockImages(root.sanitizeLockscreen(preset.lockscreen, ready), preset);
         let hasFont = root.fontFile(preset) !== "";
         let video = root.videoFile(preset);
         let hasWall = !(preset.wallpaper === null && video === "");
@@ -633,7 +633,7 @@ Item {
         widgets.forEach(function(w) {
             if (w.wClip !== undefined && !clips[w.wClip]) delete w.wClip;
         });
-        let lockscreen = root.sanitizeLockscreen(doc.lockscreen);
+        let lockscreen = root.sanitizeLockscreen(doc.lockscreen, pluginIds);
         if (lockscreen) {
             let hasImage = entry => entry.iimage === "" || !!images[entry.iimage];
             lockscreen.screen = lockscreen.screen.filter(hasImage);
@@ -693,7 +693,7 @@ Item {
     function shareBundle(preset, dir, widgetsLayer) {
         if (!root.ready || !preset || shareProc.running || root.sharing) return;
         let saved = preset.plugins || {};
-        let placed = Safety.pluginsIn(root.plain([(preset.settings || {}).bar, preset.widgets]));
+        let placed = Safety.pluginsIn(root.plain([(preset.settings || {}).bar, preset.widgets, preset.lockscreen]));
         let ids = placed.concat(Object.keys(saved).filter(id => saved[id].enabled)).filter((id, i, all) => all.indexOf(id) === i);
         if (ids.length === 0) {
             root.shareLeftOut = "";
@@ -815,7 +815,7 @@ Item {
             canvas: { width: layout.width, height: layout.height },
             snapshot: layout
         };
-        let cleanLock = root.sanitizeLockscreen(lockscreen);
+        let cleanLock = root.sanitizeLockscreen(lockscreen, pluginIds);
         if (cleanLock) {
             doc.lockscreen = cleanLock;
             ["lockscreen", "lockpanel"].forEach(function(key, index) {
