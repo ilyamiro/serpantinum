@@ -12,10 +12,13 @@ Item {
     required property var redactorWindow
 
     readonly property Item glassBackdropItem: surface.backdrop
-    readonly property real controlHeight: Scaler.s(42)
-    readonly property real gap: Scaler.s(8)
     readonly property real cornerRadius: ThemeBackend.borderRadius
-    property int currentIndex: 0
+    readonly property real gap: Scaler.s(6)
+    readonly property real padding: Scaler.s(10)
+    readonly property real scrollGutter: Scaler.s(10)
+    readonly property var sections: WidgetRegistry.sections
+    readonly property int widgetCount: sidebar.redactor.activeWidgetsModel.count
+    property int currentIndex: Math.max(0, sidebar.sections.findIndex(section => section.id === WidgetPickerState.lastSectionId))
     property bool settled: false
 
     Connections {
@@ -26,20 +29,29 @@ Item {
     }
 
     function showSection(index) {
-        let section = sectionRepeater.itemAt(index);
+        let section = sidebar.sections[index];
         if (!section) return;
         sidebar.currentIndex = index;
-        listScroll.to = Math.max(0, Math.min(section.y, list.contentHeight - list.height));
-        listScroll.restart();
+        WidgetPickerState.lastSectionId = section.id;
     }
 
-    function syncCurrentIndex() {
-        let index = 0;
-        for (let i = 0; i < sectionRepeater.count; i++) {
-            let section = sectionRepeater.itemAt(i);
-            if (section && section.y <= list.contentY + list.height / 3) index = i;
-        }
-        sidebar.currentIndex = index;
+    function cycleSection(step) {
+        let count = sidebar.sections.length;
+        if (count > 0) sidebar.showSection((sidebar.currentIndex + step + count) % count);
+    }
+
+    onSectionsChanged: if (sidebar.currentIndex >= sidebar.sections.length) sidebar.currentIndex = 0
+
+    Shortcut {
+        sequence: "Tab"
+        enabled: !sidebar.redactor.imagePickerOpen && !sidebar.redactorWindow.textInputFocused
+        onActivated: sidebar.cycleSection(1)
+    }
+
+    Shortcut {
+        sequence: "Backtab"
+        enabled: !sidebar.redactor.imagePickerOpen && !sidebar.redactorWindow.textInputFocused
+        onActivated: sidebar.cycleSection(-1)
     }
 
     AttachedSurface {
@@ -58,169 +70,268 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Scaler.s(12)
-        spacing: Scaler.s(12)
+        anchors.margins: sidebar.padding
+        spacing: Scaler.s(7)
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: Scaler.s(6)
+            Layout.leftMargin: Scaler.s(2)
+            spacing: Scaler.s(4)
 
-            Repeater {
-                model: WidgetRegistry.sections
+            Text {
+                text: I18n.t("guide.tabs.display_widgets", "Widgets")
+                font.family: ThemeBackend.fontFamily
+                font.pixelSize: Scaler.s(12)
+                font.bold: true
+                color: ThemeBackend.text
+            }
 
-                ClickButton {
-                    id: chip
-                    required property var modelData
-                    required property int index
-                    readonly property bool current: sidebar.currentIndex === index
+            Rectangle {
+                visible: sidebar.widgetCount > 0
+                implicitWidth: Math.max(implicitHeight, countText.implicitWidth + Scaler.s(7))
+                implicitHeight: Scaler.s(14)
+                radius: Math.min(sidebar.cornerRadius, height / 2)
+                color: countGlass.active ? "transparent" : ThemeBackend.surface0
 
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    implicitHeight: sidebar.controlHeight
-                    horizontalPadding: 0
-                    cornerRadius: sidebar.cornerRadius
-                    buttonIcon: chip.modelData.icon
-                    iconFontSize: Scaler.s(17)
-                    accentColor: chip.current ? ThemeBackend.mauve : ThemeBackend.surface0
-                    textColor: chip.current ? ThemeBackend.crust : ThemeBackend.text
-                    onClicked: sidebar.showSection(chip.index)
+                GlassFill {
+                    id: countGlass
+                    anchors.fill: parent
+                    radius: parent.radius
+                    tintColor: ThemeBackend.surface0
+                    tintAmount: 0.25
+                }
 
-                    Shortcut {
-                        sequence: String(chip.index + 1)
-                        enabled: chip.index < 9 && !sidebar.redactor.imagePickerOpen && !sidebar.redactorWindow.textInputFocused
-                        onActivated: sidebar.showSection(chip.index)
-                    }
+                Text {
+                    id: countText
+                    anchors.centerIn: parent
+                    text: sidebar.widgetCount
+                    font.family: ThemeBackend.fontFamily
+                    font.pixelSize: Scaler.s(9)
+                    font.bold: true
+                    color: ThemeBackend.subtext0
                 }
             }
-        }
 
-        Flickable {
-            id: list
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.rightMargin: -Scaler.s(12)
-            contentWidth: width
-            contentHeight: sectionColumn.height
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
-            onMovementStarted: listScroll.stop()
-            onContentYChanged: if (moving) sidebar.syncCurrentIndex()
-
-            HoverHandler {
-                id: listHover
+            Item {
+                Layout.fillWidth: true
             }
-
-            ScrollBar.vertical: StyledScrollBar {
-                hoveredActive: listHover.hovered
-                leftPadding: Scaler.s(4)
-                rightPadding: Scaler.s(4)
-            }
-
-            NumberAnimation {
-                id: listScroll
-                target: list
-                property: "contentY"
-                duration: 220
-                easing.type: Easing.OutCubic
-            }
-
-            Column {
-                id: sectionColumn
-                width: list.width - Scaler.s(12)
-                spacing: Scaler.s(16)
-
-                Repeater {
-                    id: sectionRepeater
-                    model: WidgetRegistry.sections
-
-                    Column {
-                        id: section
-                        required property var modelData
-                        readonly property var items: {
-                            let entries = section.modelData.items.map(item => {
-                                let size = WidgetRegistry.defaultSize(item.id, "", sidebar.redactorWindow.targetScreen);
-                                return { item: item, wide: size.w / size.h >= 2 };
-                            });
-                            let narrow = entries.filter(e => !e.wide);
-                            if (narrow.length % 2 === 1) narrow[narrow.length - 1].wide = true;
-                            return entries.filter(e => !narrow.includes(e)).concat(narrow);
-                        }
-
-                        width: sectionColumn.width
-                        spacing: sidebar.gap
-
-                        Text {
-                            text: section.modelData.name
-                            font.family: ThemeBackend.fontFamily
-                            font.pixelSize: Scaler.s(13)
-                            font.bold: true
-                            color: ThemeBackend.subtext0
-                        }
-
-                        Flow {
-                            id: cards
-                            width: section.width
-                            spacing: sidebar.gap
-
-                            Repeater {
-                                model: section.items
-
-                                RedactorWidgetCard {
-                                    required property var modelData
-                                    readonly property real cardY: section.y + cards.y + y
-
-                                    entry: modelData.item
-                                    hostScreen: sidebar.redactorWindow.targetScreen
-                                    sampleImage: sidebar.redactor.wallpaperStill
-                                    inView: sidebar.settled && cardY < list.contentY + list.height && cardY + height > list.contentY
-                                    width: modelData.wide ? cards.width : Math.floor((cards.width - cards.spacing) / 2)
-                                    height: Scaler.s(modelData.wide ? 136 : 164)
-                                    onPicked: sidebar.redactor.addWidget(entry.id)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Scaler.s(6)
 
             IconButton {
-                size: sidebar.controlHeight
-                cornerRadius: sidebar.cornerRadius
+                size: Scaler.s(20)
+                cornerRadius: Math.min(sidebar.cornerRadius, size / 2)
+                buttonIcon: "󰗩"
+                iconFontSize: Scaler.s(11)
+                accentColor: ThemeBackend.surface0
+                textColor: isHoveredOrHighlighted ? ThemeBackend.red : ThemeBackend.subtext0
+                visible: sidebar.widgetCount > 0
+                onClicked: sidebar.redactor.removeAllWidgets()
+            }
+
+            IconButton {
+                size: Scaler.s(20)
+                cornerRadius: Math.min(sidebar.cornerRadius, size / 2)
                 buttonIcon: "󰕰"
-                iconFontSize: Scaler.s(16)
+                iconFontSize: Scaler.s(11)
                 accentColor: sidebar.redactor.gridEnabled ? ThemeBackend.mauve : ThemeBackend.surface0
-                textColor: sidebar.redactor.gridEnabled ? ThemeBackend.crust : ThemeBackend.text
+                textColor: sidebar.redactor.gridEnabled ? ThemeBackend.crust : (isHoveredOrHighlighted ? ThemeBackend.text : ThemeBackend.subtext0)
                 onClicked: {
                     sidebar.redactor.gridEnabled = !sidebar.redactor.gridEnabled;
                     if (sidebar.redactor.gridEnabled) sidebar.redactor.snapAllWidgetsToGrid();
                 }
             }
 
-            IconButton {
-                size: sidebar.controlHeight
-                cornerRadius: sidebar.cornerRadius
-                buttonIcon: "󰑐"
-                iconFontSize: Scaler.s(16)
-                accentColor: ThemeBackend.surface0
-                textColor: ThemeBackend.text
-                visible: sidebar.redactor.activeWidgetsModel.count > 0
-                onClicked: sidebar.redactor.removeAllWidgets()
-            }
-
             ClickButton {
-                Layout.fillWidth: true
-                implicitHeight: sidebar.controlHeight
-                cornerRadius: sidebar.cornerRadius
+                implicitHeight: Scaler.s(20)
+                horizontalPadding: Scaler.s(8)
+                cornerRadius: Math.min(sidebar.cornerRadius, implicitHeight / 2)
                 buttonText: I18n.t("widgets.redactor.done")
-                textFontSize: Scaler.s(12)
+                textFontSize: Scaler.s(10)
                 accentColor: ThemeBackend.mauve
                 textColor: ThemeBackend.crust
                 onClicked: sidebar.redactorWindow.exitRedactor()
+            }
+        }
+
+        Rectangle {
+            id: tabBar
+
+            readonly property real inset: Scaler.s(2)
+            readonly property real innerWidth: width - inset * 2
+            readonly property int count: sidebar.sections.length
+            readonly property real idleWidth: count > 1 ? Math.min(Scaler.s(34), (innerWidth - Scaler.s(110)) / (count - 1)) : 0
+            readonly property real openWidth: innerWidth - idleWidth * (count - 1)
+            readonly property real itemRadius: Math.min(Math.max(0, sidebar.cornerRadius - inset), (height - inset * 2) / 2)
+
+            Layout.fillWidth: true
+            Layout.preferredHeight: Scaler.s(23)
+            radius: Math.min(sidebar.cornerRadius, height / 2)
+            color: trackGlass.active ? "transparent" : ThemeBackend.surface0
+
+            GlassFill {
+                id: trackGlass
+                anchors.fill: parent
+                radius: parent.radius
+                tintColor: ThemeBackend.surface0
+                tintAmount: 0.25
+            }
+
+            Rectangle {
+                x: tabBar.inset + sidebar.currentIndex * tabBar.idleWidth
+                y: tabBar.inset
+                width: tabBar.openWidth
+                height: tabBar.height - tabBar.inset * 2
+                radius: tabBar.itemRadius
+                color: pillGlass.active ? "transparent" : ThemeBackend.mauve
+                Behavior on x { enabled: sidebar.settled; NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
+
+                GlassFill {
+                    id: pillGlass
+                    anchors.fill: parent
+                    radius: parent.radius
+                    tintColor: ThemeBackend.mauve
+                    tintAmount: 0.22
+                }
+            }
+
+            Repeater {
+                model: sidebar.sections
+
+                Item {
+                    id: tab
+                    required property var modelData
+                    required property int index
+                    readonly property bool current: sidebar.currentIndex === index
+                    readonly property color ink: current
+                        ? (ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.crust)
+                        : (tabMa.containsMouse ? ThemeBackend.text : ThemeBackend.subtext0)
+
+                    x: tabBar.inset + index * tabBar.idleWidth + (index > sidebar.currentIndex ? tabBar.openWidth - tabBar.idleWidth : 0)
+                    y: tabBar.inset
+                    width: current ? tabBar.openWidth : tabBar.idleWidth
+                    height: tabBar.height - tabBar.inset * 2
+                    clip: true
+                    Behavior on x { enabled: sidebar.settled; NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
+                    Behavior on width { enabled: sidebar.settled; NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
+
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: Scaler.s(5)
+
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: tab.modelData.icon
+                            font.family: ThemeBackend.iconFont
+                            font.pixelSize: Scaler.s(12)
+                            color: tab.ink
+                            Behavior on color { ColorAnimation { duration: 150 } }
+                        }
+
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: tab.current
+                            width: Math.min(implicitWidth, tabBar.openWidth - Scaler.s(30))
+                            text: tab.modelData.name
+                            textFormat: Text.PlainText
+                            elide: Text.ElideRight
+                            font.family: ThemeBackend.fontFamily
+                            font.pixelSize: Scaler.s(10)
+                            font.bold: true
+                            color: tab.ink
+                        }
+                    }
+
+                    MouseArea {
+                        id: tabMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (tab.current) return;
+                            Sounds.playSfx("reusables/clickbutton/click.wav");
+                            sidebar.showSection(tab.index);
+                        }
+                    }
+
+                    Shortcut {
+                        sequence: String(tab.index + 1)
+                        enabled: tab.index < 9 && !sidebar.redactor.imagePickerOpen && !sidebar.redactorWindow.textInputFocused
+                        onActivated: sidebar.showSection(tab.index)
+                    }
+                }
+            }
+        }
+
+        Item {
+            id: pages
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.rightMargin: -sidebar.padding
+            clip: true
+
+            Repeater {
+                model: sidebar.sections
+
+                Flickable {
+                    id: page
+                    required property var modelData
+                    required property int index
+                    readonly property bool current: sidebar.currentIndex === index
+                    readonly property var items: {
+                        let entries = page.modelData.items.map(item => {
+                            let size = WidgetRegistry.defaultSize(item.id, "", sidebar.redactorWindow.targetScreen);
+                            return { item: item, wide: size.w / size.h >= 2.6 };
+                        });
+                        let narrow = entries.filter(e => !e.wide);
+                        if (narrow.length % 2 === 1) narrow[narrow.length - 1].wide = true;
+                        return entries.filter(e => !narrow.includes(e)).concat(narrow);
+                    }
+
+                    x: current ? 0 : Scaler.s(index < sidebar.currentIndex ? -28 : 28)
+                    width: pages.width
+                    height: pages.height
+                    opacity: current ? 1 : 0
+                    visible: opacity > 0
+                    enabled: current
+                    contentWidth: width
+                    contentHeight: cards.height
+                    boundsBehavior: Flickable.StopAtBounds
+                    Behavior on x { enabled: sidebar.settled; NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
+                    Behavior on opacity { enabled: sidebar.settled; NumberAnimation { duration: page.current ? 220 : 90; easing.type: Easing.OutQuad } }
+
+                    HoverHandler {
+                        id: pageHover
+                    }
+
+                    ScrollBar.vertical: StyledScrollBar {
+                        visible: page.contentHeight > page.height
+                        hoveredActive: pageHover.hovered
+                        barWidth: Scaler.s(3)
+                        leftPadding: Scaler.s(3)
+                        rightPadding: Scaler.s(4)
+                    }
+
+                    Flow {
+                        id: cards
+                        width: page.width - sidebar.scrollGutter
+                        spacing: sidebar.gap
+
+                        Repeater {
+                            model: page.items
+
+                            RedactorWidgetCard {
+                                required property var modelData
+
+                                entry: modelData.item
+                                hostScreen: sidebar.redactorWindow.targetScreen
+                                wallpaper: sidebar.redactor.wallpaperStill
+                                inView: sidebar.settled && page.visible && y < page.contentY + page.height && y + height > page.contentY
+                                loadAllowed: page.x === 0
+                                width: modelData.wide ? cards.width : Math.floor((cards.width - cards.spacing) / 2)
+                                onPicked: sidebar.redactor.addWidget(entry.id)
+                            }
+                        }
+                    }
+                }
             }
         }
     }

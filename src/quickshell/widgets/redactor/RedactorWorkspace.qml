@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import "../../"
@@ -701,18 +702,41 @@ Item {
         }
 
         Item {
-            id: stage
-            readonly property Item glassCoordSpace: stage
-            readonly property point glassCoordOffset: Qt.point(0, 0)
-            width: redactorMode.width
-            height: redactorMode.height
-            transformOrigin: Item.TopLeft
-            scale: redactorMode.stageScale
-            x: (redactorMode.width - redactorMode.sidebarSpace - width * redactorMode.fitScale) / 2 * redactorMode.zoom
-            y: height * (1 - redactorMode.fitScale) / 2 * redactorMode.zoom
+            id: desktopMask
+            anchors.fill: parent
+            visible: false
+            layer.enabled: true
+
+            Rectangle {
+                x: stage.x
+                y: stage.y
+                width: stage.width * stage.scale
+                height: stage.height * stage.scale
+                radius: ThemeBackend.borderRadius * redactorMode.zoom
+            }
+        }
+
+        Item {
+            anchors.fill: parent
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                autoPaddingEnabled: false
+                maskEnabled: true
+                maskSource: desktopMask
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1.0
+            }
 
             Item {
-                anchors.fill: parent
+                id: desktop
+                readonly property Item glassCoordSpace: desktop
+                readonly property point glassCoordOffset: Qt.point(0, 0)
+                x: stage.x
+                y: stage.y
+                width: stage.width
+                height: stage.height
+                transformOrigin: Item.TopLeft
+                scale: stage.scale
                 clip: true
 
                 Rectangle {
@@ -783,6 +807,19 @@ Item {
                     }
                 }
             }
+
+        }
+
+        Item {
+            id: stage
+            readonly property Item glassCoordSpace: stage
+            readonly property point glassCoordOffset: Qt.point(0, 0)
+            width: redactorMode.width
+            height: redactorMode.height
+            transformOrigin: Item.TopLeft
+            scale: redactorMode.stageScale
+            x: (redactorMode.width - redactorMode.sidebarSpace - width * redactorMode.fitScale) / 2 * redactorMode.zoom
+            y: height * (1 - redactorMode.fitScale) / 2 * redactorMode.zoom
 
             Item {
                 id: selectionLayer
@@ -1028,7 +1065,7 @@ Item {
         redactorWindow: redactorMode.redactorWindow
         x: redactorMode.width - redactorMode.sidebarSpace * redactorMode.zoom
         y: redactorMode.s(24)
-        width: Math.min(redactorMode.s(340), redactorMode.width * 0.36)
+        width: Math.min(redactorMode.s(256), redactorMode.width * 0.36)
         height: redactorMode.height - redactorMode.s(48)
         visible: redactorMode.zoom > 0
         enabled: !redactorWindow.isClosing
