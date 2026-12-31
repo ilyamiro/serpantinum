@@ -60,7 +60,7 @@ Always give a `name` and an `icon`. They label the tab or button, and the user s
 
 The limits count all plugins together, in the order of the plugin ids. What does not fit is not shown, so do not spread one feature over several buttons.
 
-These windows have entries of their own instead: [launcher](./Launcher.md), [quick actions](./Quick-actions.md), [bar menu](./Menu-buttons.md), [settings pages](./Settings-cards.md). A short message over the screen is [`plugin.osd`](./On-screen-display.md) and needs no entry at all. Nothing can be added to the notifications, the clipboard, the calendar, the power buttons or the lock screen.
+These windows have entries of their own instead: [launcher](./Launcher.md), [quick actions](./Quick-actions.md), [bar menu](./Menu-buttons.md), [settings pages](./Settings-cards.md). A short message over the screen is [`plugin.osd`](./On-screen-display.md) and needs no entry at all. Nothing can be added to the notifications, the clipboard, the calendar or the power buttons. On the lock screen, people can place your [desktop widgets](./Desktop-widgets.md#on-the-lock-screen).
 
 ## Parts
 

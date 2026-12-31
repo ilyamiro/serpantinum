@@ -7,7 +7,7 @@ slug: /plugins/desktop-widgets
 
 # Desktop widgets
 
-A widget that users place and resize on the desktop with the widget editor. Its root is a `Widget`, which fills the space the user gives it.
+A widget that users place and resize on the desktop with the widget editor, or on the [lock screen](#on-the-lock-screen) with the lock screen editor. Its root is a `Widget`, which fills the space the user gives it.
 
 ## Manifest entry
 
@@ -134,11 +134,31 @@ Draw from `root.width` and `root.height` so the widget looks right at any size.
 | --- | --- |
 | `variant` | Id of this widget's look. |
 | `previewMode` | `true` when drawn as a small preview. Do not animate or fetch then. |
+| `lockScreen` | `true` on the lock screen and in its editor. |
 | `editing` | `true` while the widget editor is open. Use it to ignore clicks or to show a sample. |
 
-Declare `property string widgetId: ""` to get an id that is different for every widget on the desktop. People can add your widget more than once, so if it saves something, put this id in the file name. Declare `property bool wantsKeyboardFocus: true` if the widget has a text field.
+Declare `property string widgetId: ""` to get an id that is different for every widget on the desktop. A widget on the lock screen can have the same id as one on the desktop, so that both show the same thing. People can add your widget more than once, so if it saves something, put this id in the file name. Declare `property bool wantsKeyboardFocus: true` if the widget has a text field.
 
 Left clicks reach your widget. A right click opens the desktop menu.
+
+## On the lock screen
+
+Every widget can be placed on the lock screen too. You do not have to do anything for it, and the manifest has no key for it. What is different there:
+
+- **It is only looked at.** A click on it opens the password field, like a click next to it. The user can turn on **Allow clicks** for a widget in the lock screen editor, for example to pause music.
+- **It never gets the keyboard.** Every key goes to the password field, also when your widget asks for the focus or has a `Shortcut`.
+- **It appears just after the screen is locked**, so a slow widget never delays locking. If the shell crashes while the screen is locked and locks again when it starts, plugin widgets are left out until the next unlock.
+- **Your plugin keeps running.** `plugin.shell.locked` stays `false` while one of your widgets is on the lock screen.
+
+Anyone who walks past can read the lock screen, and with **Allow clicks** anyone can press your buttons. Hide private details there, and do not offer anything that opens an app or deletes something:
+
+```qml
+PluginText {
+    text: root.lockScreen ? root.plugin.t("newMessages") : root.lastMessage
+}
+```
+
+`lockScreen` needs a Serpantinum newer than 2.8.3. In older versions it is `undefined`, which counts as false, and widgets cannot be placed on the lock screen.
 
 ## Common mistakes
 

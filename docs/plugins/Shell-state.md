@@ -11,7 +11,7 @@ slug: /plugins/shell-state
 
 ```qml
 PluginText {
-    visible: !plugin.shell.locked
+    visible: !plugin.shell.isFullscreen()
     horizontalAlignment: plugin.shell.textAlignment
     text: plugin.shell.compositor
 }
@@ -29,7 +29,7 @@ It needs Serpantinum 2.8.3, so set `"serpantinum": ">=2.8.3"` in the [manifest](
 | --- | --- |
 | `focusedScreen` | The screen with the focus, as in `Quickshell.screens`. Can be `null` for a moment while screens change. |
 | `isFullscreen(screen)` | Whether an app covers that screen. Without a screen, the focused one. |
-| `locked` | Whether the lock screen is up. |
+| `locked` | Whether the lock screen is up. Stays `false` while a widget of your plugin is [on the lock screen](./Desktop-widgets.md#on-the-lock-screen), so that work you pause with it goes on there. `isFullscreen()` is `false` then too. |
 | `compositor` | `hyprland`, `niri`, `sway`, `mango` or `umbriel`. |
 | `barPosition` | `top`, `bottom`, `left` or `right`. |
 | `version` | The version of Serpantinum, such as `2.8.3`. |

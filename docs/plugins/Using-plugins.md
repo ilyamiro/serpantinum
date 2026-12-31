@@ -57,7 +57,7 @@ Some additions are there at once, others wait until you place them:
 | Addition | Where to find it |
 | --- | --- |
 | Bar module | **Settings → Bar → General**. Drag it from **Available** to a side of the bar. It is named after the plugin and the module, for example **Cat: Whiskas**. |
-| Desktop widget | Right click the desktop, then add it in the widget editor. |
+| Desktop widget | Right click the desktop, then add it in the widget editor. It can go on the lock screen too, with the lock screen editor. |
 | Menu button | **Settings → Bar → Modules**, on the menu module's card. |
 | Launcher tab, quick action tab | Already there. |
 | Launcher results | Type the plugin's prefix in the launcher. |

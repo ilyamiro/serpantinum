@@ -33,7 +33,7 @@ To install some, read [Using plugins](./Using-plugins.md). To write one, start w
 | [Settings cards](./Settings-cards.md) | A card on one of the pages Settings already has. |
 | [Background code and IPC](./IPC.md) | Code that keeps running, and commands for the terminal and keybindings. |
 
-Plugins add to the windows of the shell, they do not replace them. Nothing can be added to the notifications, the clipboard, the calendar, the power buttons or the lock screen.
+Plugins add to the windows of the shell, they do not replace them. Nothing can be added to the notifications, the clipboard, the calendar or the power buttons. On the lock screen, people can place your [desktop widgets](./Desktop-widgets.md#on-the-lock-screen).
 
 ## Can I trust a plugin?
 
