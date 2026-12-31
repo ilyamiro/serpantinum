@@ -193,6 +193,14 @@ Item {
             }
             if (dst[key] === undefined) dst[key] = src[key];
         }
+        if (result.bar && Array.isArray(result.bar.sysmonStats) && result.bar.sysmonStats.indexOf("gpu") === -1) {
+            let curStats = (current.bar && Array.isArray(current.bar.sysmonStats)) ? current.bar.sysmonStats : ["cpu", "gpu", "ram", "temp"];
+            if (curStats.indexOf("gpu") !== -1) {
+                let cpuIdx = result.bar.sysmonStats.indexOf("cpu");
+                if (cpuIdx !== -1) result.bar.sysmonStats.splice(cpuIdx + 1, 0, "gpu");
+                else result.bar.sysmonStats.unshift("gpu");
+            }
+        }
         delete result.plugins;
         if (current.plugins !== undefined) result.plugins = JSON.parse(JSON.stringify(current.plugins));
         return result;
