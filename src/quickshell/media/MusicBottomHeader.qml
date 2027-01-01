@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Window
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../"
@@ -190,7 +189,6 @@ RowLayout {
         Behavior on textColor { ColorAnimation { duration: 250 } }
         onClicked: {
             if (bottomSectionSwitch.currentIndex === 2) {
-                root.lyricsPickerPopup.targetScreen = (root.Window && root.Window.window) ? root.Window.window.screen : null;
                 root.lyricsPickerPopup.openPicker();
             } else if (bottomSectionSwitch.currentIndex === 1) {
                 root.resetAudio();

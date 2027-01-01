@@ -216,7 +216,7 @@ Item {
 
     LyricsPicker {
         id: lyricsPickerPopup
-        targetScreen: (root.Window && root.Window.window) ? root.Window.window.screen : null
+        targetScreen: root.QsWindow.window ? root.QsWindow.window.screen : null
         onLyricsSelected: function(filePath, fileName) {
             Lyrics.loadLocalLyricsFile(filePath);
         }
@@ -381,10 +381,7 @@ Item {
                     accentColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.28)) : ThemeBackend.surface0
                     bgOpacity: ThemeBackend.elementOpacity
                     textColor: ThemeBackend.text
-                    onClicked: {
-                        lyricsPickerPopup.targetScreen = (root.Window && root.Window.window) ? root.Window.window.screen : null;
-                        lyricsPickerPopup.openPicker();
-                    }
+                    onClicked: lyricsPickerPopup.openPicker()
                 }
 
                 Loader {

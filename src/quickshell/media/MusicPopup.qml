@@ -1,7 +1,7 @@
 import QtQuick
-import QtQuick.Window
 import QtQuick.Layouts
 import QtQuick.Effects
+import Quickshell
 import "../"
 import "../reusables"
 
@@ -377,7 +377,7 @@ MusicEqualizerState {
 
     LyricsPicker {
         id: lyricsPickerPopup
-        targetScreen: (popupRoot.Window && popupRoot.Window.window) ? popupRoot.Window.window.screen : null
+        targetScreen: popupRoot.QsWindow.window ? popupRoot.QsWindow.window.screen : null
         onLyricsSelected: function(filePath, fileName) {
             Lyrics.loadLocalLyricsFile(filePath);
         }
