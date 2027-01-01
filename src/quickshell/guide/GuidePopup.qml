@@ -472,9 +472,11 @@ Item {
     }
 
     function searchRows(node, level) {
-        let rows = [{ level: level, node: node, item: node.page }];
-        for (let item of node.items) rows.push({ level: level + 1, node: null, item: item });
+        let rows = [{ level: level, node: node, item: node.page, closing: 0 }];
+        for (let item of node.items) rows.push({ level: level + 1, node: null, item: item, closing: 0 });
         for (let child of node.nodes) rows.push(...searchRows(child, level + 1));
+        rows[0].span = rows.length - 1;
+        if (level > 0 && rows.length > 1) rows[rows.length - 1].closing++;
         return rows;
     }
 
