@@ -105,6 +105,7 @@ For `contributes.settings` and for `widgets[].settings`:
 | `label` | Required string. |
 | `default` | Required. A boolean, number or string to match the type, or one of the option values. |
 | `min`, `max` | Required numbers for `number`. |
+| `barModule` | Optional, only in `contributes.settings`. The `id` of a bar module of the plugin. Shows the setting on [that module](./Bar-modules.md#settings) instead of in **Settings → Plugins**. |
 | `options` | Required for `select`: a list that is not empty, each with a `value` (string, number or boolean) and a string `label`. |
 
 ## Files

@@ -7,6 +7,7 @@ ColumnLayout {
 
     required property string page
     required property var tab
+    property string barModule: ""
 
     Layout.fillWidth: true
     spacing: tab.rootObj.s(6)
@@ -14,7 +15,7 @@ ColumnLayout {
 
     Repeater {
         id: cards
-        model: PluginManager.settingsCards.filter(card => card.page === root.page && card.url !== "")
+        model: PluginManager.settingsCards.filter(card => card.page === root.page && card.barModule === root.barModule && card.url !== "")
 
         Loader {
             required property var modelData

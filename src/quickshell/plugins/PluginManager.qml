@@ -611,7 +611,7 @@ Singleton {
                 continue;
             }
             seen[e.id] = true;
-            out.settingsCards.push({ "id": e.id, "file": e.file, "name": e.name, "page": e.page });
+            out.settingsCards.push({ "id": e.id, "file": e.file, "name": e.name, "page": e.page, "barModule": e.page === "bar-modules" ? _ownBarModule(out, e.barModule) : "" });
         }
         seen = {};
         list = Util.toArray(raw.menuItems);
@@ -639,10 +639,14 @@ Singleton {
         }
         if (raw.settings !== undefined) {
             if (_qmlFile(raw.settings)) out.settings = raw.settings;
-            else if (Array.isArray(raw.settings)) out.settingsSchema = _normalizeSettings(raw.settings, problems);
+            else if (Array.isArray(raw.settings)) out.settingsSchema = _normalizeSettings(raw.settings, problems).map(x => Object.assign(x, { "barModule": _ownBarModule(out, x.barModule) }));
             else _skip(problems, "settings", 0);
         }
         return out;
+    }
+
+    function _ownBarModule(contributes, moduleId) {
+        return contributes.barModules.some(m => m.id === moduleId) ? moduleId : "";
     }
 
     function _resolveText(entry, ctx, value, fallback) {
@@ -720,7 +724,7 @@ Singleton {
                 "shown": _hidden(id).indexOf(x.id) < 0
             })),
             "settingsUrl": c.settings !== "" ? Util.fileUrl(_rootOf(id) + "/" + c.settings) : "",
-            "settingsSchema": _translateSettings(entry, ctx, c.settingsSchema)
+            "settingsSchema": _translateSettings(entry, ctx, c.settingsSchema.filter(x => x.barModule === ""))
         };
     }
 
@@ -768,6 +772,7 @@ Singleton {
                     "key": id + "/" + card.id,
                     "id": card.id,
                     "page": card.page,
+                    "barModule": card.barModule !== "" ? "p:" + id + "/" + card.barModule : "",
                     "version": String(_entries[id].manifest.version),
                     "url": rec ? Util.fileUrl(rec.root + "/" + card.file) : "",
                     "context": rec ? rec.ctx : null
@@ -1104,6 +1109,7 @@ Singleton {
                 "defaultVariant": defaultVariant,
                 "face": bm.face !== "" ? Util.fileUrl(rec.root + "/" + bm.face) : "",
                 "variants": variants,
+                "settings": _translateSettings(entry, ctx, c.settingsSchema.filter(x => x.barModule === bm.id)),
                 "pluginId": id
             });
             if (rec.bar.indexOf(key) < 0) rec.bar.push(key);

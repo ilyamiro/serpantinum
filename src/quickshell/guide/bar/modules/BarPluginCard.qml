@@ -1,6 +1,8 @@
 import QtQuick
+import QtQuick.Layouts
 import "../../../"
 import "../../../bar"
+import "../../plugins"
 
 BarModuleCard {
     id: card
@@ -23,5 +25,20 @@ BarModuleCard {
 
     widgetComponent: Component {
         BarPreviewWidget {}
+    }
+
+    PluginSettingsForm {
+        Layout.fillWidth: true
+        visible: schema.length > 0
+        rootObj: card.rootObj
+        context: (PluginManager.faceProps(card.moduleId) || {}).plugin || null
+        schema: card.info.settings || []
+        searchPrefix: "bar_" + card.moduleId + "_"
+    }
+
+    PluginCards {
+        page: "bar-modules"
+        barModule: card.moduleId
+        tab: card.tab
     }
 }

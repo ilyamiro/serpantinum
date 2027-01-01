@@ -8,6 +8,7 @@ import Quickshell.Io
 import "../"
 import "../reusables"
 import "../reusables/buttons"
+import "../bar"
 import "GuideSearch.js" as GuideSearch
 
 Item {
@@ -112,7 +113,10 @@ Item {
     property int searchLoadCursor: 0
     property bool searchIndexReady: false
     property string searchCacheSaved: ""
-    readonly property string searchCacheStamp: Updater.packageVersion + "|" + I18n.currentLang + "|v4|" + PluginManager.settingsCards.map(card => card.key + "@" + card.version).join(",")
+    readonly property string searchCacheStamp: Updater.packageVersion + "|" + I18n.currentLang + "|v4|" + PluginManager.settingsCards.map(card => card.key + "@" + card.version).join(",") + "|" + pluginModuleStamp
+
+    readonly property string pluginModuleStamp: BarModuleRegistry.pluginIds.map(id => [id].concat(BarModuleRegistry.types[id].settings.map(field => field.label)).join(":")).join(",")
+    onPluginModuleStampChanged: resetSearchIndex()
 
     onSearchCacheStampChanged: {
         if (!searchIndexReady && searchCacheFile.loaded) loadSearchCache(searchCacheFile.text());

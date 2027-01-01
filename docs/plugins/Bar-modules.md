@@ -256,6 +256,22 @@ BarFace {
 }
 ```
 
+## Settings
+
+Options that are only about the module can be on its card in **Settings → Bar → Modules**, where people look for them. Add `barModule` with the module's `id` to an entry of your [plugin settings](./Settings.md):
+
+```json
+"settings": [
+  { "key": "step", "type": "number", "label": "Step", "default": 1, "min": 1, "max": 10, "barModule": "tally" }
+]
+```
+
+Read it with `plugin.setting("step")`, like any other setting. It is no longer listed in **Settings → Plugins**. Entries without `barModule`, or with the id of a module you do not have, stay there.
+
+For controls of your own, add a [settings card](./Settings-cards.md) with `"page": "bar-modules"` and the same `barModule`.
+
+Serpantinum 2.8.4 and older ignore `barModule`. They list the setting in **Settings → Plugins**, and show the card below every module.
+
 ## Common mistakes
 
 - Setting `implicitWidth`. The content sizes the module for you.

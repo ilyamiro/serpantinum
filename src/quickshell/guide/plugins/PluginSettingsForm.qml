@@ -12,6 +12,7 @@ ColumnLayout {
     property var rootObj: null
     property var context: null
     property var schema: []
+    property string searchPrefix: ""
 
     readonly property var fields: {
         let map = {};
@@ -49,7 +50,8 @@ ColumnLayout {
             Layout.fillWidth: true
             visible: form.context !== null && form.shown(field)
             rootObj: form.rootObj
-            searchable: false
+            searchable: form.searchPrefix !== ""
+            settingId: searchable ? form.searchPrefix + modelData : ""
             wrapText: true
             baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
             title: field.label || modelData

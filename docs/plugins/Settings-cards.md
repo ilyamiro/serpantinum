@@ -24,6 +24,7 @@ Use one when people would look for your options on that page. Options that are o
 | `id` | yes | Lowercase letters, digits, `_` or `-`. |
 | `page` | yes | One of the [pages](#pages) below. |
 | `file` | yes | The QML file. |
+| `barModule` | no | Only for the page `bar-modules`: the `id` of one of your [bar modules](./Bar-modules.md#settings). The card is then on that module only. |
 | `name` | no | Text or `@key`, shown in the list of what the plugin adds. The plugin's name if left out. |
 
 ## Pages
@@ -45,7 +46,7 @@ Use one when people would look for your options on that page. Options that are o
 | `presets` | Presets → Personal |
 | `widgets` | Widgets |
 | `app-themes` | Appearance → App theming |
-| `bar-modules` | Bar → Modules, below the module that is open, whichever it is |
+| `bar-modules` | Bar → Modules, below the module that is open, whichever it is, unless the card has a `barModule` |
 | `screenshot` | Screenshot, before the languages for reading text |
 | `notification-styles` | Notifications → Styles |
 | `wellbeing` | Wellbeing, in the view of a day |
