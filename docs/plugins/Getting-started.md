@@ -73,7 +73,7 @@ serpantinum plugin link .
 
 The shell now loads the plugin from your folder. Nothing is copied into place, so you keep editing here.
 
-Open **Settings → Bar → Layout**. Under **Bar configuration**, drag **Hello** from **Available** to **Left**, **Center** or **Right**.
+Open **Settings → Bar → General**. Under **Bar configuration**, drag **Hello** from **Available** to **Left**, **Center** or **Right**.
 
 ## 3. Edit and watch it reload
 

@@ -19,7 +19,8 @@
         "shell": "Оболонка",
         "uptime": "Час роботи",
         "default_os": "Linux"
-      }
+      },
+      "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
       "general": "Загальні",
@@ -44,13 +45,16 @@
       "general_presets_personal": "Особисті",
       "general_presets_community": "Спільнота",
       "general_weather": "Погода",
-      "bar_general": "Розташування",
+      "bar_general": "Загальні",
       "bar_modules": "Модулі",
       "notifications_styles": "Стилі",
       "plugins": "Плагіни",
       "plugins_installed": "Встановлені",
       "home": "Головна",
-      "lock_idle": "Блокування і бездіяльність"
+      "general_main": "Загальні",
+      "display_general": "Загальні",
+      "notifications_main": "Сповіщення",
+      "about": "Про програму"
     },
     "launcher": {
       "position": {
@@ -268,7 +272,9 @@
       "plugins": {
         "title": "Спробуйте плагіни спільноти",
         "desc": "Додавайте модулі панелі, віджети та інше, створене іншими"
-      }
+      },
+      "by_author": "від @{author}",
+      "about": "Про програму"
     },
     "tutorial": {
       "start": "Почати"
@@ -1798,18 +1804,6 @@
         "missing": "не встановлено",
         "optional": "необов'язково"
       }
-    },
-    "groups": {
-      "look": "Вигляд",
-      "desktop": "Робочий стіл",
-      "system": "Система"
-    },
-    "home": {
-      "look": "Ваш робочий стіл",
-      "shortcuts": "Часті налаштування",
-      "system": "Цей комп'ютер",
-      "up_to_date": "Нових оновлень немає",
-      "checking": "Перевірка оновлень"
     },
     "sections": {
       "placement": "Розмір і положення",

@@ -19,7 +19,8 @@
         "shell": "শেল",
         "uptime": "আপটাইম",
         "default_os": "Linux"
-      }
+      },
+      "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
       "general": "সাধারণ",
@@ -35,7 +36,7 @@
       "display_widgets": "উইজেট",
       "osd": "অন-স্ক্রিন ডিসপ্লে",
       "dock": "ডক",
-      "bar_general": "বিন্যাস",
+      "bar_general": "সাধারণ",
       "bar_modules": "মডিউল",
       "display_lockscreen": "লক স্ক্রিন",
       "screenshot": "স্ক্রিনশট",
@@ -50,7 +51,10 @@
       "plugins": "প্লাগইন",
       "plugins_installed": "ইনস্টল করা",
       "home": "হোম",
-      "lock_idle": "লক ও নিষ্ক্রিয়তা"
+      "general_main": "সাধারণ",
+      "display_general": "সাধারণ",
+      "notifications_main": "নোটিফিকেশন",
+      "about": "সম্পর্কে"
     },
     "launcher": {
       "position": {
@@ -268,7 +272,9 @@
       "plugins": {
         "title": "কমিউনিটি প্লাগইন চেষ্টা করুন",
         "desc": "অন্যদের তৈরি বার মডিউল, উইজেট এবং আরও অনেক কিছু যোগ করুন"
-      }
+      },
+      "by_author": "নির্মাতা @{author}",
+      "about": "সম্পর্কে"
     },
     "tutorial": {
       "start": "শুরু করুন"
@@ -1797,18 +1803,6 @@
         "missing": "ইনস্টল করা নেই",
         "optional": "ঐচ্ছিক"
       }
-    },
-    "groups": {
-      "look": "চেহারা",
-      "desktop": "ডেস্কটপ",
-      "system": "সিস্টেম"
-    },
-    "home": {
-      "look": "আপনার ডেস্কটপ",
-      "shortcuts": "সাধারণ সেটিংস",
-      "system": "এই কম্পিউটার",
-      "up_to_date": "কোনো আপডেট অপেক্ষায় নেই",
-      "checking": "আপডেট খোঁজা হচ্ছে"
     },
     "sections": {
       "placement": "আকার ও অবস্থান",

@@ -19,7 +19,8 @@
         "shell": "Оболочка",
         "uptime": "Время работы",
         "default_os": "Linux"
-      }
+      },
+      "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
       "general": "Общие",
@@ -35,7 +36,7 @@
       "display_widgets": "Виджеты",
       "osd": "OSD",
       "dock": "Док",
-      "bar_general": "Расположение",
+      "bar_general": "Основные",
       "bar_modules": "Модули",
       "display_lockscreen": "Экран блокировки",
       "screenshot": "Скриншот",
@@ -50,7 +51,10 @@
       "plugins": "Плагины",
       "plugins_installed": "Установленные",
       "home": "Главная",
-      "lock_idle": "Блокировка и бездействие"
+      "general_main": "Общие",
+      "display_general": "Общие",
+      "notifications_main": "Уведомления",
+      "about": "О программе"
     },
     "launcher": {
       "position": {
@@ -268,7 +272,9 @@
       "plugins": {
         "title": "Попробуйте плагины сообщества",
         "desc": "Добавляйте модули панели, виджеты и многое другое, созданное другими"
-      }
+      },
+      "by_author": "от @{author}",
+      "about": "О программе"
     },
     "tutorial": {
       "start": "Начать"
@@ -1798,18 +1804,6 @@
         "missing": "не установлено",
         "optional": "необязательно"
       }
-    },
-    "groups": {
-      "look": "Вид",
-      "desktop": "Рабочий стол",
-      "system": "Система"
-    },
-    "home": {
-      "look": "Ваш рабочий стол",
-      "shortcuts": "Частые настройки",
-      "system": "Этот компьютер",
-      "up_to_date": "Новых обновлений нет",
-      "checking": "Проверка обновлений"
     },
     "sections": {
       "placement": "Размер и положение",

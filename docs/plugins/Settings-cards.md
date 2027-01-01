@@ -31,26 +31,26 @@ Use one when people would look for your options on that page. Options that are o
 
 | `page` | In Settings |
 | --- | --- |
-| `general` | General, before the time format |
-| `weather` | Weather |
-| `display` | Display |
-| `lockscreen` | Lock and idle → Lock screen |
-| `appearance` | Appearance → Theme |
-| `wallpapers` | Wallpapers |
-| `bar` | Bar → Layout |
+| `general` | General → General, before the time format |
+| `weather` | General → Weather |
+| `display` | Display → General |
+| `lockscreen` | Display → Lock screen |
+| `appearance` | Theme → Appearance |
+| `wallpapers` | Theme → Wallpapers |
+| `bar` | Bar → General |
 | `dock` | Dock |
 | `launcher` | Launcher |
 | `osd` | On-screen display |
-| `notifications` | Notifications → General |
-| `idle` | Lock and idle → Idle |
-| `presets` | Presets → Personal |
-| `widgets` | Widgets |
-| `app-themes` | Appearance → App theming |
+| `notifications` | Notifications → Notifications |
+| `idle` | Idle |
+| `presets` | General → Presets → Personal |
+| `widgets` | Display → Widgets |
+| `app-themes` | Theme → App theming |
 | `bar-modules` | Bar → Modules, below the module that is open, whichever it is, unless the card has a `barModule` |
 | `screenshot` | Screenshot, before the languages for reading text |
 | `notification-styles` | Notifications → Styles |
 | `wellbeing` | Wellbeing, in the view of a day |
-| `about` | Home |
+| `about` | About |
 
 The card is at the end of the page unless the table says otherwise. The shell chooses the place, so it stays right when a page changes.
 

@@ -7,7 +7,7 @@ slug: /plugins/bar-modules
 
 # Bar modules
 
-A module that users add to their bar in **Settings → Bar → Layout**. Its root is a `BarFace`.
+A module that users add to their bar in **Settings → Bar → General**. Its root is a `BarFace`.
 
 ## Manifest entry
 
@@ -85,7 +85,7 @@ BarFace {
 
 ## Try it
 
-Save both files in an empty folder and run `serpantinum plugin link <folder>`. Then drag **Tally** onto the bar in **Settings → Bar → Layout**.
+Save both files in an empty folder and run `serpantinum plugin link <folder>`. Then drag **Tally** onto the bar in **Settings → Bar → General**.
 
 ## Reference
 

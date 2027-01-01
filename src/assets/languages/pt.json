@@ -19,7 +19,8 @@
         "shell": "Shell",
         "uptime": "Tempo ligado",
         "default_os": "Linux"
-      }
+      },
+      "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
       "general": "Geral",
@@ -35,7 +36,7 @@
       "display_widgets": "Widgets",
       "osd": "Exibição na tela",
       "dock": "Dock",
-      "bar_general": "Disposição",
+      "bar_general": "Geral",
       "bar_modules": "Módulos",
       "display_lockscreen": "Tela de bloqueio",
       "screenshot": "Captura de tela",
@@ -50,7 +51,10 @@
       "plugins": "Plugins",
       "plugins_installed": "Instalados",
       "home": "Início",
-      "lock_idle": "Bloqueio e inatividade"
+      "general_main": "Geral",
+      "display_general": "Geral",
+      "notifications_main": "Notificações",
+      "about": "Sobre"
     },
     "launcher": {
       "position": {
@@ -268,7 +272,9 @@
       "plugins": {
         "title": "Experimente os plugins da comunidade",
         "desc": "Adicione módulos da barra, widgets e mais criados por outras pessoas"
-      }
+      },
+      "by_author": "por @{author}",
+      "about": "Sobre"
     },
     "tutorial": {
       "start": "Iniciar"
@@ -1797,18 +1803,6 @@
         "missing": "não instalado",
         "optional": "opcional"
       }
-    },
-    "groups": {
-      "look": "Visual",
-      "desktop": "Área de trabalho",
-      "system": "Sistema"
-    },
-    "home": {
-      "look": "Sua área de trabalho",
-      "shortcuts": "Configurações comuns",
-      "system": "Este computador",
-      "up_to_date": "Nenhuma atualização pendente",
-      "checking": "Verificando atualizações"
     },
     "sections": {
       "placement": "Tamanho e posição",

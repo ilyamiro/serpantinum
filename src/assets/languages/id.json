@@ -19,7 +19,8 @@
         "shell": "Shell",
         "uptime": "Waktu aktif",
         "default_os": "Linux"
-      }
+      },
+      "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
       "general": "Umum",
@@ -35,7 +36,7 @@
       "display_widgets": "Widget",
       "osd": "Tampilan di Layar (OSD)",
       "dock": "Dok",
-      "bar_general": "Tata letak",
+      "bar_general": "Umum",
       "bar_modules": "Modul",
       "display_lockscreen": "Layar kunci",
       "screenshot": "Tangkapan layar",
@@ -50,7 +51,10 @@
       "plugins": "Plugin",
       "plugins_installed": "Terpasang",
       "home": "Beranda",
-      "lock_idle": "Kunci dan diam"
+      "general_main": "Umum",
+      "display_general": "Umum",
+      "notifications_main": "Notifikasi",
+      "about": "Tentang"
     },
     "launcher": {
       "position": {
@@ -268,7 +272,9 @@
       "plugins": {
         "title": "Coba plugin komunitas",
         "desc": "Tambahkan modul bar, widget, dan lainnya buatan orang lain"
-      }
+      },
+      "by_author": "oleh @{author}",
+      "about": "Tentang"
     },
     "tutorial": {
       "start": "Mulai"
@@ -1797,18 +1803,6 @@
         "missing": "tidak terpasang",
         "optional": "opsional"
       }
-    },
-    "groups": {
-      "look": "Tampilan",
-      "desktop": "Desktop",
-      "system": "Sistem"
-    },
-    "home": {
-      "look": "Desktop Anda",
-      "shortcuts": "Pengaturan umum",
-      "system": "Komputer ini",
-      "up_to_date": "Tidak ada pembaruan yang menunggu",
-      "checking": "Memeriksa pembaruan"
     },
     "sections": {
       "placement": "Ukuran dan posisi",

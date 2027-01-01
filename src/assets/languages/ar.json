@@ -484,7 +484,8 @@
       },
       "title": "Serpantinum",
       "unknown": "غير معروف",
-      "version_by": "الإصدار {version} بواسطة {author}"
+      "version_by": "الإصدار {version} بواسطة {author}",
+      "github_repo": "ilyamiro/serpantinum"
     },
     "autostart": {},
     "bar": {
@@ -1692,7 +1693,7 @@
     },
     "tabs": {
       "bar": "الشريط",
-      "bar_general": "التخطيط",
+      "bar_general": "عام",
       "bar_modules": "الوحدات",
       "display": "العرض والشاشات",
       "display_widgets": "الأدوات",
@@ -1719,7 +1720,10 @@
       "plugins": "الإضافات",
       "plugins_installed": "المثبّتة",
       "home": "الرئيسية",
-      "lock_idle": "القفل والخمول"
+      "general_main": "عام",
+      "display_general": "عام",
+      "notifications_main": "الإشعارات",
+      "about": "حول النظام"
     },
     "theme": {
       "colors": {
@@ -1960,7 +1964,9 @@
       "plugins": {
         "title": "جرّب إضافات المجتمع",
         "desc": "أضف وحدات للشريط وأدوات والمزيد من صنع أشخاص آخرين"
-      }
+      },
+      "by_author": "بواسطة @{author}",
+      "about": "حول المشروع"
     },
     "wellbeing": {
       "am": "ص",
@@ -2263,18 +2269,6 @@
         "missing": "غير مثبت",
         "optional": "اختياري"
       }
-    },
-    "groups": {
-      "look": "المظهر",
-      "desktop": "سطح المكتب",
-      "system": "النظام"
-    },
-    "home": {
-      "look": "سطح مكتبك",
-      "shortcuts": "الإعدادات الشائعة",
-      "system": "هذا الحاسوب",
-      "up_to_date": "لا توجد تحديثات منتظرة",
-      "checking": "جارٍ البحث عن تحديثات"
     },
     "sections": {
       "placement": "الحجم والموضع",

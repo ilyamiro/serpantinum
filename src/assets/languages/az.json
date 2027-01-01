@@ -19,7 +19,8 @@
         "shell": "Qabıq",
         "uptime": "İşləmə müddəti",
         "default_os": "Linux"
-      }
+      },
+      "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
       "general": "Ümumi",
@@ -35,7 +36,7 @@
       "display_widgets": "Vidcetlər",
       "osd": "Ekran göstəricisi",
       "dock": "Tətbiq rəfi",
-      "bar_general": "Düzülüş",
+      "bar_general": "Ümumi",
       "bar_modules": "Modullar",
       "display_lockscreen": "Kilid ekranı",
       "screenshot": "Ekran görüntüsü",
@@ -50,7 +51,10 @@
       "plugins": "Plaginlər",
       "plugins_installed": "Quraşdırılmış",
       "home": "Ana səhifə",
-      "lock_idle": "Kilid və boş dayanma"
+      "general_main": "Ümumi",
+      "display_general": "Ümumi",
+      "notifications_main": "Bildirişlər",
+      "about": "Haqqında"
     },
     "launcher": {
       "position": {
@@ -268,7 +272,9 @@
       "plugins": {
         "title": "İcma plaginlərini sınayın",
         "desc": "Başqalarının hazırladığı panel modulları, vidjetlər və daha çoxunu əlavə edin"
-      }
+      },
+      "by_author": "Müəllif: @{author}",
+      "about": "Haqqında"
     },
     "tutorial": {
       "start": "Başlat"
@@ -1797,18 +1803,6 @@
         "missing": "quraşdırılmayıb",
         "optional": "istəyə bağlı"
       }
-    },
-    "groups": {
-      "look": "Görünüş",
-      "desktop": "Masaüstü",
-      "system": "Sistem"
-    },
-    "home": {
-      "look": "Masaüstünüz",
-      "shortcuts": "Tez-tez istifadə olunan parametrlər",
-      "system": "Bu kompüter",
-      "up_to_date": "Gözləyən yeniləmə yoxdur",
-      "checking": "Yeniləmələr yoxlanılır"
     },
     "sections": {
       "placement": "Ölçü və mövqe",

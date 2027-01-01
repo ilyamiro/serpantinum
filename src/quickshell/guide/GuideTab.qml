@@ -8,7 +8,6 @@ Item {
     readonly property bool isGuideTab: true
     property var primaryFlickable: null
     property bool wide: false
-    property Component headerAction: null
     property Component preview: null
 
     default property alias content: body.data

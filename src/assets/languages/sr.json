@@ -19,7 +19,8 @@
         "shell": "Љуска",
         "uptime": "Време рада",
         "default_os": "Linux"
-      }
+      },
+      "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
       "general": "Опште",
@@ -35,7 +36,7 @@
       "display_widgets": "Виџети",
       "osd": "Екрански приказ (OSD)",
       "dock": "Док",
-      "bar_general": "Распоред",
+      "bar_general": "Опште",
       "bar_modules": "Модули",
       "display_lockscreen": "Закључани екран",
       "screenshot": "Снимак екрана",
@@ -50,7 +51,10 @@
       "plugins": "Додаци",
       "plugins_installed": "Инсталирани",
       "home": "Почетна",
-      "lock_idle": "Закључавање и мировање"
+      "general_main": "Опште",
+      "display_general": "Опште",
+      "notifications_main": "Обавештења",
+      "about": "О програму"
     },
     "launcher": {
       "position": {
@@ -268,7 +272,9 @@
       "plugins": {
         "title": "Испробајте додатке заједнице",
         "desc": "Додајте модуле траке, виџете и још много тога што су направили други"
-      }
+      },
+      "by_author": "аутор: @{author}",
+      "about": "О програму"
     },
     "tutorial": {
       "start": "Покрени"
@@ -1797,18 +1803,6 @@
         "missing": "није инсталирано",
         "optional": "опционо"
       }
-    },
-    "groups": {
-      "look": "Изглед",
-      "desktop": "Радна површина",
-      "system": "Систем"
-    },
-    "home": {
-      "look": "Ваша радна површина",
-      "shortcuts": "Честа подешавања",
-      "system": "Овај рачунар",
-      "up_to_date": "Нема ажурирања на чекању",
-      "checking": "Провера ажурирања"
     },
     "sections": {
       "placement": "Величина и положај",

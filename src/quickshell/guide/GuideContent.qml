@@ -31,7 +31,6 @@ Item {
     }
 
     readonly property real searchHeaderHeight: popup.s(64)
-    readonly property var page: currentActiveItem()
 
     component TabSlotLoader: Loader {
         id: slotLoader
@@ -188,19 +187,10 @@ Item {
     scale: 0.95 + (0.05 * popup.introContent)
     transform: Translate { y: popup.s(20) * (1.0 - popup.introContent) }
 
-    GuideHeader {
-        id: pageHeader
-        popup: contentArea.popup
-        page: contentArea.page
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-    }
-
     Item {
         id: body
         clip: popup.leavingSlot !== ""
-        anchors.top: pageHeader.bottom
+        anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right

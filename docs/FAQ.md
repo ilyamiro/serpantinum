@@ -162,7 +162,7 @@ If `notify-send` shows nothing at all, check whether **Do not disturb** is on in
 Install an icon theme (e.g. `papirus-icon-theme`) and select it with `qt6ct` / `nwg-look`. Some command-line apps don't ship icons at all, and newly installed apps can need a shell restart before their icon appears. Missing symbols in the bar mean missing fonts: install `noto-fonts`, `noto-fonts-emoji` and `ttf-nerd-fonts-symbols-mono`.
 
 ### 17. GTK/Qt apps stay light and ignore my theme
-- Use **Settings → Appearance → App theming** (2.4.0+) and pick your apps. Light/dark mode is a switch in the theme settings (2.5.1+).
+- Use **Settings → Theme → App theming** (2.4.0+) and pick your apps. Light/dark mode is a switch in the theme settings (2.5.1+).
 - Qt apps need `QT_QPA_PLATFORMTHEME=qt6ct`, which is already set in `env.lua`.
 - Only kitty gets the wallpaper colors in the terminal.
 - **Fastfetch:** edit `~/.config/fastfetch/config.jsonc`, not the generated `serpantinum.jsonc`.
@@ -194,7 +194,7 @@ Laptops use `brightnessctl`. External monitors need DDC: install `ddcutil` and l
 
 ### 21. Why does it use so much RAM / CPU / battery?
 - **RAM:** the shell itself uses about 600–800 MB, and up to ~1 GB is normal. It preloads widgets so they open instantly, and Quickshell alone starts at ~300 MB.
-- **On weak hardware or a laptop:** switch Liquid glass to normal blur (or off) in **Settings → Appearance**, and turn off Christmas decorations.
+- **On weak hardware or a laptop:** switch Liquid glass to normal blur (or off) in **Settings → Theme**, and turn off Christmas decorations.
 - **Everything laggy right after an update:** reboot first.
 - **When reporting, include:** `ps -o rss,pcpu -p $(pgrep -x quickshell)`.
 - **Low FPS in games:** almost always GPU drivers or a hybrid-GPU setup, not the shell.
@@ -211,7 +211,7 @@ Laptops use `brightnessctl`. External monitors need DDC: install `ddcutil` and l
 ## Customization
 
 ### 24. How do I add my own wallpapers or video wallpapers?
-- **Adding wallpapers:** drop images or **.mp4** files into `~/Pictures/Wallpapers`, or point **Settings → Wallpapers** at another folder. Open the picker with Super + W.
+- **Adding wallpapers:** drop images or **.mp4** files into `~/Pictures/Wallpapers`, or point **Settings → Wallpaper** at another folder. Open the picker with Super + W.
 - **Localized Pictures folder** (e.g. "Изображения"): select that folder in Settings.
 - **The picker stays open after choosing:** that's intended. Press **Esc** to close it.
 - **Different wallpaper per monitor:** supported.
@@ -219,7 +219,7 @@ Laptops use `brightnessctl`. External monitors need DDC: install `ddcutil` and l
 - **Picker shows a solid color instead of the image:** the core is out of date. Update (on NixOS, also `nix flake update serpantinum`).
 
 ### 25. Desktop widgets and presets
-- **Edit widgets:** right-click the desktop, or open **Settings → Widgets → Open redactor**. To show a GIF, add an Image widget and choose the GIF.
+- **Edit widgets:** right-click the desktop, or open **Settings → Display → widget redactor**. To show a GIF, add an Image widget and choose the GIF.
 - **Presets:** saved layouts with everything included (widgets, bar, theme, wallpaper, lock screen). Browse and share them at **serpantinum.dev/presets**.
 - **"Install" link does nothing:** update to the latest version first. The `serpantinum://` link handler only exists in recent versions.
 

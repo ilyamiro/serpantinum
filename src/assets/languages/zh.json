@@ -19,7 +19,8 @@
         "shell": "Shell",
         "uptime": "运行时间",
         "default_os": "Linux"
-      }
+      },
+      "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
       "general": "通用",
@@ -35,7 +36,7 @@
       "display_widgets": "小组件",
       "osd": "屏幕显示 (OSD)",
       "dock": "程序坞",
-      "bar_general": "布局",
+      "bar_general": "通用",
       "bar_modules": "模块",
       "display_lockscreen": "锁屏",
       "screenshot": "截图",
@@ -50,7 +51,10 @@
       "plugins": "插件",
       "plugins_installed": "已安装",
       "home": "主页",
-      "lock_idle": "锁屏与空闲"
+      "general_main": "通用",
+      "display_general": "通用",
+      "notifications_main": "通知",
+      "about": "关于"
     },
     "launcher": {
       "position": {
@@ -268,7 +272,9 @@
       "plugins": {
         "title": "试试社区插件",
         "desc": "添加他人制作的栏模块、小组件等"
-      }
+      },
+      "by_author": "作者 @{author}",
+      "about": "关于"
     },
     "tutorial": {
       "start": "开始"
@@ -1797,18 +1803,6 @@
         "missing": "未安装",
         "optional": "可选"
       }
-    },
-    "groups": {
-      "look": "外观",
-      "desktop": "桌面",
-      "system": "系统"
-    },
-    "home": {
-      "look": "你的桌面",
-      "shortcuts": "常用设置",
-      "system": "此电脑",
-      "up_to_date": "没有待安装的更新",
-      "checking": "正在检查更新"
     },
     "sections": {
       "placement": "大小和位置",

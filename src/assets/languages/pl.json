@@ -1479,7 +1479,8 @@
         "shell": "Powłoka",
         "uptime": "Czas pracy",
         "default_os": "Linux"
-      }
+      },
+      "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
       "general": "Ogólne",
@@ -1495,7 +1496,7 @@
       "display_widgets": "Widżety",
       "osd": "Menu ekranowe (OSD)",
       "dock": "Dok",
-      "bar_general": "Układ",
+      "bar_general": "Ogólne",
       "bar_modules": "Moduły",
       "display_lockscreen": "Ekran blokady",
       "screenshot": "Zrzut ekranu",
@@ -1510,7 +1511,10 @@
       "plugins": "Wtyczki",
       "plugins_installed": "Zainstalowane",
       "home": "Start",
-      "lock_idle": "Blokada i bezczynność"
+      "general_main": "Ogólne",
+      "display_general": "Ogólne",
+      "notifications_main": "Powiadomienia",
+      "about": "O programie"
     },
     "launcher": {
       "position": {
@@ -1728,7 +1732,9 @@
       "plugins": {
         "title": "Wypróbuj wtyczki społeczności",
         "desc": "Dodaj moduły paska, widżety i nie tylko, stworzone przez innych"
-      }
+      },
+      "by_author": "autor: @{author}",
+      "about": "O programie"
     },
     "tutorial": {
       "start": "Rozpocznij"
@@ -3257,18 +3263,6 @@
         "missing": "nie zainstalowano",
         "optional": "opcjonalne"
       }
-    },
-    "groups": {
-      "look": "Wygląd",
-      "desktop": "Pulpit",
-      "system": "System"
-    },
-    "home": {
-      "look": "Twój pulpit",
-      "shortcuts": "Częste ustawienia",
-      "system": "Ten komputer",
-      "up_to_date": "Brak oczekujących aktualizacji",
-      "checking": "Sprawdzanie aktualizacji"
     },
     "sections": {
       "placement": "Rozmiar i położenie",

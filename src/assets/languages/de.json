@@ -19,7 +19,8 @@
         "shell": "Shell",
         "uptime": "Betriebszeit",
         "default_os": "Linux"
-      }
+      },
+      "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
       "general": "Allgemein",
@@ -35,7 +36,7 @@
       "display_widgets": "Widgets",
       "osd": "OSD",
       "dock": "Dock",
-      "bar_general": "Anordnung",
+      "bar_general": "Allgemein",
       "bar_modules": "Module",
       "display_lockscreen": "Sperrbildschirm",
       "screenshot": "Screenshot",
@@ -50,7 +51,10 @@
       "plugins": "Plugins",
       "plugins_installed": "Installiert",
       "home": "Startseite",
-      "lock_idle": "Sperre und Leerlauf"
+      "general_main": "Allgemein",
+      "display_general": "Allgemein",
+      "notifications_main": "Benachrichtigungen",
+      "about": "Über"
     },
     "launcher": {
       "position": {
@@ -268,7 +272,9 @@
       "plugins": {
         "title": "Community-Plugins ausprobieren",
         "desc": "Füge Leistenmodule, Widgets und mehr von anderen Nutzern hinzu"
-      }
+      },
+      "by_author": "von @{author}",
+      "about": "Über"
     },
     "tutorial": {
       "start": "Starten"
@@ -1798,18 +1804,6 @@
         "missing": "nicht installiert",
         "optional": "optional"
       }
-    },
-    "groups": {
-      "look": "Aussehen",
-      "desktop": "Desktop",
-      "system": "System"
-    },
-    "home": {
-      "look": "Dein Desktop",
-      "shortcuts": "Häufige Einstellungen",
-      "system": "Dieser Computer",
-      "up_to_date": "Keine Updates verfügbar",
-      "checking": "Suche nach Updates"
     },
     "sections": {
       "placement": "Größe und Position",

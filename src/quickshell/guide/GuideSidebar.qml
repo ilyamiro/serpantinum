@@ -17,31 +17,40 @@ Rectangle {
     readonly property color activeColor: ThemeBackend.mauve
     readonly property color activeInk: ThemeBackend.liquidGlass ? ThemeBackend.mauve : ThemeBackend.crust
 
-    function headingHeight(tab) {
-        let model = popup.tabsModel[tab];
-        if (!model.group && !model.separatorBefore) return 0;
-        return model.group && !popup.compact ? popup.s(25) : popup.s(10);
+    function gapBefore(tab) {
+        return popup.tabsModel[tab].separatorBefore ? popup.s(13) : 0;
     }
 
-    function subCount(tab) {
-        let subs = popup.tabsModel[tab].subtabs;
-        return subs && subs.length > 1 ? subs.length : 0;
+    function subRows(tab) {
+        let subs = popup.tabsModel[tab].subtabs || [];
+        let rows = [];
+        for (let i = 0; subs.length > 1 && i < subs.length; i++) {
+            let parent = subs[i].parent;
+            let last = rows[rows.length - 1];
+            if (!parent) rows.push({ model: subs[i], first: i, children: [] });
+            else if (last && last.model.key === parent.key) last.children.push(subs[i]);
+            else rows.push({ model: parent, first: i, children: [subs[i]] });
+        }
+        return rows;
     }
 
-    function subsHeight(tab) {
-        return subCount(tab) * (subHeight + gap);
-    }
+    readonly property var currentRows: subRows(popup.currentTab)
+    readonly property var currentGroup: currentRows.find(row => row.children.length > 0 && popup.currentSubTab >= row.first && popup.currentSubTab < row.first + row.children.length) || null
+    readonly property int currentRow: currentGroup
+        ? currentRows.indexOf(currentGroup) + 1 + popup.currentSubTab - currentGroup.first
+        : currentRows.findIndex(row => row.children.length === 0 && row.first === popup.currentSubTab)
+    readonly property real currentSubsHeight: (currentRows.length + (currentGroup ? currentGroup.children.length : 0)) * (subHeight + gap)
 
     function rowTop(tab) {
-        let y = headingHeight(tab);
-        for (let i = 0; i < tab; i++) y += headingHeight(i) + rowHeight + gap;
+        let y = gapBefore(tab);
+        for (let i = 0; i < tab; i++) y += gapBefore(i) + rowHeight + gap;
         return y;
     }
 
     function reveal() {
         let tab = popup.currentTab;
-        let top = rowTop(tab) - headingHeight(tab);
-        let bottom = rowTop(tab) + rowHeight + subsHeight(tab) + popup.s(8);
+        let top = rowTop(tab) - gapBefore(tab);
+        let bottom = rowTop(tab) + rowHeight + currentSubsHeight + popup.s(8);
         let y = tabsFlickable.contentY;
         if (bottom > y + tabsFlickable.height) y = bottom - tabsFlickable.height;
         if (top < y) y = top;
@@ -61,11 +70,13 @@ Rectangle {
         property var model
         property real origin: 0
         property bool lit: false
-        property bool nested: false
+        property int level: 0
+        readonly property bool nested: level > 0
         property real unfolded: -1
         readonly property real middle: origin + y + height / 2
         readonly property bool covered: pill.visible && pill.y <= middle && pill.y + pill.height >= middle
-        readonly property color ink: covered ? sidebar.activeInk : (lit || mouse.containsMouse ? ThemeBackend.text : ThemeBackend.subtext1)
+        readonly property color restInk: lit || mouse.containsMouse ? ThemeBackend.text : ThemeBackend.subtext1
+        readonly property color ink: covered ? sidebar.activeInk : restInk
         signal activated()
 
         height: nested ? sidebar.subHeight : sidebar.rowHeight
@@ -97,7 +108,7 @@ Rectangle {
                 text: row.model.icon || ""
                 font.family: ThemeBackend.iconFont
                 font.pixelSize: popup.s(row.nested ? 14 : 17)
-                color: row.ink
+                color: pill.indent <= row.level * sidebar.subIndent + popup.s(12) ? row.ink : row.restInk
             }
 
             Text {
@@ -214,7 +225,7 @@ Rectangle {
             Layout.fillHeight: true
             contentHeight: {
                 let last = popup.tabsModel.length - 1;
-                return sidebar.rowTop(last) + sidebar.rowHeight + sidebar.subsHeight(popup.currentTab) + popup.s(8);
+                return sidebar.rowTop(last) + sidebar.rowHeight + sidebar.currentSubsHeight + popup.s(8);
             }
             contentWidth: width
             clip: true
@@ -230,8 +241,8 @@ Rectangle {
 
             Rectangle {
                 id: pill
-                readonly property bool nested: sidebar.subCount(popup.currentTab) > 0
-                property real indent: nested ? sidebar.subIndent : 0
+                readonly property bool nested: sidebar.currentRow >= 0
+                property real indent: nested ? sidebar.subIndent * (sidebar.currentGroup ? 2 : 1) : 0
                 property real baseHeight: nested ? sidebar.subHeight : sidebar.rowHeight
 
                 z: -1
@@ -263,7 +274,7 @@ Rectangle {
 
                 StretchSpring {
                     id: morph
-                    target: sidebar.rowTop(popup.currentTab) + (pill.nested ? sidebar.rowHeight + sidebar.gap + popup.currentSubTab * (sidebar.subHeight + sidebar.gap) : 0)
+                    target: sidebar.rowTop(popup.currentTab) + (pill.nested ? sidebar.rowHeight + sidebar.gap + sidebar.currentRow * (sidebar.subHeight + sidebar.gap) : 0)
                     reach: (sidebar.rowHeight + sidebar.gap) * 1.25
                     animated: popup.settledTab >= 0 && popup.introSidebar > 0
                 }
@@ -281,7 +292,8 @@ Rectangle {
                         required property int index
                         readonly property var tab: popup.tabsModel[index]
                         readonly property bool isCurrent: popup.currentTab === index
-                        readonly property bool hasSubs: sidebar.subCount(index) > 0
+                        readonly property var rows: sidebar.subRows(index)
+                        readonly property bool hasSubs: rows.length > 0
                         property real unfold: isCurrent && hasSubs ? 1 : 0
                         Behavior on unfold {
                             enabled: morph.animated
@@ -293,24 +305,18 @@ Rectangle {
                         opacity: popup.getTabOpacity(index)
                         transform: Translate { x: (I18n.rtl ? popup.s(24) : popup.s(-24)) * (1.0 - popup.getTabProgress(index)) }
 
-                        Text {
-                            visible: !!entry.tab.group && !popup.compact
-                            x: popup.s(14)
+                        Rectangle {
+                            visible: !!entry.tab.separatorBefore
+                            x: popup.s(10)
+                            y: popup.s(5)
                             width: parent.width - x * 2
-                            height: sidebar.headingHeight(entry.index) - popup.s(5)
-                            verticalAlignment: Text.AlignBottom
-                            horizontalAlignment: I18n.textAlignment
-                            text: entry.tab.group ? I18n.t("guide.groups." + entry.tab.group) : ""
-                            font.family: ThemeBackend.fontFamily
-                            font.pixelSize: popup.s(11)
-                            font.weight: Font.DemiBold
-                            color: ThemeBackend.subtext0
-                            elide: Text.ElideRight
+                            height: 1
+                            color: Qt.alpha(ThemeBackend.surface2, 0.4)
                         }
 
                         NavRow {
                             id: tabRow
-                            y: sidebar.headingHeight(entry.index)
+                            y: sidebar.gapBefore(entry.index)
                             width: parent.width
                             model: entry.tab
                             origin: entry.y
@@ -324,24 +330,72 @@ Rectangle {
                             x: I18n.rtl ? 0 : sidebar.subIndent
                             y: tabRow.y + tabRow.height
                             width: parent.width - sidebar.subIndent
-                            height: sidebar.subsHeight(entry.index) * entry.unfold
+                            height: subsColumn.height * entry.unfold
                             visible: entry.unfold > 0
                             enabled: entry.isCurrent
                             opacity: entry.unfold
                             clip: entry.unfold < 1
 
-                            Repeater {
-                                model: entry.hasSubs ? entry.tab.subtabs : []
+                            Column {
+                                id: subsColumn
+                                width: subs.width
 
-                                NavRow {
-                                    required property var modelData
-                                    required property int index
-                                    y: sidebar.gap + index * (sidebar.subHeight + sidebar.gap)
-                                    width: subs.width
-                                    model: modelData
-                                    origin: entry.y + subs.y
-                                    nested: true
-                                    onActivated: popup.navigate(entry.index, index)
+                                Repeater {
+                                    model: entry.rows
+
+                                    Item {
+                                        id: subEntry
+                                        required property var modelData
+                                        readonly property bool isGroup: modelData.children.length > 0
+                                        readonly property bool open: isGroup && entry.isCurrent && !!sidebar.currentGroup && sidebar.currentGroup.model.key === modelData.model.key
+                                        property real unfold: open ? 1 : 0
+                                        Behavior on unfold {
+                                            enabled: morph.animated
+                                            NumberAnimation { duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.05, 0.7, 0.1, 1, 1, 1] }
+                                        }
+
+                                        width: subsColumn.width
+                                        height: leaves.y + leaves.height
+
+                                        NavRow {
+                                            id: subRow
+                                            y: sidebar.gap
+                                            width: parent.width
+                                            model: subEntry.modelData.model
+                                            origin: entry.y + subs.y + subEntry.y
+                                            level: 1
+                                            lit: subEntry.open
+                                            unfolded: subEntry.isGroup ? subEntry.unfold : -1
+                                            onActivated: popup.navigate(entry.index, subEntry.modelData.first)
+                                        }
+
+                                        Item {
+                                            id: leaves
+                                            x: I18n.rtl ? 0 : sidebar.subIndent
+                                            y: subRow.y + subRow.height
+                                            width: parent.width - sidebar.subIndent
+                                            height: subEntry.modelData.children.length * (sidebar.subHeight + sidebar.gap) * subEntry.unfold
+                                            visible: subEntry.unfold > 0
+                                            enabled: subEntry.open
+                                            opacity: subEntry.unfold
+                                            clip: subEntry.unfold < 1
+
+                                            Repeater {
+                                                model: subEntry.modelData.children
+
+                                                NavRow {
+                                                    required property var modelData
+                                                    required property int index
+                                                    y: sidebar.gap + index * (sidebar.subHeight + sidebar.gap)
+                                                    width: leaves.width
+                                                    model: modelData
+                                                    origin: entry.y + subs.y + subEntry.y + leaves.y
+                                                    level: 2
+                                                    onActivated: popup.navigate(entry.index, subEntry.modelData.first + index)
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -374,7 +428,7 @@ Rectangle {
             textFontSize: popup.s(13)
             accentColor: Updater.state === "error" ? ThemeBackend.red : (Updater.state === "needs_system" ? ThemeBackend.peach : (Updater.state === "downloading" ? ThemeBackend.mauve : ThemeBackend.green))
             textColor: ThemeBackend.crust
-            onClicked: popup.gotoTab("home")
+            onClicked: popup.gotoTab("about")
         }
     }
 }

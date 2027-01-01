@@ -19,7 +19,8 @@
         "shell": "Shell",
         "uptime": "開機時間",
         "default_os": "Linux"
-      }
+      },
+      "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
       "general": "一般",
@@ -35,7 +36,7 @@
       "display_widgets": "小工具",
       "osd": "螢幕顯示 (OSD)",
       "dock": "Dock",
-      "bar_general": "版面配置",
+      "bar_general": "一般",
       "bar_modules": "模組",
       "display_lockscreen": "鎖定畫面",
       "screenshot": "螢幕截圖",
@@ -50,7 +51,10 @@
       "plugins": "外掛",
       "plugins_installed": "已安裝",
       "home": "首頁",
-      "lock_idle": "鎖定與閒置"
+      "general_main": "一般",
+      "display_general": "一般",
+      "notifications_main": "通知",
+      "about": "關於"
     },
     "launcher": {
       "position": {
@@ -268,7 +272,9 @@
       "plugins": {
         "title": "試試社群外掛",
         "desc": "新增他人製作的列模組、小工具等"
-      }
+      },
+      "by_author": "由 @{author} 製作",
+      "about": "關於"
     },
     "tutorial": {
       "start": "開始"
@@ -1797,18 +1803,6 @@
         "missing": "未安裝",
         "optional": "選用"
       }
-    },
-    "groups": {
-      "look": "外觀",
-      "desktop": "桌面",
-      "system": "系統"
-    },
-    "home": {
-      "look": "你的桌面",
-      "shortcuts": "常用設定",
-      "system": "這部電腦",
-      "up_to_date": "沒有待安裝的更新",
-      "checking": "正在檢查更新"
     },
     "sections": {
       "placement": "大小和位置",

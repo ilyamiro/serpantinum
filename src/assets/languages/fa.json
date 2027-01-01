@@ -19,7 +19,8 @@
         "shell": "پوسته",
         "uptime": "مدت‌زمان روشن‌بودن",
         "default_os": "لینوکس"
-      }
+      },
+      "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
       "general": "عمومی",
@@ -35,7 +36,7 @@
       "display_widgets": "ابزارک‌ها",
       "osd": "نمایشگر روی صفحه",
       "dock": "داک",
-      "bar_general": "چیدمان",
+      "bar_general": "عمومی",
       "bar_modules": "ماژول‌ها",
       "display_lockscreen": "صفحه قفل",
       "screenshot": "عکس صفحه",
@@ -50,7 +51,10 @@
       "plugins": "افزونه‌ها",
       "plugins_installed": "نصب‌شده",
       "home": "خانه",
-      "lock_idle": "قفل و بیکاری"
+      "general_main": "عمومی",
+      "display_general": "عمومی",
+      "notifications_main": "اعلان‌ها",
+      "about": "درباره"
     },
     "launcher": {
       "position": {
@@ -268,7 +272,9 @@
       "plugins": {
         "title": "افزونه‌های جامعه را امتحان کنید",
         "desc": "ماژول‌های نوار، ابزارک‌ها و موارد بیشتری را که دیگران ساخته‌اند اضافه کنید"
-      }
+      },
+      "by_author": "توسط @{author}",
+      "about": "درباره"
     },
     "tutorial": {
       "start": "شروع"
@@ -1797,18 +1803,6 @@
         "missing": "نصب نشده",
         "optional": "اختیاری"
       }
-    },
-    "groups": {
-      "look": "ظاهر",
-      "desktop": "میزکار",
-      "system": "سیستم"
-    },
-    "home": {
-      "look": "میزکار شما",
-      "shortcuts": "تنظیمات پرکاربرد",
-      "system": "این رایانه",
-      "up_to_date": "به‌روزرسانی در انتظاری نیست",
-      "checking": "در حال بررسی به‌روزرسانی‌ها"
     },
     "sections": {
       "placement": "اندازه و موقعیت",

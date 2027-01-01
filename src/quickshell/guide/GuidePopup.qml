@@ -113,7 +113,7 @@ Item {
     property int searchLoadCursor: 0
     property bool searchIndexReady: false
     property string searchCacheSaved: ""
-    readonly property string searchCacheStamp: Updater.packageVersion + "|" + I18n.currentLang + "|v4|" + PluginManager.settingsCards.map(card => card.key + "@" + card.version).join(",") + "|" + pluginModuleStamp
+    readonly property string searchCacheStamp: Updater.packageVersion + "|" + I18n.currentLang + "|v5|" + PluginManager.settingsCards.map(card => card.key + "@" + card.version).join(",") + "|" + pluginModuleStamp
 
     readonly property string pluginModuleStamp: BarModuleRegistry.pluginIds.map(id => [id].concat(BarModuleRegistry.types[id].settings.map(field => field.label)).join(":")).join(",")
     onPluginModuleStampChanged: resetSearchIndex()
@@ -218,7 +218,11 @@ Item {
     }
 
     function tabTitle(model) {
-        return model.title || I18n.t("guide.tabs." + (model.titleKey || model.key), model.name);
+        return model.title || I18n.t("guide.tabs." + model.key, model.name);
+    }
+
+    function subTitle(model) {
+        return (model.parent ? tabTitle(model.parent) + " › " : "") + tabTitle(model);
     }
 
     function resolveTabTitle(tabKey) {
@@ -235,7 +239,7 @@ Item {
             let t = tabsModel[i];
             if (cleanTab !== "" && !matchesTabKey(t, cleanTab)) continue;
             let sIdx = findSubIndex(t, cleanSub);
-            if (sIdx >= 0) return tabTitle(t.subtabs[sIdx]);
+            if (sIdx >= 0) return subTitle(t.subtabs[sIdx]);
         }
         return resolveI18nText(subtabKey);
     }
@@ -510,7 +514,7 @@ Item {
                     tg.subgroupsMap[sIdx] = {
                         subKey: stModel.key,
                         subIndex: sIdx,
-                        title: tabTitle(stModel),
+                        title: subTitle(stModel),
                         icon: stModel.icon || "󰒓",
                         bestScore: hit.score,
                         hits: []
@@ -725,75 +729,75 @@ Item {
         function onSettingsCardsChanged() { root.resetSearchIndex(); }
     }
 
+    readonly property var presetsGroup: ({ key: "general_presets", name: "Presets", icon: "󰆓" })
+
     readonly property var tabsDefinition: [
-        { key: "home", name: "Home", icon: "󰋜", file: "HomeTab.qml", aliases: ["welcome", "about"] },
+        { key: "home", name: "Home", icon: "󰋜", file: "WelcomeTab.qml", aliases: ["welcome"] },
         {
-            key: "theme",
-            titleKey: "theme_appearance",
-            name: "Appearance",
-            icon: "󰏘",
-            group: "look",
+            key: "general",
+            name: "General",
+            icon: "󰒓",
             subtabs: [
-                { key: "theme_appearance", titleKey: "theme", name: "Theme", icon: "󰏘", file: "theme/ThemeTab.qml" },
-                { key: "theme_apps", name: "App theming", icon: "󰏗", file: "theme/ThemeAppsTab.qml" }
+                { key: "general_main", name: "General", icon: "󰒓", file: "general/GeneralTab.qml" },
+                { key: "general_presets_personal", name: "Personal", icon: "󰀄", file: "general/GeneralPresetsTab.qml", parent: presetsGroup, aliases: ["general_presets", "presets"] },
+                { key: "general_presets_community", name: "Community", icon: "󰡉", file: "general/CommunityPresetsTab.qml", parent: presetsGroup },
+                { key: "general_weather", name: "Weather", icon: "󰖕", file: "general/GeneralWeatherTab.qml" }
             ]
         },
-        { key: "theme_wallpapers", name: "Wallpapers", icon: "󰸉", file: "wallpaper/WallpaperTab.qml", aliases: ["wallpaper"] },
         {
-            key: "general_presets",
-            name: "Presets",
-            icon: "󰆓",
+            key: "display",
+            name: "Display",
+            icon: "󰃠",
             subtabs: [
-                { key: "general_presets_personal", name: "Personal", icon: "󰀄", file: "general/GeneralPresetsTab.qml" },
-                { key: "general_presets_community", name: "Community", icon: "󰡉", file: "general/CommunityPresetsTab.qml" }
+                { key: "display_general", name: "General", icon: "󰍹", file: "display/DisplayMainTab.qml" },
+                { key: "display_widgets", name: "Widgets", icon: "󰕰", file: "display/DisplayWidgetsTab.qml" },
+                { key: "display_lockscreen", name: "Lock screen", icon: "󰌾", file: "display/DisplayLockscreenTab.qml" }
+            ]
+        },
+        {
+            key: "theme",
+            name: "Theme",
+            icon: "󰏘",
+            subtabs: [
+                { key: "theme_appearance", name: "Appearance", icon: "󰏘", file: "theme/ThemeTab.qml" },
+                { key: "theme_wallpapers", name: "Wallpapers", icon: "󰸉", file: "wallpaper/WallpaperTab.qml" },
+                { key: "theme_apps", name: "App theming", icon: "󰏗", file: "theme/ThemeAppsTab.qml" }
             ]
         },
         {
             key: "bar",
             name: "Bar",
             icon: "󰖲",
-            group: "desktop",
+            separatorBefore: true,
             subtabs: [
-                { key: "bar_general", name: "Layout", icon: "󰍜", file: "bar/BarGeneralTab.qml" },
+                { key: "bar_general", name: "General", icon: "󰍜", file: "bar/BarGeneralTab.qml" },
                 { key: "bar_modules", name: "Modules", icon: "󰐱", file: "bar/BarModulesTab.qml" }
             ]
         },
         { key: "dock", name: "Dock", icon: "󰮯", file: "DockTab.qml" },
         { key: "launcher", name: "Launcher", icon: "󰵆", file: "LauncherTab.qml" },
-        { key: "display_widgets", name: "Widgets", icon: "󰕰", file: "display/DisplayWidgetsTab.qml" },
+        { key: "osd", name: "On-screen display", icon: "󰕾", file: "OnScreenDisplayTab.qml" },
         {
             key: "notifications",
             name: "Notifications",
             icon: "󰂚",
             subtabs: [
-                { key: "notifications_main", titleKey: "general", name: "General", icon: "󰂚", file: "notifications/NotificationsTab.qml" },
+                { key: "notifications_main", name: "Notifications", icon: "󰂚", file: "notifications/NotificationsTab.qml" },
                 { key: "notifications_styles", name: "Styles", icon: "󰏘", file: "notifications/NotificationsStylesTab.qml" }
             ]
         },
-        { key: "osd", name: "On-screen display", icon: "󰕾", file: "OnScreenDisplayTab.qml", aliases: ["on-screen display"] },
-        { key: "general", name: "General", icon: "󰒓", group: "system", file: "general/GeneralTab.qml", aliases: ["general_main"] },
-        { key: "display", name: "Display", icon: "󰍹", file: "display/DisplayMainTab.qml", aliases: ["display_general"] },
-        {
-            key: "lock_idle",
-            name: "Lock and idle",
-            icon: "󰌾",
-            subtabs: [
-                { key: "display_lockscreen", name: "Lock screen", icon: "󰌾", file: "display/DisplayLockscreenTab.qml" },
-                { key: "idle", name: "Idle", icon: "󰒲", file: "IdleTab.qml" }
-            ]
-        },
-        { key: "general_weather", name: "Weather", icon: "󰖕", file: "general/GeneralWeatherTab.qml" },
         { key: "screenshot", name: "Screenshot", icon: "󰹑", file: "screenshot/ScreenshotTab.qml" },
-        { key: "wellbeing", name: "Wellbeing", icon: "󰄉", file: "wellbeing/DigitalWellbeingTab.qml" },
+        { key: "wellbeing", name: "Wellbeing", icon: "󰄉", separatorBefore: true, file: "wellbeing/DigitalWellbeingTab.qml" },
+        { key: "idle", name: "Idle", icon: "󰒲", file: "IdleTab.qml" },
         {
             key: "plugins",
             name: "Plugins",
             icon: "󰏗",
-            separatorBefore: true,
             subtabs: [
                 { key: "plugins_installed", name: "Installed", icon: "󰏔", file: "plugins/PluginsTab.qml" }
             ]
-        }
+        },
+        { key: "about", name: "About", icon: "󰋽", separatorBefore: true, file: "AboutTab.qml" }
     ]
 
     readonly property var currentTabModel: tabsModel[currentTab] || null

@@ -19,7 +19,8 @@
         "shell": "Shell",
         "uptime": "Uptime",
         "default_os": "Linux"
-      }
+      },
+      "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
       "general": "General",
@@ -35,7 +36,7 @@
       "display_widgets": "Widgets",
       "osd": "On-screen display",
       "dock": "Dock",
-      "bar_general": "Layout",
+      "bar_general": "General",
       "bar_modules": "Modules",
       "display_lockscreen": "Lock screen",
       "screenshot": "Screenshot",
@@ -50,7 +51,10 @@
       "plugins": "Plugins",
       "plugins_installed": "Installed",
       "home": "Home",
-      "lock_idle": "Lock and idle"
+      "general_main": "General",
+      "display_general": "General",
+      "notifications_main": "Notifications",
+      "about": "About"
     },
     "launcher": {
       "position": {
@@ -268,7 +272,9 @@
       "plugins": {
         "title": "Try community plugins",
         "desc": "Add bar modules, widgets and more made by other people"
-      }
+      },
+      "by_author": "by @{author}",
+      "about": "About"
     },
     "tutorial": {
       "start": "Start"
@@ -1797,18 +1803,6 @@
         "missing": "not installed",
         "optional": "optional"
       }
-    },
-    "groups": {
-      "look": "Look",
-      "desktop": "Desktop",
-      "system": "System"
-    },
-    "home": {
-      "look": "Your desktop",
-      "shortcuts": "Common settings",
-      "system": "This computer",
-      "up_to_date": "No updates waiting",
-      "checking": "Checking for updates"
     },
     "sections": {
       "placement": "Size and position",

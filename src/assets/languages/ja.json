@@ -1479,7 +1479,8 @@
         "shell": "シェル",
         "uptime": "稼働時間",
         "default_os": "Linux"
-      }
+      },
+      "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
       "general": "一般",
@@ -1495,7 +1496,7 @@
       "display_widgets": "ウィジェット",
       "osd": "オンスクリーンディスプレイ",
       "dock": "ドック",
-      "bar_general": "レイアウト",
+      "bar_general": "一般",
       "bar_modules": "モジュール",
       "display_lockscreen": "ロック画面",
       "screenshot": "スクリーンショット",
@@ -1510,7 +1511,10 @@
       "plugins": "プラグイン",
       "plugins_installed": "インストール済み",
       "home": "ホーム",
-      "lock_idle": "ロックとアイドル"
+      "general_main": "一般",
+      "display_general": "一般",
+      "notifications_main": "通知",
+      "about": "バージョン情報"
     },
     "launcher": {
       "position": {
@@ -1728,7 +1732,9 @@
       "plugins": {
         "title": "コミュニティプラグインを試す",
         "desc": "他のユーザーが作ったバーモジュールやウィジェットなどを追加"
-      }
+      },
+      "by_author": "作者: @{author}",
+      "about": "概要"
     },
     "tutorial": {
       "start": "開始"
@@ -3257,18 +3263,6 @@
         "missing": "未インストール",
         "optional": "任意"
       }
-    },
-    "groups": {
-      "look": "外観",
-      "desktop": "デスクトップ",
-      "system": "システム"
-    },
-    "home": {
-      "look": "あなたのデスクトップ",
-      "shortcuts": "よく使う設定",
-      "system": "このコンピューター",
-      "up_to_date": "待機中の更新はありません",
-      "checking": "更新を確認中"
     },
     "sections": {
       "placement": "サイズと位置",

@@ -19,7 +19,8 @@
         "shell": "Kabuk",
         "uptime": "Çalışma süresi",
         "default_os": "Linux"
-      }
+      },
+      "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
       "general": "Genel",
@@ -35,7 +36,7 @@
       "display_widgets": "Widget'lar",
       "osd": "Ekran Üstü Gösterge",
       "dock": "Dock",
-      "bar_general": "Düzen",
+      "bar_general": "Genel",
       "bar_modules": "Modüller",
       "display_lockscreen": "Kilit ekranı",
       "screenshot": "Ekran görüntüsü",
@@ -50,7 +51,10 @@
       "plugins": "Eklentiler",
       "plugins_installed": "Yüklü",
       "home": "Ana sayfa",
-      "lock_idle": "Kilit ve boşta kalma"
+      "general_main": "Genel",
+      "display_general": "Genel",
+      "notifications_main": "Bildirimler",
+      "about": "Hakkında"
     },
     "launcher": {
       "position": {
@@ -268,7 +272,9 @@
       "plugins": {
         "title": "Topluluk eklentilerini deneyin",
         "desc": "Başkalarının hazırladığı çubuk modüllerini, widget'ları ve daha fazlasını ekleyin"
-      }
+      },
+      "by_author": "@{author} tarafından",
+      "about": "Hakkında"
     },
     "tutorial": {
       "start": "Başlat"
@@ -1797,18 +1803,6 @@
         "missing": "yüklü değil",
         "optional": "isteğe bağlı"
       }
-    },
-    "groups": {
-      "look": "Görünüm",
-      "desktop": "Masaüstü",
-      "system": "Sistem"
-    },
-    "home": {
-      "look": "Masaüstünüz",
-      "shortcuts": "Sık kullanılan ayarlar",
-      "system": "Bu bilgisayar",
-      "up_to_date": "Bekleyen güncelleme yok",
-      "checking": "Güncellemeler denetleniyor"
     },
     "sections": {
       "placement": "Boyut ve konum",

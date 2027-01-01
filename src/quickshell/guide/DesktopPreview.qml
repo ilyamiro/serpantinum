@@ -11,7 +11,6 @@ Item {
     id: preview
 
     property string subject: "bar"
-    property bool plain: false
     property var bar: barConfig.values
     property var subjectValues: ({})
 
@@ -19,7 +18,7 @@ Item {
     readonly property var screenInfo: Quickshell.screens.find(scr => scr.name === wallpaper.screenName) || null
     readonly property real screenWidth: screenInfo && screenInfo.width > 0 ? screenInfo.width : 1920
     readonly property real screenHeight: screenInfo && screenInfo.height > 0 ? screenInfo.height : 1080
-    readonly property real unit: screen.height / screenHeight * Scaler.s(1) * (plain ? 1.6 : 2.3)
+    readonly property real unit: screen.height / screenHeight * Scaler.s(1) * 2.3
     readonly property real corner: Math.min(ThemeBackend.borderRadius, 24) * unit
 
     readonly property string barSide: String(bar.position || "top")
@@ -98,7 +97,6 @@ Item {
     Item {
         id: screen
         anchors.fill: parent
-        anchors.margins: preview.plain ? Scaler.s(12) : 0
 
         layer.enabled: true
         layer.smooth: true
@@ -265,62 +263,6 @@ Item {
                                 radius: height / 2
                                 color: ThemeBackend.surface2
                             }
-                        }
-                    }
-                }
-            }
-        }
-
-        Loader {
-            anchors.fill: parent
-            active: preview.subject === "osd"
-            sourceComponent: Item {
-                id: osdStage
-                readonly property bool vertical: preview.values.orientation === "vertical"
-                readonly property bool attached: preview.values.attachToBar !== false && preview.barSolid && !preview.bar.autohide && preview.barVertical === vertical
-                readonly property real horizontal: Number(preview.values.horizontalPosition) / 100
-                readonly property real position: Number(preview.values.verticalPosition) / 100
-
-                Panel {
-                    id: osdPanel
-                    width: (osdStage.vertical ? 46 : 230) * preview.unit
-                    height: (osdStage.vertical ? 230 : 46) * preview.unit
-                    x: osdStage.attached && preview.barVertical ? (preview.barSide === "left" ? preview.barThickness : screen.width - preview.barThickness - width) : (screen.width - width) * osdStage.horizontal
-                    y: osdStage.attached && !preview.barVertical ? (preview.barSide === "top" ? preview.barThickness : screen.height - preview.barThickness - height) : (screen.height - height) * osdStage.position
-
-                    Rectangle {
-                        id: osdIcon
-                        width: 32 * preview.unit
-                        height: width
-                        x: 7 * preview.unit
-                        y: 7 * preview.unit
-                        radius: preview.corner
-                        color: ThemeBackend.surface1
-
-                        Glyph {
-                            anchors.centerIn: parent
-                            text: "󰕾"
-                            size: 18
-                        }
-                    }
-
-                    Rectangle {
-                        id: osdTrack
-                        readonly property real start: osdIcon.x + osdIcon.width + 9 * preview.unit
-                        readonly property real length: 166 * preview.unit
-                        x: osdStage.vertical ? (osdPanel.width - width) / 2 : start
-                        y: osdStage.vertical ? start : (osdPanel.height - height) / 2
-                        width: osdStage.vertical ? 12 * preview.unit : length
-                        height: osdStage.vertical ? length : 12 * preview.unit
-                        radius: Math.min(width, height) / 2
-                        color: ThemeBackend.surface1
-
-                        Rectangle {
-                            anchors.bottom: parent.bottom
-                            width: osdStage.vertical ? parent.width : parent.width * 0.65
-                            height: osdStage.vertical ? parent.height * 0.65 : parent.height
-                            radius: parent.radius
-                            color: ThemeBackend.mauve
                         }
                     }
                 }

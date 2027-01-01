@@ -19,7 +19,8 @@
         "shell": "Shell",
         "uptime": "Thời gian hoạt động",
         "default_os": "Linux"
-      }
+      },
+      "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
       "general": "Chung",
@@ -35,7 +36,7 @@
       "display_widgets": "Tiện ích",
       "osd": "OSD",
       "dock": "Dock",
-      "bar_general": "Bố cục",
+      "bar_general": "Chung",
       "bar_modules": "Mô-đun",
       "display_lockscreen": "Màn hình khóa",
       "screenshot": "Ảnh chụp màn hình",
@@ -50,7 +51,10 @@
       "plugins": "Plugin",
       "plugins_installed": "Đã cài",
       "home": "Trang chủ",
-      "lock_idle": "Khóa và chờ"
+      "general_main": "Chung",
+      "display_general": "Chung",
+      "notifications_main": "Thông báo",
+      "about": "Giới thiệu"
     },
     "launcher": {
       "position": {
@@ -268,7 +272,9 @@
       "plugins": {
         "title": "Thử các plugin của cộng đồng",
         "desc": "Thêm mô-đun thanh, widget và nhiều thứ khác do người khác tạo"
-      }
+      },
+      "by_author": "bởi @{author}",
+      "about": "Giới thiệu"
     },
     "tutorial": {
       "start": "Bắt đầu"
@@ -1797,18 +1803,6 @@
         "missing": "chưa cài đặt",
         "optional": "tùy chọn"
       }
-    },
-    "groups": {
-      "look": "Giao diện",
-      "desktop": "Màn hình nền",
-      "system": "Hệ thống"
-    },
-    "home": {
-      "look": "Màn hình nền của bạn",
-      "shortcuts": "Cài đặt thường dùng",
-      "system": "Máy tính này",
-      "up_to_date": "Không có bản cập nhật nào đang chờ",
-      "checking": "Đang kiểm tra cập nhật"
     },
     "sections": {
       "placement": "Kích thước và vị trí",

@@ -19,7 +19,8 @@
         "shell": "Обвивка",
         "uptime": "Време на работа",
         "default_os": "Linux"
-      }
+      },
+      "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
       "general": "Общи",
@@ -35,7 +36,7 @@
       "display_widgets": "Уиджети",
       "osd": "Екранни индикатори",
       "dock": "Док",
-      "bar_general": "Подредба",
+      "bar_general": "Общи",
       "bar_modules": "Модули",
       "display_lockscreen": "Заключен екран",
       "screenshot": "Екранна снимка",
@@ -50,7 +51,10 @@
       "plugins": "Добавки",
       "plugins_installed": "Инсталирани",
       "home": "Начало",
-      "lock_idle": "Заключване и бездействие"
+      "general_main": "Общи",
+      "display_general": "Общи",
+      "notifications_main": "Известия",
+      "about": "Относно"
     },
     "launcher": {
       "position": {
@@ -268,7 +272,9 @@
       "plugins": {
         "title": "Опитайте плъгините на общността",
         "desc": "Добавете модули за лентата, уиджети и още, създадени от други хора"
-      }
+      },
+      "by_author": "от @{author}",
+      "about": "Относно"
     },
     "tutorial": {
       "start": "Старт"
@@ -1797,18 +1803,6 @@
         "missing": "не е инсталирано",
         "optional": "по избор"
       }
-    },
-    "groups": {
-      "look": "Облик",
-      "desktop": "Работен плот",
-      "system": "Система"
-    },
-    "home": {
-      "look": "Вашият работен плот",
-      "shortcuts": "Често използвани настройки",
-      "system": "Този компютър",
-      "up_to_date": "Няма чакащи актуализации",
-      "checking": "Проверка за актуализации"
     },
     "sections": {
       "placement": "Размер и позиция",

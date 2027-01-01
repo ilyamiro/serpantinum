@@ -19,7 +19,8 @@
         "shell": "Թաղանթ",
         "uptime": "Աշխատաժամանակ",
         "default_os": "Linux"
-      }
+      },
+      "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
       "general": "Ընդհանուր",
@@ -35,7 +36,7 @@
       "display_widgets": "Վիջեթներ",
       "osd": "OSD",
       "dock": "Դոկ",
-      "bar_general": "Դասավորություն",
+      "bar_general": "Ընդհանուր",
       "bar_modules": "Մոդուլներ",
       "display_lockscreen": "Կողպման էկրան",
       "screenshot": "Էկրանի նկար",
@@ -50,7 +51,10 @@
       "plugins": "Պլագիններ",
       "plugins_installed": "Տեղադրված",
       "home": "Գլխավոր",
-      "lock_idle": "Կողպում և պարապուրդ"
+      "general_main": "Ընդհանուր",
+      "display_general": "Ընդհանուր",
+      "notifications_main": "Ծանուցումներ",
+      "about": "Ծրագրի մասին"
     },
     "launcher": {
       "position": {
@@ -268,7 +272,9 @@
       "plugins": {
         "title": "Փորձեք համայնքի պլագինները",
         "desc": "Ավելացրեք ուրիշների ստեղծած վահանակի մոդուլներ, վիջեթներ և ավելին"
-      }
+      },
+      "by_author": "հեղինակ՝ @{author}",
+      "about": "Ծրագրի մասին"
     },
     "tutorial": {
       "start": "Սկսել"
@@ -1797,18 +1803,6 @@
         "missing": "տեղադրված չէ",
         "optional": "ոչ պարտադիր"
       }
-    },
-    "groups": {
-      "look": "Տեսք",
-      "desktop": "Աշխատասեղան",
-      "system": "Համակարգ"
-    },
-    "home": {
-      "look": "Ձեր աշխատասեղանը",
-      "shortcuts": "Հաճախ օգտագործվող կարգավորումներ",
-      "system": "Այս համակարգիչը",
-      "up_to_date": "Սպասող թարմացումներ չկան",
-      "checking": "Թարմացումների ստուգում"
     },
     "sections": {
       "placement": "Չափ և դիրք",

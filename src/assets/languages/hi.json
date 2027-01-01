@@ -19,7 +19,8 @@
         "shell": "शेल",
         "uptime": "अपटाइम",
         "default_os": "Linux"
-      }
+      },
+      "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
       "general": "सामान्य",
@@ -35,7 +36,7 @@
       "display_widgets": "विजेट्स",
       "osd": "ऑन-स्क्रीन डिस्प्ले",
       "dock": "डॉक",
-      "bar_general": "लेआउट",
+      "bar_general": "सामान्य",
       "bar_modules": "मॉड्यूल्स",
       "display_lockscreen": "लॉक स्क्रीन",
       "screenshot": "स्क्रीनशॉट",
@@ -50,7 +51,10 @@
       "plugins": "प्लगइन",
       "plugins_installed": "इंस्टॉल किए गए",
       "home": "होम",
-      "lock_idle": "लॉक और निष्क्रियता"
+      "general_main": "सामान्य",
+      "display_general": "सामान्य",
+      "notifications_main": "सूचनाएँ",
+      "about": "के बारे में"
     },
     "launcher": {
       "position": {
@@ -268,7 +272,9 @@
       "plugins": {
         "title": "समुदाय प्लगइन आज़माएँ",
         "desc": "दूसरों के बनाए बार मॉड्यूल, विजेट और बहुत कुछ जोड़ें"
-      }
+      },
+      "by_author": "@{author} द्वारा",
+      "about": "के बारे में"
     },
     "tutorial": {
       "start": "शुरू करें"
@@ -1797,18 +1803,6 @@
         "missing": "इंस्टॉल नहीं है",
         "optional": "वैकल्पिक"
       }
-    },
-    "groups": {
-      "look": "रूप",
-      "desktop": "डेस्कटॉप",
-      "system": "सिस्टम"
-    },
-    "home": {
-      "look": "आपका डेस्कटॉप",
-      "shortcuts": "सामान्य सेटिंग्स",
-      "system": "यह कंप्यूटर",
-      "up_to_date": "कोई अपडेट बाकी नहीं",
-      "checking": "अपडेट की जाँच हो रही है"
     },
     "sections": {
       "placement": "आकार और स्थिति",

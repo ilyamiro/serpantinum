@@ -19,7 +19,8 @@
         "shell": "Shell",
         "uptime": "Uptime",
         "default_os": "Linux"
-      }
+      },
+      "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
       "general": "Algemeen",
@@ -35,7 +36,7 @@
       "display_widgets": "Widgets",
       "osd": "On-Screen Display",
       "dock": "Dock",
-      "bar_general": "Indeling",
+      "bar_general": "Algemeen",
       "bar_modules": "Modules",
       "display_lockscreen": "Vergrendelscherm",
       "screenshot": "Screenshot",
@@ -50,7 +51,10 @@
       "plugins": "Plug-ins",
       "plugins_installed": "Geïnstalleerd",
       "home": "Start",
-      "lock_idle": "Vergrendeling en inactiviteit"
+      "general_main": "Algemeen",
+      "display_general": "Algemeen",
+      "notifications_main": "Meldingen",
+      "about": "Over"
     },
     "launcher": {
       "position": {
@@ -268,7 +272,9 @@
       "plugins": {
         "title": "Probeer community-plug-ins",
         "desc": "Voeg balkmodules, widgets en meer van anderen toe"
-      }
+      },
+      "by_author": "door @{author}",
+      "about": "Over"
     },
     "tutorial": {
       "start": "Starten"
@@ -1797,18 +1803,6 @@
         "missing": "niet geïnstalleerd",
         "optional": "optioneel"
       }
-    },
-    "groups": {
-      "look": "Uiterlijk",
-      "desktop": "Bureaublad",
-      "system": "Systeem"
-    },
-    "home": {
-      "look": "Je bureaublad",
-      "shortcuts": "Veelgebruikte instellingen",
-      "system": "Deze computer",
-      "up_to_date": "Geen updates in de wacht",
-      "checking": "Zoeken naar updates"
     },
     "sections": {
       "placement": "Grootte en positie",

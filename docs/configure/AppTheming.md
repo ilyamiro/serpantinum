@@ -7,7 +7,7 @@ slug: /configure/app-theming
 
 # App theming
 
-Serpantinum can recolor other apps with the same palette as the shell, whether it comes from the wallpaper (Matugen) or from a preset. Open **Settings → Appearance → App theming**. The page lists the apps that are currently themed. Add another one from **Add app**, or remove one with the delete button on its tile.
+Serpantinum can recolor other apps with the same palette as the shell, whether it comes from the wallpaper (Matugen) or from a preset. Open **Settings → Theme → App theming**. The page lists the apps that are currently themed. Add another one from **Add app**, or remove one with the delete button on its tile.
 
 **Add app** only offers apps that are installed. Nothing is installed for you, and an app that is switched on but not installed is skipped.
 

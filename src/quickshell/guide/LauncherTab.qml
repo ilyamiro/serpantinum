@@ -10,21 +10,6 @@ import "plugins"
 GuideTab {
     id: launcherTabRoot
 
-    headerAction: Component {
-        ClickButton {
-            implicitHeight: rootObj.s(30)
-            horizontalPadding: rootObj.s(14)
-            buttonText: I18n.t("guide.launcher.test", "Open launcher")
-            buttonIcon: "󰵆"
-            iconFontSize: rootObj.s(14)
-            textFontSize: rootObj.s(11)
-            accentColor: ThemeBackend.mauve
-            textColor: ThemeBackend.crust
-            cornerRadius: ThemeBackend.borderRadius
-            onClicked: ShellRouter.toggle("launcher")
-        }
-    }
-
     ConfigSection {
         id: launcherCfg
         section: "launcher"
@@ -441,5 +426,22 @@ GuideTab {
         }
 
         PluginCards { page: "launcher"; tab: launcherTabRoot }
+
+        ClickButton {
+            Layout.alignment: I18n.rtl ? Qt.AlignLeft : Qt.AlignRight
+            Layout.topMargin: rootObj.s(4)
+            Layout.rightMargin: rootObj.s(4)
+            Layout.leftMargin: rootObj.s(4)
+            implicitHeight: rootObj.s(36)
+            horizontalPadding: rootObj.s(16)
+            buttonText: I18n.t("guide.launcher.test", "Open launcher")
+            buttonIcon: "󰵆"
+            iconFontSize: rootObj.s(16)
+            textFontSize: rootObj.s(12)
+            accentColor: ThemeBackend.mauve
+            textColor: ThemeBackend.crust
+            cornerRadius: ThemeBackend.borderRadius
+            onClicked: ShellRouter.toggle("launcher")
+        }
     }
 }
