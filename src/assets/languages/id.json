@@ -1581,7 +1581,8 @@
       "prompt": "Ketik untuk mencari pengaturan...",
       "indexing": "Mengindeks pengaturan...",
       "no_results": "Pengaturan tidak ditemukan",
-      "results": "Hasil pencarian"
+      "results": "Hasil pencarian",
+      "pages": "Halaman"
     },
     "screenshot": {
       "ocr": {

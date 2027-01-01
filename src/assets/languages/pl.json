@@ -3041,7 +3041,8 @@
       "prompt": "Wpisz, aby wyszukać w ustawieniach...",
       "indexing": "Indeksowanie ustawień...",
       "no_results": "Nie znaleziono ustawień",
-      "results": "Wyniki wyszukiwania"
+      "results": "Wyniki wyszukiwania",
+      "pages": "Strony"
     },
     "screenshot": {
       "ocr": {

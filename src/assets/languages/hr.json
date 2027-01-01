@@ -1581,7 +1581,8 @@
       "prompt": "Upišite za pretraživanje postavki...",
       "indexing": "Indeksiranje postavki...",
       "no_results": "Nema pronađenih postavki",
-      "results": "Rezultati pretraživanja"
+      "results": "Rezultati pretraživanja",
+      "pages": "Stranice"
     },
     "screenshot": {
       "ocr": {

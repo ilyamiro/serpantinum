@@ -1582,7 +1582,8 @@
       "prompt": "Tippen, um Einstellungen zu suchen...",
       "indexing": "Einstellungen werden indexiert...",
       "no_results": "Keine Einstellungen gefunden",
-      "results": "Suchergebnisse"
+      "results": "Suchergebnisse",
+      "pages": "Seiten"
     },
     "screenshot": {
       "ocr": {

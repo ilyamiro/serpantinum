@@ -3041,7 +3041,8 @@
       "prompt": "入力して設定を検索...",
       "indexing": "設定のインデックスを作成中...",
       "no_results": "設定が見つかりませんでした",
-      "results": "検索結果"
+      "results": "検索結果",
+      "pages": "ページ"
     },
     "screenshot": {
       "ocr": {

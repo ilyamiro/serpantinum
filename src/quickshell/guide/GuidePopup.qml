@@ -113,7 +113,7 @@ Item {
     property int searchLoadCursor: 0
     property bool searchIndexReady: false
     property string searchCacheSaved: ""
-    readonly property string searchCacheStamp: Updater.packageVersion + "|" + I18n.currentLang + "|v5|" + PluginManager.settingsCards.map(card => card.key + "@" + card.version).join(",") + "|" + pluginModuleStamp
+    readonly property string searchCacheStamp: Updater.packageVersion + "|" + I18n.currentLang + "|v6|" + PluginManager.settingsCards.map(card => card.key + "@" + card.version).join(",") + "|" + pluginModuleStamp
 
     readonly property string pluginModuleStamp: BarModuleRegistry.pluginIds.map(id => [id].concat(BarModuleRegistry.types[id].settings.map(field => field.label)).join(":")).join(",")
     onPluginModuleStampChanged: resetSearchIndex()
@@ -157,8 +157,7 @@ Item {
 
     readonly property var preparedQuery: GuideSearch.prepareQuery(searchQuery)
 
-    function highlightSearchText(text, isSelected) {
-        if (isSelected) return GuideSearch.escapeHtml(text);
+    function highlightSearchText(text) {
         return GuideSearch.highlightMatch(text, preparedQuery.highlightTokens, ThemeBackend.mauve);
     }
 
@@ -373,7 +372,7 @@ Item {
         for (let k in searchIndexMap) {
             list.push(searchIndexMap[k]);
         }
-        searchIndex = list.concat(pluginTabEntries());
+        searchIndex = pageEntries().concat(list);
         if (searchIndexReady) searchSaveTimer.restart();
     }
 
@@ -459,97 +458,29 @@ Item {
         searchLoadTimer.restart();
     }
 
-    readonly property var filteredSearchResults: {
-        let pq = preparedQuery;
-        if (pq.tokens.length === 0) return [];
-        let hits = [];
-        for (let i = 0; i < searchIndex.length; i++) {
-            let item = searchIndex[i];
-            let score = GuideSearch.scoreEntry(preparedSearchEntry(item), pq.norm, pq.tokens, pq.norm, pq.compact);
-            if (score < 0) continue;
-            hits.push({ item: item, score: score });
-        }
-        hits.sort((a, b) => b.score - a.score);
-        if (hits.length > 60) hits = hits.slice(0, 60);
-        return hits;
-    }
-
-    function sortScoredItems(hits) {
-        return hits
-            .slice()
-            .sort((a, b) => b.score - a.score)
-            .map(h => h.item);
-    }
+    readonly property var filteredSearchResults: GuideSearch.search(searchIndex, preparedQuery, preparedSearchEntry).slice(0, 60)
 
     readonly property var groupedSearchResults: {
-        let results = filteredSearchResults;
-        if (results.length === 0) return [];
-
-        let tabGroupsMap = {};
-
-        for (let i = 0; i < results.length; i++) {
-            let hit = results[i];
+        let groups = [];
+        for (let hit of filteredSearchResults) {
             let item = hit.item;
-            let tIdx = item.tabIndex >= 0 ? item.tabIndex : 9999;
-            let tModel = item.tabIndex >= 0 ? tabsModel[item.tabIndex] : null;
-
-            if (!tabGroupsMap[tIdx]) {
-                tabGroupsMap[tIdx] = {
-                    tabKey: tModel ? tModel.key : item.tab,
-                    tabIndex: tIdx,
-                    title: tModel ? tabTitle(tModel) : I18n.t("guide.tabs.general"),
-                    icon: tModel ? (tModel.icon || "󰒓") : "󰒓",
-                    bestScore: hit.score,
-                    directHits: [],
-                    subgroupsMap: {}
-                };
-            }
-
-            let tg = tabGroupsMap[tIdx];
-            if (hit.score > tg.bestScore) tg.bestScore = hit.score;
-            let sIdx = item.subIndex;
-            if (tModel && sIdx >= 0) {
-                let stModel = tModel.subtabs[sIdx];
-                if (!tg.subgroupsMap[sIdx]) {
-                    tg.subgroupsMap[sIdx] = {
-                        subKey: stModel.key,
-                        subIndex: sIdx,
-                        title: subTitle(stModel),
-                        icon: stModel.icon || "󰒓",
-                        bestScore: hit.score,
-                        hits: []
-                    };
+            let slot = item.isPage ? "" : slotKey(item.tabIndex, item.subIndex);
+            let group = groups.find(g => g.slot === slot);
+            if (!group) {
+                group = { slot: slot, title: I18n.t("guide.search.pages", "Pages"), icon: "", tab: "", subtab: "", items: [] };
+                if (!item.isPage) {
+                    let tab = tabsModel[item.tabIndex];
+                    let sub = tab && tab.subtabs && tab.subtabs.length > 1 ? tab.subtabs[item.subIndex] : null;
+                    group.tab = item.tab;
+                    group.subtab = item.subtab;
+                    group.icon = (sub || tab || item).icon;
+                    group.title = (tab ? tabTitle(tab) : I18n.t("guide.tabs.general")) + (sub ? " › " + subTitle(sub) : "");
                 }
-                if (hit.score > tg.subgroupsMap[sIdx].bestScore) tg.subgroupsMap[sIdx].bestScore = hit.score;
-                tg.subgroupsMap[sIdx].hits.push(hit);
-            } else {
-                tg.directHits.push(hit);
+                groups.push(group);
             }
+            group.items.push(item);
         }
-
-        let sortedGroups = Object.values(tabGroupsMap).map(tg => {
-            let subList = Object.values(tg.subgroupsMap);
-            subList.sort((a, b) => (b.bestScore - a.bestScore) || (a.subIndex - b.subIndex));
-            let subgroups = subList.map(sg => ({
-                subKey: sg.subKey,
-                subIndex: sg.subIndex,
-                title: sg.title,
-                icon: sg.icon,
-                items: sortScoredItems(sg.hits)
-            }));
-            return {
-                tabKey: tg.tabKey,
-                tabIndex: tg.tabIndex,
-                title: tg.title,
-                icon: tg.icon,
-                bestScore: tg.bestScore,
-                directItems: sortScoredItems(tg.directHits),
-                subgroups: subgroups
-            };
-        });
-
-        sortedGroups.sort((a, b) => (b.bestScore - a.bestScore) || (a.tabIndex - b.tabIndex));
-        return sortedGroups;
+        return groups;
     }
 
     onFlatSearchResultsChanged: {
@@ -558,30 +489,7 @@ Item {
         else if (searchSelectedIndex < 0 || searchSelectedIndex >= flatSearchResults.length) searchSelectedIndex = 0;
     }
 
-    readonly property var flatSearchResults: {
-        let groups = groupedSearchResults;
-        if (!groups || groups.length === 0) return [];
-        let list = [];
-        for (let i = 0; i < groups.length; i++) {
-            let tg = groups[i];
-            if (tg.directItems && tg.directItems.length > 0) {
-                for (let d = 0; d < tg.directItems.length; d++) {
-                    list.push(tg.directItems[d]);
-                }
-            }
-            if (tg.subgroups && tg.subgroups.length > 0) {
-                for (let s = 0; s < tg.subgroups.length; s++) {
-                    let sg = tg.subgroups[s];
-                    if (sg.items && sg.items.length > 0) {
-                        for (let k = 0; k < sg.items.length; k++) {
-                            list.push(sg.items[k]);
-                        }
-                    }
-                }
-            }
-        }
-        return list;
-    }
+    readonly property var flatSearchResults: [].concat(...groupedSearchResults.map(group => group.items))
 
     function navigateSearch(dir) {
         let count = flatSearchResults.length;
@@ -610,7 +518,7 @@ Item {
         let viewBottom = viewTop + viewHeight;
 
         if (itemY < viewTop) {
-            contentArea.searchResults.contentY = Math.max(0, itemY - root.s(8));
+            contentArea.searchResults.contentY = Math.max(0, itemY - root.s(50));
         } else if (itemY + itemH > viewBottom) {
             let maxScroll = Math.max(0, contentArea.searchResults.contentHeight - viewHeight);
             contentArea.searchResults.contentY = Math.min(maxScroll, itemY + itemH - viewHeight + root.s(8));
@@ -654,8 +562,10 @@ Item {
         }
 
         settleTab();
-        pendingHighlightItem = item;
-        highlightTimer.restart();
+        if (!item.isPage) {
+            pendingHighlightItem = item;
+            highlightTimer.restart();
+        }
 
         if (typeof item.onSelected === "function") {
             try { item.onSelected(); } catch (e) { console.warn("GuidePopup: search item onSelected failed", e); }
@@ -705,22 +615,32 @@ Item {
         rebuildSearchIndex();
     }
 
-    function pluginTabEntries() {
-        return pluginTabs.map((tab, i) => ({
-            key: "plugins|" + tab.key,
-            id: tab.key,
-            title: tab.name,
-            desc: tab.pluginName !== tab.name ? tab.pluginName : "",
-            section: "",
-            tab: "plugins",
-            subtab: tab.key,
-            tabIndex: pluginsTabIndex,
-            subIndex: i + 1,
-            icon: tab.icon,
-            keywords: tab.keywords,
-            target: null,
-            onSelected: null
-        }));
+    function pageEntries() {
+        let pages = [];
+        tabsModel.forEach((tab, t) => {
+            let subs = tab.subtabs && tab.subtabs.length > 1 ? tab.subtabs : [null];
+            subs.forEach((sub, s) => {
+                let model = sub || tab;
+                let plugin = model.pluginTab ? pluginTabs[s - 1] : null;
+                pages.push({
+                    key: "page|" + tab.key + "|" + model.key,
+                    id: model.key,
+                    isPage: true,
+                    title: sub ? subTitle(sub) : tabTitle(tab),
+                    desc: plugin && plugin.pluginName !== plugin.name ? plugin.pluginName : "",
+                    section: sub ? tabTitle(tab) : "",
+                    tab: tab.key,
+                    subtab: sub ? sub.key : "",
+                    tabIndex: t,
+                    subIndex: sub ? s : -1,
+                    icon: model.icon,
+                    keywords: [tabTitle(tab), plugin ? plugin.keywords : ""].join(" "),
+                    target: null,
+                    onSelected: null
+                });
+            });
+        });
+        return pages;
     }
 
     Connections {
@@ -1147,6 +1067,11 @@ Item {
 
     Keys.onPressed: (event) => {
         let plain = !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));
+        if (event.matches(StandardKey.Find)) {
+            root.openSearch();
+            event.accepted = true;
+            return;
+        }
         if (event.key === Qt.Key_Escape) {
             if (!root.handleEscape() && !root.windowed) {
                 root.dismissHost();

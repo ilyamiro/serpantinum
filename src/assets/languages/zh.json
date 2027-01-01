@@ -1581,7 +1581,8 @@
       "prompt": "输入以搜索设置...",
       "indexing": "正在索引设置...",
       "no_results": "未找到相关设置",
-      "results": "搜索结果"
+      "results": "搜索结果",
+      "pages": "页面"
     },
     "screenshot": {
       "ocr": {

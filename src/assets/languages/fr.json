@@ -1581,7 +1581,8 @@
       "prompt": "Tapez pour rechercher dans les paramètres...",
       "indexing": "Indexation des paramètres...",
       "no_results": "Aucun paramètre trouvé",
-      "results": "Résultats de la recherche"
+      "results": "Résultats de la recherche",
+      "pages": "Pages"
     },
     "screenshot": {
       "ocr": {

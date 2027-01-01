@@ -1581,7 +1581,8 @@
       "prompt": "Nhập để tìm kiếm cài đặt...",
       "indexing": "Đang lập chỉ mục cài đặt...",
       "no_results": "Không tìm thấy cài đặt",
-      "results": "Kết quả tìm kiếm"
+      "results": "Kết quả tìm kiếm",
+      "pages": "Trang"
     },
     "screenshot": {
       "ocr": {
