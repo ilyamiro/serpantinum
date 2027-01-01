@@ -200,8 +200,8 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    enabled: !card.host.isScrollingBlocked && !card.host.isApplying && !card.isFailed
-                    onClicked: card.host.selectAndApply(card.itemIndex, card.fileName, card.isVideo)
+                    enabled: !card.host.isScrollingBlocked && !card.isFailed
+                    onClicked: if (!card.host.isApplying) card.host.selectAndApply(card.itemIndex, card.fileName, card.isVideo)
                 }
 
                 Loader {
