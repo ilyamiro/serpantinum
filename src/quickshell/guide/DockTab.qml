@@ -10,13 +10,6 @@ import "plugins"
 GuideTab {
     id: dockTabRoot
 
-    preview: Component {
-        DesktopPreview {
-            subject: "dock"
-            subjectValues: dockCfg.values
-        }
-    }
-
     ConfigSection {
         id: dockCfg
         section: "dock"

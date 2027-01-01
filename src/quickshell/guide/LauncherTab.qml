@@ -25,13 +25,6 @@ GuideTab {
         }
     }
 
-    preview: Component {
-        DesktopPreview {
-            subject: "launcher"
-            subjectValues: launcherCfg.values
-        }
-    }
-
     ConfigSection {
         id: launcherCfg
         section: "launcher"
