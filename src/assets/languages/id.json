@@ -19,11 +19,9 @@
         "shell": "Shell",
         "uptime": "Waktu aktif",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "Selamat Datang",
       "general": "Umum",
       "display": "Tampilan",
       "bar": "Bilah",
@@ -34,27 +32,25 @@
       "wellbeing": "Kebugaran Digital",
       "tutorial": "Tutorial",
       "update": "Pembaruan",
-      "about": "Tentang",
       "display_widgets": "Widget",
-      "display_general": "Umum",
       "osd": "Tampilan di Layar (OSD)",
       "dock": "Dok",
-      "bar_general": "Umum",
+      "bar_general": "Tata letak",
       "bar_modules": "Modul",
       "display_lockscreen": "Layar kunci",
       "screenshot": "Tangkapan layar",
       "theme_appearance": "Tampilan",
       "theme_apps": "Tema aplikasi",
       "theme_wallpapers": "Wallpaper",
-      "general_main": "Umum",
       "general_presets": "Preset",
       "general_presets_personal": "Pribadi",
       "general_presets_community": "Komunitas",
       "general_weather": "Cuaca",
-      "notifications_main": "Notifikasi",
       "notifications_styles": "Gaya",
       "plugins": "Plugin",
-      "plugins_installed": "Terpasang"
+      "plugins_installed": "Terpasang",
+      "home": "Beranda",
+      "lock_idle": "Kunci dan diam"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "oleh @{author}",
-      "about": "Tentang",
       "start_tutorial": "Mulai tutorial",
       "plugins": {
         "title": "Coba plugin komunitas",
@@ -1803,6 +1797,36 @@
         "missing": "tidak terpasang",
         "optional": "opsional"
       }
+    },
+    "groups": {
+      "look": "Tampilan",
+      "desktop": "Desktop",
+      "system": "Sistem"
+    },
+    "home": {
+      "look": "Desktop Anda",
+      "shortcuts": "Pengaturan umum",
+      "system": "Komputer ini",
+      "up_to_date": "Tidak ada pembaruan yang menunggu",
+      "checking": "Memeriksa pembaruan"
+    },
+    "sections": {
+      "placement": "Ukuran dan posisi",
+      "search": "Mencari dan membuka",
+      "shown_for": "Tampilkan juga untuk",
+      "behavior": "Perilaku",
+      "timeouts": "Lama tampil di layar",
+      "sounds": "Suara",
+      "style": "Gaya",
+      "modules": "Modul di bilah",
+      "profile": "Profil",
+      "region": "Waktu dan lokasi",
+      "privacy": "Privasi",
+      "wallpaper_picker": "Folder dan pemilih",
+      "wallpaper_change": "Pergantian wallpaper",
+      "dock_hover": "Efek saat disorot",
+      "hiding": "Penyembunyian",
+      "running": "Aplikasi berjalan"
     }
   },
   "sysnotif": {

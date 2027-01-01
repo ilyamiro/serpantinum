@@ -19,11 +19,9 @@
         "shell": "Shell",
         "uptime": "Uptime",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "Welcome",
       "general": "General",
       "display": "Display",
       "bar": "Bar",
@@ -34,27 +32,25 @@
       "wellbeing": "Wellbeing",
       "tutorial": "Tutorial",
       "update": "Update",
-      "about": "About",
       "display_widgets": "Widgets",
-      "display_general": "General",
-      "osd": "On-Screen Display",
+      "osd": "On-screen display",
       "dock": "Dock",
-      "bar_general": "General",
+      "bar_general": "Layout",
       "bar_modules": "Modules",
       "display_lockscreen": "Lock screen",
       "screenshot": "Screenshot",
       "theme_appearance": "Appearance",
       "theme_apps": "App theming",
       "theme_wallpapers": "Wallpapers",
-      "general_main": "General",
       "general_presets": "Presets",
       "general_presets_personal": "Personal",
       "general_presets_community": "Community",
       "general_weather": "Weather",
-      "notifications_main": "Notifications",
       "notifications_styles": "Styles",
       "plugins": "Plugins",
-      "plugins_installed": "Installed"
+      "plugins_installed": "Installed",
+      "home": "Home",
+      "lock_idle": "Lock and idle"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "by @{author}",
-      "about": "About",
       "start_tutorial": "Start tutorial",
       "plugins": {
         "title": "Try community plugins",
@@ -1803,6 +1797,36 @@
         "missing": "not installed",
         "optional": "optional"
       }
+    },
+    "groups": {
+      "look": "Look",
+      "desktop": "Desktop",
+      "system": "System"
+    },
+    "home": {
+      "look": "Your desktop",
+      "shortcuts": "Common settings",
+      "system": "This computer",
+      "up_to_date": "No updates waiting",
+      "checking": "Checking for updates"
+    },
+    "sections": {
+      "placement": "Size and position",
+      "search": "Searching and opening",
+      "shown_for": "Also show it for",
+      "behavior": "Behavior",
+      "timeouts": "Time on screen",
+      "sounds": "Sounds",
+      "style": "Style",
+      "modules": "Modules on the bar",
+      "profile": "Profile",
+      "region": "Time and location",
+      "privacy": "Privacy",
+      "wallpaper_picker": "Folder and picker",
+      "wallpaper_change": "Changing wallpapers",
+      "dock_hover": "Hover effect",
+      "hiding": "Hiding",
+      "running": "Running apps"
     }
   },
   "sysnotif": {

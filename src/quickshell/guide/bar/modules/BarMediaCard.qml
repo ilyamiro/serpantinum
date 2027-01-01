@@ -81,6 +81,8 @@ BarModuleCard {
         searchable: !card.tab.isSideBar && !card.isMini
         hiddenByConfig: card.tab.isSideBar || card.isMini
 
+        SliderValue { slider: mediaSizeSlider }
+
         Draggable {
             id: mediaSizeSlider
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter

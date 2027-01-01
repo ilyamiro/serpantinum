@@ -10,6 +10,7 @@ import "../plugins"
 
 GuideTab {
     id: stylesTabRoot
+    wide: true
 
     readonly property var typeOrder: ["default", "screenshot", "weather", "battery", "update"]
     readonly property var typeInfo: ({

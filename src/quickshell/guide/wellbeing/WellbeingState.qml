@@ -7,6 +7,7 @@ import "../../reusables"
 
 GuideTab {
     id: tabRoot
+    wide: true
 
     property alias appListModel: appListModel
     property alias monthListModel: monthListModel

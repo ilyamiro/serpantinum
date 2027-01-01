@@ -20,7 +20,7 @@ Once a day, the shell sends one empty `POST` request to `https://dots-telemetry.
 
 This applies to every install method, including the AUR and Nix packages.
 
-To turn it off, uncheck **Settings → General → Daily ping**, or set it in `~/.config/serpantinum/settings.json`:
+To turn it off, switch off **Settings → General → Daily ping**, or set it in `~/.config/serpantinum/settings.json`:
 
 ```json
 {

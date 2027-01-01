@@ -16,8 +16,12 @@ SettingsBlob {
         title: I18n.t("guide.general.daily_ping.title") || "Daily ping"
         description: I18n.t("guide.general.daily_ping.desc") || "Send one empty request a day to count active users. No data is attached"
 
-        Checkbox {
+        Toggle {
             checked: section.tab.dailyPing
+            accentColor: ThemeBackend.mauve
+            baseColor: ThemeBackend.surface1
+            handleColor: ThemeBackend.crust
+            handleOffColor: ThemeBackend.text
             onToggled: function(c) {
                 section.tab.setGeneralSetting("dailyPing", c);
             }

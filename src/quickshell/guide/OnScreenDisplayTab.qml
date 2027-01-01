@@ -9,6 +9,30 @@ import "plugins"
 GuideTab {
     id: osdTabRoot
 
+    headerAction: Component {
+        ClickButton {
+            implicitHeight: rootObj.s(30)
+            horizontalPadding: rootObj.s(14)
+            buttonText: I18n.t("guide.osd.test", "Test OSD")
+            buttonIcon: "󰕾"
+            iconFontSize: rootObj.s(14)
+            textFontSize: rootObj.s(11)
+            accentColor: ThemeBackend.mauve
+            textColor: ThemeBackend.crust
+            cornerRadius: ThemeBackend.borderRadius
+            onClicked: {
+                OsdController.show("volume");
+            }
+        }
+    }
+
+    preview: Component {
+        DesktopPreview {
+            subject: "osd"
+            subjectValues: osdCfg.values
+        }
+    }
+
     property bool selectorOpen: false
     property bool gridEnabled: false
     property bool showBarBox: true
@@ -512,6 +536,8 @@ GuideTab {
                 }
             }
 
+            SettingsHeading { text: I18n.t("guide.sections.shown_for", "Also show it for") }
+
             GridLayout {
                 Layout.fillWidth: true
                 columns: 2
@@ -640,31 +666,5 @@ GuideTab {
             }
 
             PluginCards { page: "osd"; tab: osdTabRoot }
-
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: rootObj.s(4)
-                Layout.leftMargin: rootObj.s(4)
-                Layout.rightMargin: rootObj.s(4)
-                spacing: rootObj.s(12)
-
-                Item { Layout.fillWidth: true }
-
-                ClickButton {
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    implicitHeight: rootObj.s(36)
-                    horizontalPadding: rootObj.s(16)
-                    buttonText: I18n.t("guide.osd.test", "Test OSD")
-                    buttonIcon: "󰕾"
-                    iconFontSize: rootObj.s(16)
-                    textFontSize: rootObj.s(12)
-                    accentColor: ThemeBackend.mauve
-                    textColor: ThemeBackend.crust
-                    cornerRadius: ThemeBackend.borderRadius
-                    onClicked: {
-                        OsdController.show("volume");
-                    }
-                }
-            }
         }
     }

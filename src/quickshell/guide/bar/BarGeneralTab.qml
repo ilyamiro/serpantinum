@@ -1,11 +1,20 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../reusables"
+import "../../"
+import "../"
 import "general"
 import "../plugins"
 
 BarGeneralState {
     id: barTabRoot
+
+    preview: Component {
+        DesktopPreview {
+            subject: "bar"
+            bar: barTabRoot.barSettings
+        }
+    }
 
     onVisibleChanged: {
         if (visible) {
@@ -23,11 +32,17 @@ BarGeneralState {
         onMovementStarted: barTabRoot.clearPendingGroup()
         onBackgroundClicked: barTabRoot.clearPendingGroup()
 
+        SettingsHeading { text: I18n.t("guide.sections.placement", "Size and position") }
+
         BarPlacementSection { id: placementSection; tab: barTabRoot }
+
+        SettingsHeading { text: I18n.t("guide.sections.style", "Style") }
 
         BarStyleSection { tab: barTabRoot }
 
         BarAutohideSection { tab: barTabRoot }
+
+        SettingsHeading { text: I18n.t("guide.sections.modules", "Modules on the bar") }
 
         BarLayoutEditor { tab: barTabRoot }
 

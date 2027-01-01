@@ -56,17 +56,17 @@ Some additions are there at once, others wait until you place them:
 
 | Addition | Where to find it |
 | --- | --- |
-| Bar module | **Settings → Bar → General**. Drag it from **Available** to a side of the bar. It is named after the plugin and the module, for example **Cat: Whiskas**. |
+| Bar module | **Settings → Bar → Layout**. Drag it from **Available** to a side of the bar. It is named after the plugin and the module, for example **Cat: Whiskas**. |
 | Desktop widget | Right click the desktop, then add it in the widget editor. It can go on the lock screen too, with the lock screen editor. |
 | Menu button | **Settings → Bar → Modules**, on the menu module's card. |
 | Launcher tab, quick action tab | Already there. |
 | Launcher results | Type the plugin's prefix in the launcher. |
 | Popup, window | Opened by the plugin itself, or with [`plugin popup`](./Commands.md#popup) and [`plugin window`](./Commands.md#window). |
 | Its settings | **Settings → Plugins**, on the plugin's details. |
-| Settings tab | In the sidebar of the settings, under **Plugins**. |
+| Settings tab | In **Settings → Plugins**, as a tab at the top. |
 | Settings card | On one of the pages of the settings. Its README says which one. |
 | Addition to a window, such as a quick toggle or a tab in the volume popup | Already there. **Settings → Plugins** lists them on the plugin's details, with a switch for each. |
-| Wallpaper search | **Settings → Theme → Wallpapers → Wallpaper search provider**. |
+| Wallpaper search | **Settings → Wallpapers → Wallpaper search provider**. |
 
 ## What the badges mean
 

@@ -19,11 +19,9 @@
         "shell": "Shell",
         "uptime": "Tempo di attività",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "Benvenuto/a",
       "general": "Generale",
       "display": "Schermo",
       "bar": "Barra",
@@ -34,27 +32,25 @@
       "wellbeing": "Benessere",
       "tutorial": "Tutorial",
       "update": "Aggiorna",
-      "about": "Informazioni",
       "display_widgets": "Widget",
-      "display_general": "Generale",
       "osd": "OSD",
       "dock": "Dock",
-      "bar_general": "Generale",
+      "bar_general": "Disposizione",
       "bar_modules": "Moduli",
       "display_lockscreen": "Schermata di blocco",
       "screenshot": "Screenshot",
       "theme_appearance": "Aspetto",
       "theme_apps": "Tema delle app",
       "theme_wallpapers": "Sfondi",
-      "general_main": "Generale",
       "general_presets": "Preimpostazioni",
       "general_presets_personal": "Personali",
       "general_presets_community": "Community",
       "general_weather": "Meteo",
-      "notifications_main": "Notifiche",
       "notifications_styles": "Stili",
       "plugins": "Plugin",
-      "plugins_installed": "Installati"
+      "plugins_installed": "Installati",
+      "home": "Home",
+      "lock_idle": "Blocco e inattività"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "fatto da @{author}",
-      "about": "Informazioni",
       "start_tutorial": "Avvia tutorial",
       "plugins": {
         "title": "Prova i plugin della community",
@@ -1803,6 +1797,36 @@
         "missing": "non installato",
         "optional": "facoltativo"
       }
+    },
+    "groups": {
+      "look": "Aspetto",
+      "desktop": "Desktop",
+      "system": "Sistema"
+    },
+    "home": {
+      "look": "Il tuo desktop",
+      "shortcuts": "Impostazioni comuni",
+      "system": "Questo computer",
+      "up_to_date": "Nessun aggiornamento in attesa",
+      "checking": "Ricerca aggiornamenti"
+    },
+    "sections": {
+      "placement": "Dimensioni e posizione",
+      "search": "Ricerca e apertura",
+      "shown_for": "Mostra anche per",
+      "behavior": "Comportamento",
+      "timeouts": "Tempo sullo schermo",
+      "sounds": "Suoni",
+      "style": "Stile",
+      "modules": "Moduli sulla barra",
+      "profile": "Profilo",
+      "region": "Ora e posizione",
+      "privacy": "Privacy",
+      "wallpaper_picker": "Cartella e selettore",
+      "wallpaper_change": "Cambio degli sfondi",
+      "dock_hover": "Effetto al passaggio",
+      "hiding": "Nascondere",
+      "running": "App in esecuzione"
     }
   },
   "sysnotif": {

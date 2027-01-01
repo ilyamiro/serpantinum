@@ -38,6 +38,8 @@ SettingsBlob {
         title: I18n.t("guide.general.sfxvolume.title", "SFX volume")
         description: I18n.t("guide.general.sfxvolume.desc", "Volume level for user interface sound effects")
 
+        SliderValue { slider: sfxVolumeSlider }
+
         Draggable {
             id: sfxVolumeSlider
             Layout.rightMargin: rootObj.s(8)

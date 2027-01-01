@@ -10,6 +10,28 @@ import "plugins"
 GuideTab {
     id: launcherTabRoot
 
+    headerAction: Component {
+        ClickButton {
+            implicitHeight: rootObj.s(30)
+            horizontalPadding: rootObj.s(14)
+            buttonText: I18n.t("guide.launcher.test", "Open launcher")
+            buttonIcon: "󰵆"
+            iconFontSize: rootObj.s(14)
+            textFontSize: rootObj.s(11)
+            accentColor: ThemeBackend.mauve
+            textColor: ThemeBackend.crust
+            cornerRadius: ThemeBackend.borderRadius
+            onClicked: ShellRouter.toggle("launcher")
+        }
+    }
+
+    preview: Component {
+        DesktopPreview {
+            subject: "launcher"
+            subjectValues: launcherCfg.values
+        }
+    }
+
     ConfigSection {
         id: launcherCfg
         section: "launcher"
@@ -50,6 +72,8 @@ GuideTab {
 
     GuideScrollView {
         rootObj: launcherTabRoot.rootObj
+
+        SettingsHeading { text: I18n.t("guide.sections.placement", "Size and position") }
 
         SettingsBlob {
             SettingsRow {
@@ -331,6 +355,11 @@ GuideTab {
         }
 
         SettingsBlob {
+        }
+
+        SettingsHeading { text: I18n.t("guide.sections.search", "Searching and opening") }
+
+        SettingsBlob {
             SettingsRow {
                 rootObj: launcherTabRoot.rootObj
                 settingId: "launcher_smart_ranking"
@@ -419,29 +448,5 @@ GuideTab {
         }
 
         PluginCards { page: "launcher"; tab: launcherTabRoot }
-
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.topMargin: rootObj.s(4)
-            Layout.leftMargin: rootObj.s(4)
-            Layout.rightMargin: rootObj.s(4)
-            spacing: rootObj.s(12)
-
-            Item { Layout.fillWidth: true }
-
-            ClickButton {
-                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                implicitHeight: rootObj.s(36)
-                horizontalPadding: rootObj.s(16)
-                buttonText: I18n.t("guide.launcher.test", "Open launcher")
-                buttonIcon: "󰵆"
-                iconFontSize: rootObj.s(16)
-                textFontSize: rootObj.s(12)
-                accentColor: ThemeBackend.mauve
-                textColor: ThemeBackend.crust
-                cornerRadius: ThemeBackend.borderRadius
-                onClicked: ShellRouter.toggle("launcher")
-            }
-        }
     }
 }

@@ -19,11 +19,9 @@
         "shell": "Shell",
         "uptime": "运行时间",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "欢迎",
       "general": "通用",
       "display": "显示",
       "bar": "顶栏",
@@ -34,27 +32,25 @@
       "wellbeing": "数字健康",
       "tutorial": "教程",
       "update": "更新",
-      "about": "关于",
       "display_widgets": "小组件",
-      "display_general": "通用",
       "osd": "屏幕显示 (OSD)",
       "dock": "程序坞",
-      "bar_general": "通用",
+      "bar_general": "布局",
       "bar_modules": "模块",
       "display_lockscreen": "锁屏",
       "screenshot": "截图",
       "theme_appearance": "外观",
       "theme_apps": "应用主题",
       "theme_wallpapers": "壁纸",
-      "general_main": "通用",
       "general_presets": "预设",
       "general_presets_personal": "个人",
       "general_presets_community": "社区",
       "general_weather": "天气",
-      "notifications_main": "通知",
       "notifications_styles": "样式",
       "plugins": "插件",
-      "plugins_installed": "已安装"
+      "plugins_installed": "已安装",
+      "home": "主页",
+      "lock_idle": "锁屏与空闲"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "作者 @{author}",
-      "about": "关于",
       "start_tutorial": "开始教程",
       "plugins": {
         "title": "试试社区插件",
@@ -1803,6 +1797,36 @@
         "missing": "未安装",
         "optional": "可选"
       }
+    },
+    "groups": {
+      "look": "外观",
+      "desktop": "桌面",
+      "system": "系统"
+    },
+    "home": {
+      "look": "你的桌面",
+      "shortcuts": "常用设置",
+      "system": "此电脑",
+      "up_to_date": "没有待安装的更新",
+      "checking": "正在检查更新"
+    },
+    "sections": {
+      "placement": "大小和位置",
+      "search": "搜索和打开",
+      "shown_for": "同时显示于",
+      "behavior": "行为",
+      "timeouts": "显示时长",
+      "sounds": "声音",
+      "style": "样式",
+      "modules": "栏上的模块",
+      "profile": "个人资料",
+      "region": "时间和位置",
+      "privacy": "隐私",
+      "wallpaper_picker": "文件夹和选择器",
+      "wallpaper_change": "更换壁纸",
+      "dock_hover": "悬停效果",
+      "hiding": "隐藏",
+      "running": "正在运行的应用"
     }
   },
   "sysnotif": {

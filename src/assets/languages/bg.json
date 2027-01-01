@@ -19,11 +19,9 @@
         "shell": "Обвивка",
         "uptime": "Време на работа",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "Добре дошли",
       "general": "Общи",
       "display": "Екран",
       "bar": "Лента",
@@ -34,27 +32,25 @@
       "wellbeing": "Благополучие",
       "tutorial": "Уроци",
       "update": "Обновяване",
-      "about": "Относно",
       "display_widgets": "Уиджети",
-      "display_general": "Общи",
       "osd": "Екранни индикатори",
       "dock": "Док",
-      "bar_general": "Общи",
+      "bar_general": "Подредба",
       "bar_modules": "Модули",
       "display_lockscreen": "Заключен екран",
       "screenshot": "Екранна снимка",
       "theme_appearance": "Външен вид",
       "theme_apps": "Теми на приложения",
       "theme_wallpapers": "Тапети",
-      "general_main": "Общи",
       "general_presets": "Предварителни настройки",
       "general_presets_personal": "Лични",
       "general_presets_community": "Общност",
       "general_weather": "Време",
-      "notifications_main": "Известия",
       "notifications_styles": "Стилове",
       "plugins": "Добавки",
-      "plugins_installed": "Инсталирани"
+      "plugins_installed": "Инсталирани",
+      "home": "Начало",
+      "lock_idle": "Заключване и бездействие"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "от @{author}",
-      "about": "Относно",
       "start_tutorial": "Стартиране на урока",
       "plugins": {
         "title": "Опитайте плъгините на общността",
@@ -1803,6 +1797,36 @@
         "missing": "не е инсталирано",
         "optional": "по избор"
       }
+    },
+    "groups": {
+      "look": "Облик",
+      "desktop": "Работен плот",
+      "system": "Система"
+    },
+    "home": {
+      "look": "Вашият работен плот",
+      "shortcuts": "Често използвани настройки",
+      "system": "Този компютър",
+      "up_to_date": "Няма чакащи актуализации",
+      "checking": "Проверка за актуализации"
+    },
+    "sections": {
+      "placement": "Размер и позиция",
+      "search": "Търсене и отваряне",
+      "shown_for": "Показване и при",
+      "behavior": "Поведение",
+      "timeouts": "Време на екрана",
+      "sounds": "Звуци",
+      "style": "Стил",
+      "modules": "Модули на лентата",
+      "profile": "Профил",
+      "region": "Час и местоположение",
+      "privacy": "Поверителност",
+      "wallpaper_picker": "Папка и избор",
+      "wallpaper_change": "Смяна на тапети",
+      "dock_hover": "Ефект при посочване",
+      "hiding": "Скриване",
+      "running": "Работещи приложения"
     }
   },
   "sysnotif": {

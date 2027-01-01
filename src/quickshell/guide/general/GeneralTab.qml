@@ -128,17 +128,27 @@ GuideTab {
     GuideScrollView {
         rootObj: generalTabRoot.rootObj
 
+        SettingsHeading { text: I18n.t("guide.sections.profile", "Profile") }
+
         GeneralProfileSection { id: profileSection; tab: generalTabRoot }
 
+        SettingsHeading { text: I18n.t("guide.sections.sounds", "Sounds") }
+
         GeneralAudioSection { tab: generalTabRoot }
+
+        SettingsHeading { text: I18n.t("guide.sections.behavior", "Behavior") }
 
         GeneralBehaviorSection { tab: generalTabRoot }
 
         PluginCards { page: "general"; tab: generalTabRoot }
 
+        SettingsHeading { text: I18n.t("guide.sections.region", "Time and location") }
+
         GeneralTimeSection { tab: generalTabRoot }
 
         GeneralLocationSection { id: locationSection; tab: generalTabRoot }
+
+        SettingsHeading { text: I18n.t("guide.sections.privacy", "Privacy") }
 
         GeneralTelemetrySection { tab: generalTabRoot }
     }

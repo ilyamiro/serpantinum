@@ -19,11 +19,9 @@
         "shell": "Qabıq",
         "uptime": "İşləmə müddəti",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "Xoş gəlmisiniz",
       "general": "Ümumi",
       "display": "Ekran",
       "bar": "Zolaq",
@@ -34,27 +32,25 @@
       "wellbeing": "Rəqəmsal rifah",
       "tutorial": "Təlimat",
       "update": "Yeniləmə",
-      "about": "Haqqında",
       "display_widgets": "Vidcetlər",
-      "display_general": "Ümumi",
       "osd": "Ekran göstəricisi",
       "dock": "Tətbiq rəfi",
-      "bar_general": "Ümumi",
+      "bar_general": "Düzülüş",
       "bar_modules": "Modullar",
       "display_lockscreen": "Kilid ekranı",
       "screenshot": "Ekran görüntüsü",
       "theme_appearance": "Görünüş",
       "theme_apps": "Tətbiq mövzuları",
       "theme_wallpapers": "Divar kağızları",
-      "general_main": "Ümumi",
       "general_presets": "Hazır ayarlar",
       "general_presets_personal": "Şəxsi",
       "general_presets_community": "İcma",
       "general_weather": "Hava",
-      "notifications_main": "Bildirişlər",
       "notifications_styles": "Üslublar",
       "plugins": "Plaginlər",
-      "plugins_installed": "Quraşdırılmış"
+      "plugins_installed": "Quraşdırılmış",
+      "home": "Ana səhifə",
+      "lock_idle": "Kilid və boş dayanma"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "Müəllif: @{author}",
-      "about": "Haqqında",
       "start_tutorial": "Təlimatı başlat",
       "plugins": {
         "title": "İcma plaginlərini sınayın",
@@ -1803,6 +1797,36 @@
         "missing": "quraşdırılmayıb",
         "optional": "istəyə bağlı"
       }
+    },
+    "groups": {
+      "look": "Görünüş",
+      "desktop": "Masaüstü",
+      "system": "Sistem"
+    },
+    "home": {
+      "look": "Masaüstünüz",
+      "shortcuts": "Tez-tez istifadə olunan parametrlər",
+      "system": "Bu kompüter",
+      "up_to_date": "Gözləyən yeniləmə yoxdur",
+      "checking": "Yeniləmələr yoxlanılır"
+    },
+    "sections": {
+      "placement": "Ölçü və mövqe",
+      "search": "Axtarış və açma",
+      "shown_for": "Bunlar üçün də göstər",
+      "behavior": "Davranış",
+      "timeouts": "Ekranda qalma müddəti",
+      "sounds": "Səslər",
+      "style": "Üslub",
+      "modules": "Paneldəki modullar",
+      "profile": "Profil",
+      "region": "Vaxt və məkan",
+      "privacy": "Məxfilik",
+      "wallpaper_picker": "Qovluq və seçici",
+      "wallpaper_change": "Divar kağızlarının dəyişməsi",
+      "dock_hover": "Üzərinə gəlmə effekti",
+      "hiding": "Gizlənmə",
+      "running": "İşləyən tətbiqlər"
     }
   },
   "sysnotif": {

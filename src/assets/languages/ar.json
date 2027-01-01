@@ -466,7 +466,6 @@
   },
   "guide": {
     "about": {
-      "github_repo": "ilyamiro/serpantinum",
       "hardware": {
         "device_name": "اسم الجهاز",
         "disk_capacity": "سعة القرص",
@@ -485,7 +484,7 @@
       },
       "title": "Serpantinum",
       "unknown": "غير معروف",
-      "version_by": "الإصدار {version} بواسطة @{author}"
+      "version_by": "الإصدار {version} بواسطة {author}"
     },
     "autostart": {},
     "bar": {
@@ -1692,12 +1691,10 @@
       "title": "اختر صوت الإشعار"
     },
     "tabs": {
-      "about": "حول النظام",
       "bar": "الشريط",
-      "bar_general": "عام",
+      "bar_general": "التخطيط",
       "bar_modules": "الوحدات",
       "display": "العرض والشاشات",
-      "display_general": "عام",
       "display_widgets": "الأدوات",
       "dock": "الرصيف (Dock)",
       "general": "عام",
@@ -1708,22 +1705,21 @@
       "theme": "المظهر والسمات",
       "tutorial": "التعليمات التوجيهية",
       "update": "التحديثات",
-      "welcome": "مرحبًا بك",
       "wellbeing": "الرفاهية الرقمية",
       "display_lockscreen": "شاشة القفل",
       "screenshot": "لقطة الشاشة",
       "theme_appearance": "المظهر",
       "theme_apps": "سمات التطبيقات",
       "theme_wallpapers": "الخلفيات",
-      "general_main": "عام",
       "general_presets": "الإعدادات المسبقة",
       "general_presets_personal": "شخصية",
       "general_presets_community": "المجتمع",
       "general_weather": "الطقس",
-      "notifications_main": "الإشعارات",
       "notifications_styles": "الأنماط",
       "plugins": "الإضافات",
-      "plugins_installed": "المثبّتة"
+      "plugins_installed": "المثبّتة",
+      "home": "الرئيسية",
+      "lock_idle": "القفل والخمول"
     },
     "theme": {
       "colors": {
@@ -1960,8 +1956,6 @@
     },
     "update_available": "يتوفر تحديث جديد",
     "welcome": {
-      "about": "حول المشروع",
-      "by_author": "بواسطة @{author}",
       "start_tutorial": "بدء الجولة التعليمية",
       "plugins": {
         "title": "جرّب إضافات المجتمع",
@@ -2269,6 +2263,36 @@
         "missing": "غير مثبت",
         "optional": "اختياري"
       }
+    },
+    "groups": {
+      "look": "المظهر",
+      "desktop": "سطح المكتب",
+      "system": "النظام"
+    },
+    "home": {
+      "look": "سطح مكتبك",
+      "shortcuts": "الإعدادات الشائعة",
+      "system": "هذا الحاسوب",
+      "up_to_date": "لا توجد تحديثات منتظرة",
+      "checking": "جارٍ البحث عن تحديثات"
+    },
+    "sections": {
+      "placement": "الحجم والموضع",
+      "search": "البحث والفتح",
+      "shown_for": "إظهاره أيضًا عند",
+      "behavior": "السلوك",
+      "timeouts": "مدة الظهور على الشاشة",
+      "sounds": "الأصوات",
+      "style": "النمط",
+      "modules": "الوحدات على الشريط",
+      "profile": "الملف الشخصي",
+      "region": "الوقت والموقع",
+      "privacy": "الخصوصية",
+      "wallpaper_picker": "المجلد والمنتقي",
+      "wallpaper_change": "تغيير الخلفيات",
+      "dock_hover": "تأثير التمرير",
+      "hiding": "الإخفاء",
+      "running": "التطبيقات قيد التشغيل"
     }
   },
   "installer": {
@@ -2894,7 +2918,7 @@
     }
   },
   "start": {
-    "made_by": "صُنع بواسطة @{author}",
+    "made_by": "صُنع بواسطة {author}",
     "hold_to_start": "اضغط مطولًا للبدء",
     "tagline": "واجهة سطح مكتب صُممت من أجل",
     "title": "Serpantinum",

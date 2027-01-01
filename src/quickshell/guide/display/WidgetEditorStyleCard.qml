@@ -19,7 +19,8 @@ Rectangle {
     Layout.fillWidth: true
     Layout.preferredWidth: 1
     implicitHeight: innerCol.implicitHeight + rootObj.s(16)
-    radius: ThemeBackend.borderRadius
+    radius: ThemeBackend.borderRadius + (selected ? 0.8 * Math.min(8, ThemeBackend.borderRadius) : 0)
+    Behavior on radius { NumberAnimation { duration: 400; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.42, 1.67, 0.21, 0.9, 1, 1] } }
     clip: true
 
     color: ThemeBackend.liquidGlass ? "transparent" : (mouse.pressed

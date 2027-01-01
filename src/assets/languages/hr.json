@@ -19,11 +19,9 @@
         "shell": "Ljuska",
         "uptime": "Vrijeme rada",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "Dobro došli",
       "general": "Općenito",
       "display": "Zaslon",
       "bar": "Traka",
@@ -34,27 +32,25 @@
       "wellbeing": "Dobrobit",
       "tutorial": "Vodič",
       "update": "Ažuriranje",
-      "about": "O programu",
       "display_widgets": "Widgeti",
-      "display_general": "Općenito",
       "osd": "Zaslonski prikaz (OSD)",
       "dock": "Dock",
-      "bar_general": "Općenito",
+      "bar_general": "Raspored",
       "bar_modules": "Moduli",
       "display_lockscreen": "Zaključani zaslon",
       "screenshot": "Snimka zaslona",
       "theme_appearance": "Izgled",
       "theme_apps": "Teme aplikacija",
       "theme_wallpapers": "Pozadine",
-      "general_main": "Općenito",
       "general_presets": "Predlošci",
       "general_presets_personal": "Osobno",
       "general_presets_community": "Zajednica",
       "general_weather": "Vrijeme",
-      "notifications_main": "Obavijesti",
       "notifications_styles": "Stilovi",
       "plugins": "Dodaci",
-      "plugins_installed": "Instalirani"
+      "plugins_installed": "Instalirani",
+      "home": "Početna",
+      "lock_idle": "Zaključavanje i mirovanje"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "autor: @{author}",
-      "about": "O programu",
       "start_tutorial": "Pokreni vodič",
       "plugins": {
         "title": "Isprobajte dodatke zajednice",
@@ -1803,6 +1797,36 @@
         "missing": "nije instalirano",
         "optional": "neobavezno"
       }
+    },
+    "groups": {
+      "look": "Izgled",
+      "desktop": "Radna površina",
+      "system": "Sustav"
+    },
+    "home": {
+      "look": "Vaša radna površina",
+      "shortcuts": "Česte postavke",
+      "system": "Ovo računalo",
+      "up_to_date": "Nema ažuriranja na čekanju",
+      "checking": "Provjera ažuriranja"
+    },
+    "sections": {
+      "placement": "Veličina i položaj",
+      "search": "Pretraživanje i otvaranje",
+      "shown_for": "Prikaži i za",
+      "behavior": "Ponašanje",
+      "timeouts": "Vrijeme na zaslonu",
+      "sounds": "Zvukovi",
+      "style": "Stil",
+      "modules": "Moduli na traci",
+      "profile": "Profil",
+      "region": "Vrijeme i lokacija",
+      "privacy": "Privatnost",
+      "wallpaper_picker": "Mapa i birač",
+      "wallpaper_change": "Promjena pozadina",
+      "dock_hover": "Efekt prelaska",
+      "hiding": "Skrivanje",
+      "running": "Pokrenute aplikacije"
     }
   },
   "sysnotif": {

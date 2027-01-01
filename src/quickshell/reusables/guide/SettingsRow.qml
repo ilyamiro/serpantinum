@@ -34,7 +34,11 @@ Rectangle {
     readonly property bool dimmed: hiddenByConfig
     readonly property string effectiveDescription: (root.dimmed && root.unavailableReason !== "") ? root.unavailableReason : root.description
 
-    visible: !root.hiddenByConfig || root.revealedBySearch
+    property real reveal: !root.hiddenByConfig || root.revealedBySearch ? 1 : 0
+    Behavior on reveal {
+        NumberAnimation { duration: 380; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.05, 0.7, 0.1, 1, 1, 1] }
+    }
+    visible: root.reveal > 0
 
     property bool selfRevealHeld: false
     property var heldGroups: []
@@ -364,7 +368,7 @@ Rectangle {
     color: root.glassActive ? (root.highlightFlash > 0.001 ? Qt.alpha(ThemeBackend.mauve, root.highlightFlash * 0.12) : "transparent") : stateColor
     clip: true
 
-    implicitHeight: contentCol.implicitHeight + root.verticalPadding * 2
+    implicitHeight: (contentCol.implicitHeight + root.verticalPadding * 2) * root.reveal
 
     Behavior on color { ColorAnimation { duration: 150 } }
 

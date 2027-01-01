@@ -19,11 +19,9 @@
         "shell": "Оболонка",
         "uptime": "Час роботи",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "Ласкаво просимо",
       "general": "Загальні",
       "display": "Екран",
       "bar": "Панель",
@@ -34,9 +32,7 @@
       "wellbeing": "Добробут",
       "tutorial": "Навчання",
       "update": "Оновлення",
-      "about": "Про програму",
       "display_widgets": "Віджети",
-      "display_general": "Загальні",
       "osd": "OSD",
       "dock": "Док",
       "display_lockscreen": "Екран блокування",
@@ -44,17 +40,17 @@
       "theme_appearance": "Оформлення",
       "theme_apps": "Теми застосунків",
       "theme_wallpapers": "Шпалери",
-      "general_main": "Загальні",
       "general_presets": "Пресети",
       "general_presets_personal": "Особисті",
       "general_presets_community": "Спільнота",
       "general_weather": "Погода",
-      "bar_general": "Загальні",
+      "bar_general": "Розташування",
       "bar_modules": "Модулі",
-      "notifications_main": "Сповіщення",
       "notifications_styles": "Стилі",
       "plugins": "Плагіни",
-      "plugins_installed": "Встановлені"
+      "plugins_installed": "Встановлені",
+      "home": "Головна",
+      "lock_idle": "Блокування і бездіяльність"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "від @{author}",
-      "about": "Про програму",
       "start_tutorial": "Почати навчання",
       "plugins": {
         "title": "Спробуйте плагіни спільноти",
@@ -1804,6 +1798,36 @@
         "missing": "не встановлено",
         "optional": "необов'язково"
       }
+    },
+    "groups": {
+      "look": "Вигляд",
+      "desktop": "Робочий стіл",
+      "system": "Система"
+    },
+    "home": {
+      "look": "Ваш робочий стіл",
+      "shortcuts": "Часті налаштування",
+      "system": "Цей комп'ютер",
+      "up_to_date": "Нових оновлень немає",
+      "checking": "Перевірка оновлень"
+    },
+    "sections": {
+      "placement": "Розмір і положення",
+      "search": "Пошук і запуск",
+      "shown_for": "Показувати також для",
+      "behavior": "Поведінка",
+      "timeouts": "Час на екрані",
+      "sounds": "Звуки",
+      "style": "Стиль",
+      "modules": "Модулі на панелі",
+      "profile": "Профіль",
+      "region": "Час і місцезнаходження",
+      "privacy": "Приватність",
+      "wallpaper_picker": "Папка і вибір шпалер",
+      "wallpaper_change": "Зміна шпалер",
+      "dock_hover": "Ефект наведення",
+      "hiding": "Приховування",
+      "running": "Запущені програми"
     }
   },
   "sysnotif": {

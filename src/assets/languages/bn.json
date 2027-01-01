@@ -19,11 +19,9 @@
         "shell": "শেল",
         "uptime": "আপটাইম",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "স্বাগতম",
       "general": "সাধারণ",
       "display": "ডিসপ্লে",
       "bar": "বার",
@@ -34,27 +32,25 @@
       "wellbeing": "ওয়েলবিয়িং",
       "tutorial": "টিউটোরিয়াল",
       "update": "আপডেট",
-      "about": "সম্পর্কে",
       "display_widgets": "উইজেট",
-      "display_general": "সাধারণ",
       "osd": "অন-স্ক্রিন ডিসপ্লে",
       "dock": "ডক",
-      "bar_general": "সাধারণ",
+      "bar_general": "বিন্যাস",
       "bar_modules": "মডিউল",
       "display_lockscreen": "লক স্ক্রিন",
       "screenshot": "স্ক্রিনশট",
       "theme_appearance": "অ্যাপিয়ারেন্স",
       "theme_apps": "অ্যাপ থিমিং",
       "theme_wallpapers": "ওয়ালপেপার",
-      "general_main": "সাধারণ",
       "general_presets": "প্রিসেট",
       "general_presets_personal": "ব্যক্তিগত",
       "general_presets_community": "কমিউনিটি",
       "general_weather": "আবহাওয়া",
-      "notifications_main": "নোটিফিকেশন",
       "notifications_styles": "স্টাইল",
       "plugins": "প্লাগইন",
-      "plugins_installed": "ইনস্টল করা"
+      "plugins_installed": "ইনস্টল করা",
+      "home": "হোম",
+      "lock_idle": "লক ও নিষ্ক্রিয়তা"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "নির্মাতা @{author}",
-      "about": "সম্পর্কে",
       "start_tutorial": "টিউটোরিয়াল শুরু করুন",
       "plugins": {
         "title": "কমিউনিটি প্লাগইন চেষ্টা করুন",
@@ -1803,6 +1797,36 @@
         "missing": "ইনস্টল করা নেই",
         "optional": "ঐচ্ছিক"
       }
+    },
+    "groups": {
+      "look": "চেহারা",
+      "desktop": "ডেস্কটপ",
+      "system": "সিস্টেম"
+    },
+    "home": {
+      "look": "আপনার ডেস্কটপ",
+      "shortcuts": "সাধারণ সেটিংস",
+      "system": "এই কম্পিউটার",
+      "up_to_date": "কোনো আপডেট অপেক্ষায় নেই",
+      "checking": "আপডেট খোঁজা হচ্ছে"
+    },
+    "sections": {
+      "placement": "আকার ও অবস্থান",
+      "search": "অনুসন্ধান ও খোলা",
+      "shown_for": "এগুলোর জন্যও দেখান",
+      "behavior": "আচরণ",
+      "timeouts": "পর্দায় থাকার সময়",
+      "sounds": "শব্দ",
+      "style": "শৈলী",
+      "modules": "বারের মডিউল",
+      "profile": "প্রোফাইল",
+      "region": "সময় ও অবস্থান",
+      "privacy": "গোপনীয়তা",
+      "wallpaper_picker": "ফোল্ডার ও পিকার",
+      "wallpaper_change": "ওয়ালপেপার পরিবর্তন",
+      "dock_hover": "হোভার ইফেক্ট",
+      "hiding": "লুকানো",
+      "running": "চলমান অ্যাপ"
     }
   },
   "sysnotif": {

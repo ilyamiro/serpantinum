@@ -12,6 +12,7 @@ import "../../plugins/Permissions.js" as Permissions
 
 GuideTab {
     id: pluginsTabRoot
+    wide: true
 
     readonly property var pluginList: PluginManager.plugins
     readonly property bool busy: PluginManager.busy

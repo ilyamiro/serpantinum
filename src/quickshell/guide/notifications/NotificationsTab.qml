@@ -10,6 +10,41 @@ import "../plugins"
 GuideTab {
     id: notificationsTabRoot
 
+    headerAction: Component {
+        ClickButton {
+            implicitHeight: rootObj.s(30)
+            horizontalPadding: rootObj.s(14)
+            buttonText: I18n.t("guide.notifications.test", "Test notification")
+            buttonIcon: "󰂚"
+            iconFontSize: rootObj.s(14)
+            textFontSize: rootObj.s(11)
+            accentColor: ThemeBackend.mauve
+            textColor: ThemeBackend.crust
+            cornerRadius: ThemeBackend.borderRadius
+            onClicked: {
+                Quickshell.execDetached([
+                    "serpantinum-core", "notify",
+                    "--urgency",
+                    "critical",
+                    "--",
+                    I18n.t("guide.notifications.test", "Test notification"),
+                    I18n.t("guide.notifications.test_desc", "This is a test notification")
+                ]);
+            }
+        }
+    }
+
+    preview: Component {
+        DesktopPreview {
+            subject: "notifications"
+            subjectValues: ({
+                silent: notificationsTabRoot.dnd,
+                horizontal: notificationsTabRoot.position === "custom" ? notificationsTabRoot.horizontalPosition : (notificationsTabRoot.position.includes("left") ? 0 : (notificationsTabRoot.position.includes("center") ? 50 : 100)),
+                vertical: notificationsTabRoot.position === "custom" ? notificationsTabRoot.verticalPosition : (notificationsTabRoot.position.includes("bottom") ? 100 : 0)
+            })
+        }
+    }
+
     property alias screenSelector: positionRow.screenSelector
     property alias posDropdown: positionRow.posDropdown
     property alias soundDropdown: soundSection.soundDropdown
@@ -350,45 +385,18 @@ GuideTab {
 
         NotificationPositionRow { id: positionRow; tab: notificationsTabRoot }
 
+        SettingsHeading { text: I18n.t("guide.sections.behavior", "Behavior") }
+
         NotificationsBehaviorSection { tab: notificationsTabRoot }
 
+        SettingsHeading { text: I18n.t("guide.sections.timeouts", "Time on screen") }
+
         NotificationsTimeoutSection { tab: notificationsTabRoot }
+
+        SettingsHeading { text: I18n.t("guide.sections.sounds", "Sounds") }
 
         NotificationsSoundSection { id: soundSection; tab: notificationsTabRoot }
 
         PluginCards { page: "notifications"; tab: notificationsTabRoot }
-
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.topMargin: rootObj.s(4)
-            Layout.leftMargin: rootObj.s(4)
-            Layout.rightMargin: rootObj.s(4)
-            spacing: rootObj.s(12)
-
-            Item { Layout.fillWidth: true }
-
-            ClickButton {
-                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                implicitHeight: rootObj.s(36)
-                horizontalPadding: rootObj.s(16)
-                buttonText: I18n.t("guide.notifications.test", "Test notification")
-                buttonIcon: "󰂚"
-                iconFontSize: rootObj.s(16)
-                textFontSize: rootObj.s(12)
-                accentColor: ThemeBackend.mauve
-                textColor: ThemeBackend.crust
-                cornerRadius: ThemeBackend.borderRadius
-                onClicked: {
-                    Quickshell.execDetached([
-                        "serpantinum-core", "notify",
-                        "--urgency",
-                        "critical",
-                        "--",
-                        I18n.t("guide.notifications.test", "Test notification"),
-                        I18n.t("guide.notifications.test_desc", "This is a test notification")
-                    ]);
-                }
-            }
-        }
     }
 }

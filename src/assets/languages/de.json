@@ -19,11 +19,9 @@
         "shell": "Shell",
         "uptime": "Betriebszeit",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "Willkommen",
       "general": "Allgemein",
       "display": "Bildschirm",
       "bar": "Leiste",
@@ -34,27 +32,25 @@
       "wellbeing": "Wohlbefinden",
       "tutorial": "Tutorial",
       "update": "Update",
-      "about": "Über",
       "display_widgets": "Widgets",
-      "display_general": "Allgemein",
       "osd": "OSD",
       "dock": "Dock",
-      "bar_general": "Allgemein",
+      "bar_general": "Anordnung",
       "bar_modules": "Module",
       "display_lockscreen": "Sperrbildschirm",
       "screenshot": "Screenshot",
       "theme_appearance": "Darstellung",
       "theme_apps": "App-Design",
       "theme_wallpapers": "Hintergründe",
-      "general_main": "Allgemein",
       "general_presets": "Voreinstellungen",
       "general_presets_personal": "Persönlich",
       "general_presets_community": "Community",
       "general_weather": "Wetter",
-      "notifications_main": "Benachrichtigungen",
       "notifications_styles": "Stile",
       "plugins": "Plugins",
-      "plugins_installed": "Installiert"
+      "plugins_installed": "Installiert",
+      "home": "Startseite",
+      "lock_idle": "Sperre und Leerlauf"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "von @{author}",
-      "about": "Über",
       "start_tutorial": "Tutorial starten",
       "plugins": {
         "title": "Community-Plugins ausprobieren",
@@ -1804,6 +1798,36 @@
         "missing": "nicht installiert",
         "optional": "optional"
       }
+    },
+    "groups": {
+      "look": "Aussehen",
+      "desktop": "Desktop",
+      "system": "System"
+    },
+    "home": {
+      "look": "Dein Desktop",
+      "shortcuts": "Häufige Einstellungen",
+      "system": "Dieser Computer",
+      "up_to_date": "Keine Updates verfügbar",
+      "checking": "Suche nach Updates"
+    },
+    "sections": {
+      "placement": "Größe und Position",
+      "search": "Suchen und Öffnen",
+      "shown_for": "Auch anzeigen bei",
+      "behavior": "Verhalten",
+      "timeouts": "Anzeigedauer",
+      "sounds": "Töne",
+      "style": "Stil",
+      "modules": "Module auf der Leiste",
+      "profile": "Profil",
+      "region": "Zeit und Standort",
+      "privacy": "Datenschutz",
+      "wallpaper_picker": "Ordner und Auswahl",
+      "wallpaper_change": "Hintergrundwechsel",
+      "dock_hover": "Hover-Effekt",
+      "hiding": "Ausblenden",
+      "running": "Laufende Apps"
     }
   },
   "sysnotif": {

@@ -12,6 +12,7 @@ Item {
     property alias searchInput: searchField
     property alias searchResults: resultsList
     function currentActiveItem() {
+        void contentRepeater.count;
         let w = contentRepeater.itemAt(popup.currentTab);
         return w ? w.currentItem() : null;
     }
@@ -30,6 +31,7 @@ Item {
     }
 
     readonly property real searchHeaderHeight: popup.s(64)
+    readonly property var page: currentActiveItem()
 
     component TabSlotLoader: Loader {
         id: slotLoader
@@ -48,12 +50,62 @@ Item {
         property string slotSubKey: ""
         readonly property string slot: popup.tabsDefinition[slotTabIndex].key + "|" + slotSubKey
 
+        property real shift: 0
+        readonly property bool slotLeaving: slotEnabled && popup.leavingSlot === slot
+        readonly property real shiftX: popup.pageMovesSideways ? (I18n.rtl ? -shift : shift) : 0
+        readonly property real shiftY: popup.pageMovesSideways ? 0 : shift
+
         anchors.fill: parent
         asynchronous: false
         active: slotEnabled
-        enabled: slotEnabled && slotCurrent
-        visible: slotEnabled && (slotCurrent || opacity > 0.001 || itemKeepAlive)
-        opacity: slotCurrent && status === Loader.Ready ? 1.0 : 0.0
+        enabled: slotEnabled && (slotCurrent || slotLeaving)
+        visible: slotEnabled && (slotCurrent || slotLeaving || itemKeepAlive)
+        opacity: 0
+        transform: Translate { x: slotLoader.shiftX; y: slotLoader.shiftY }
+
+        function enter(animated) {
+            leaveAnim.stop();
+            enterAnim.stop();
+            if (!animated) {
+                opacity = 1;
+                shift = 0;
+                return;
+            }
+            if (opacity < 0.01) shift = popup.pageDirection * popup.s(36);
+            enterAnim.start();
+        }
+
+        function leave() {
+            enterAnim.stop();
+            leaveAnim.to = -popup.pageDirection * popup.s(28);
+            leaveAnim.restart();
+        }
+
+        function rest() {
+            enterAnim.stop();
+            let interrupted = leaveAnim.running;
+            leaveAnim.stop();
+            opacity = 0;
+            shift = 0;
+            if (interrupted) popup.pageLeft(slot);
+        }
+
+        ParallelAnimation {
+            id: enterAnim
+            SequentialAnimation {
+                PauseAnimation { duration: 70 }
+                NumberAnimation { target: slotLoader; property: "opacity"; to: 1; duration: 210; easing.type: Easing.OutCubic }
+            }
+            NumberAnimation { target: slotLoader; property: "shift"; to: 0; duration: 480; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.05, 0.7, 0.1, 1, 1, 1] }
+        }
+
+        ParallelAnimation {
+            id: leaveAnim
+            property real to: 0
+            NumberAnimation { target: slotLoader; property: "opacity"; to: 0; duration: 90; easing.type: Easing.OutQuad }
+            NumberAnimation { target: slotLoader; property: "shift"; to: leaveAnim.to; duration: 160; easing.type: Easing.OutCubic }
+            onFinished: slotLoader.rest()
+        }
 
         function syncKeepAliveCount() {
             let want = slotLoader.itemKeepAlive;
@@ -81,10 +133,6 @@ Item {
                 _keepAliveCounted = false;
                 slotHost.keepAliveCount = Math.max(0, slotHost.keepAliveCount - 1);
             }
-        }
-
-        Behavior on opacity {
-            NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
         }
 
         function ensureLoaded() {
@@ -127,6 +175,11 @@ Item {
                 }
                 slotLoader.release();
             }
+            function onPageChanged(from, to) {
+                if (to === slotLoader.slot) slotLoader.enter(from !== "");
+                else if (from === slotLoader.slot && slotLoader.slotLeaving) slotLoader.leave();
+                else slotLoader.rest();
+            }
         }
     }
 
@@ -134,9 +187,19 @@ Item {
     scale: 0.95 + (0.05 * popup.introContent)
     transform: Translate { y: popup.s(20) * (1.0 - popup.introContent) }
 
+    GuideHeader {
+        id: pageHeader
+        popup: contentArea.popup
+        page: contentArea.page
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+    }
+
     Item {
         id: body
-        anchors.top: parent.top
+        clip: popup.leavingSlot !== ""
+        anchors.top: pageHeader.bottom
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
@@ -151,7 +214,7 @@ Item {
             property int parentTabIndex: index
             property int tabIndex: parentTabIndex
             property var tabData: popup.tabsModel[index]
-            property bool hasSubtabs: Boolean(tabData.subtabs && tabData.subtabs.length > 0)
+            property bool hasSubtabs: !!tabData.subtabs
             property alias singleLoader: singleTabLoader
             property alias subLoadersRepeater: subRepeat
             function currentItem() {
@@ -164,13 +227,9 @@ Item {
 
             property bool isCurrent: popup.currentTab === parentTabIndex
             property int keepAliveCount: 0
-            enabled: isCurrent
-            visible: isCurrent || opacity > 0.001 || keepAliveCount > 0
-            opacity: isCurrent ? 1.0 : 0.0
-
-            Behavior on opacity {
-                NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
-            }
+            readonly property bool leaving: popup.leavingSlot.startsWith(popup.tabsDefinition[parentTabIndex].key + "|")
+            enabled: isCurrent || leaving
+            visible: isCurrent || leaving || keepAliveCount > 0
 
             Binding {
                 target: tabContentWrapper
@@ -193,7 +252,7 @@ Item {
                 slotSubTabIndex: -1
                 slotFile: tabContentWrapper.tabData.file || ""
                 slotEnabled: !tabContentWrapper.hasSubtabs
-                slotCurrent: tabContentWrapper.visible
+                slotCurrent: tabContentWrapper.isCurrent
             }
 
             Repeater {

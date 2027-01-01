@@ -13,10 +13,9 @@ Rectangle {
 
     readonly property color cardText: delegateContainer.tab.getCardText(delegateContainer.modelData)
 
-    radius: ThemeBackend.borderRadius
-    color: delegateContainer.isHovered || delegateContainer.isSelected ? Qt.tint(delegateContainer.mantleC, Qt.alpha(delegateContainer.cardText, 0.07)) : delegateContainer.mantleC
-    border.width: delegateContainer.isSelected ? rootObj.s(2) : 0
-    border.color: delegateContainer.accentC
+    radius: ThemeBackend.borderRadius + (delegateContainer.isSelected ? 0.8 * Math.min(8, ThemeBackend.borderRadius) : 0)
+    Behavior on radius { NumberAnimation { duration: 400; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.42, 1.67, 0.21, 0.9, 1, 1] } }
+    color: delegateContainer.isSelected ? Qt.tint(delegateContainer.mantleC, Qt.alpha(delegateContainer.accentC, 0.3)) : (delegateContainer.isHovered ? Qt.tint(delegateContainer.mantleC, Qt.alpha(delegateContainer.cardText, 0.07)) : delegateContainer.mantleC)
     Behavior on color { ColorAnimation { duration: 150 } }
 
     scale: (presetMouse.pressed ? 0.96 : (delegateContainer.isHovered ? 1.03 : 1.0)) * popScale

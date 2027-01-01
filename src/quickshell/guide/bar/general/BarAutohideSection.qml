@@ -37,6 +37,8 @@ SettingsGroup {
             title: I18n.t("guide.bar.timeout.title")
             description: I18n.t("guide.bar.timeout.desc")
 
+            SliderValue { slider: timeoutSlider }
+
             Draggable {
                 id: timeoutSlider
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter

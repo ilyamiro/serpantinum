@@ -106,6 +106,8 @@ SettingsBlob {
             return I18n.t("guide.bar.width.desc");
         }
 
+        SliderValue { slider: barWidthSlider }
+
         Draggable {
             id: barWidthSlider
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -143,6 +145,8 @@ SettingsBlob {
         icon: "󰘖"
         title: I18n.t("guide.bar.thickness.title", "Bar thickness")
         description: I18n.t("guide.bar.thickness.desc", "Change how thick the bar is, modules scale to fit")
+
+        SliderValue { slider: barThicknessSlider }
 
         Draggable {
             id: barThicknessSlider

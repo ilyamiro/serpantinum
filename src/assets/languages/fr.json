@@ -19,11 +19,9 @@
         "shell": "Shell",
         "uptime": "Temps d'activité",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "Bienvenue",
       "general": "Général",
       "display": "Affichage",
       "bar": "Barre",
@@ -34,27 +32,25 @@
       "wellbeing": "Bien-être",
       "tutorial": "Tutoriel",
       "update": "Mise à jour",
-      "about": "À propos",
       "display_widgets": "Widgets",
-      "display_general": "Général",
       "osd": "Affichage à l'écran (OSD)",
       "dock": "Dock",
-      "bar_general": "Général",
+      "bar_general": "Disposition",
       "bar_modules": "Modules",
       "display_lockscreen": "Écran de verrouillage",
       "screenshot": "Capture d'écran",
       "theme_appearance": "Apparence",
       "theme_apps": "Thème des applications",
       "theme_wallpapers": "Fonds d'écran",
-      "general_main": "Général",
       "general_presets": "Préréglages",
       "general_presets_personal": "Personnels",
       "general_presets_community": "Communauté",
       "general_weather": "Météo",
-      "notifications_main": "Notifications",
       "notifications_styles": "Styles",
       "plugins": "Plugins",
-      "plugins_installed": "Installés"
+      "plugins_installed": "Installés",
+      "home": "Accueil",
+      "lock_idle": "Verrouillage et inactivité"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "par @{author}",
-      "about": "À propos",
       "start_tutorial": "Démarrer le tutoriel",
       "plugins": {
         "title": "Essayez les plugins de la communauté",
@@ -1803,6 +1797,36 @@
         "missing": "non installé",
         "optional": "facultatif"
       }
+    },
+    "groups": {
+      "look": "Apparence",
+      "desktop": "Bureau",
+      "system": "Système"
+    },
+    "home": {
+      "look": "Votre bureau",
+      "shortcuts": "Réglages courants",
+      "system": "Cet ordinateur",
+      "up_to_date": "Aucune mise à jour en attente",
+      "checking": "Recherche de mises à jour"
+    },
+    "sections": {
+      "placement": "Taille et position",
+      "search": "Recherche et ouverture",
+      "shown_for": "Afficher aussi pour",
+      "behavior": "Comportement",
+      "timeouts": "Durée d'affichage",
+      "sounds": "Sons",
+      "style": "Style",
+      "modules": "Modules sur la barre",
+      "profile": "Profil",
+      "region": "Heure et localisation",
+      "privacy": "Confidentialité",
+      "wallpaper_picker": "Dossier et sélecteur",
+      "wallpaper_change": "Changement de fond d'écran",
+      "dock_hover": "Effet au survol",
+      "hiding": "Masquage",
+      "running": "Applications en cours"
     }
   },
   "sysnotif": {

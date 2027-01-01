@@ -19,11 +19,9 @@
         "shell": "Թաղանթ",
         "uptime": "Աշխատաժամանակ",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "Բարի գալուստ",
       "general": "Ընդհանուր",
       "display": "Էկրան",
       "bar": "Վահանակ",
@@ -34,27 +32,25 @@
       "wellbeing": "Թվային բարեկեցություն",
       "tutorial": "Ուսուցում",
       "update": "Թարմացում",
-      "about": "Ծրագրի մասին",
       "display_widgets": "Վիջեթներ",
-      "display_general": "Ընդհանուր",
       "osd": "OSD",
       "dock": "Դոկ",
-      "bar_general": "Ընդհանուր",
+      "bar_general": "Դասավորություն",
       "bar_modules": "Մոդուլներ",
       "display_lockscreen": "Կողպման էկրան",
       "screenshot": "Էկրանի նկար",
       "theme_appearance": "Արտաքին տեսք",
       "theme_apps": "Հավելվածների թեմաներ",
       "theme_wallpapers": "Պաստառներ",
-      "general_main": "Ընդհանուր",
       "general_presets": "Նախադրվածքներ",
       "general_presets_personal": "Անձնական",
       "general_presets_community": "Համայնք",
       "general_weather": "Եղանակ",
-      "notifications_main": "Ծանուցումներ",
       "notifications_styles": "Ոճեր",
       "plugins": "Պլագիններ",
-      "plugins_installed": "Տեղադրված"
+      "plugins_installed": "Տեղադրված",
+      "home": "Գլխավոր",
+      "lock_idle": "Կողպում և պարապուրդ"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "հեղինակ՝ @{author}",
-      "about": "Ծրագրի մասին",
       "start_tutorial": "Սկսել ուսուցումը",
       "plugins": {
         "title": "Փորձեք համայնքի պլագինները",
@@ -1803,6 +1797,36 @@
         "missing": "տեղադրված չէ",
         "optional": "ոչ պարտադիր"
       }
+    },
+    "groups": {
+      "look": "Տեսք",
+      "desktop": "Աշխատասեղան",
+      "system": "Համակարգ"
+    },
+    "home": {
+      "look": "Ձեր աշխատասեղանը",
+      "shortcuts": "Հաճախ օգտագործվող կարգավորումներ",
+      "system": "Այս համակարգիչը",
+      "up_to_date": "Սպասող թարմացումներ չկան",
+      "checking": "Թարմացումների ստուգում"
+    },
+    "sections": {
+      "placement": "Չափ և դիրք",
+      "search": "Որոնում և բացում",
+      "shown_for": "Ցուցադրել նաև",
+      "behavior": "Վարքագիծ",
+      "timeouts": "Էկրանին մնալու ժամանակը",
+      "sounds": "Ձայներ",
+      "style": "Ոճ",
+      "modules": "Մոդուլները վահանակին",
+      "profile": "Պրոֆիլ",
+      "region": "Ժամանակ և տեղադրություն",
+      "privacy": "Գաղտնիություն",
+      "wallpaper_picker": "Պանակ և ընտրիչ",
+      "wallpaper_change": "Պաստառների փոփոխում",
+      "dock_hover": "Ցուցորդի էֆեկտ",
+      "hiding": "Թաքցնում",
+      "running": "Աշխատող հավելվածներ"
     }
   },
   "sysnotif": {

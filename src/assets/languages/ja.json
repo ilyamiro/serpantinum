@@ -1479,11 +1479,9 @@
         "shell": "シェル",
         "uptime": "稼働時間",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "ようこそ",
       "general": "一般",
       "display": "ディスプレイ",
       "bar": "バー",
@@ -1494,27 +1492,25 @@
       "wellbeing": "ウェルビーイング",
       "tutorial": "チュートリアル",
       "update": "アップデート",
-      "about": "バージョン情報",
       "display_widgets": "ウィジェット",
-      "display_general": "一般",
       "osd": "オンスクリーンディスプレイ",
       "dock": "ドック",
-      "bar_general": "一般",
+      "bar_general": "レイアウト",
       "bar_modules": "モジュール",
       "display_lockscreen": "ロック画面",
       "screenshot": "スクリーンショット",
       "theme_appearance": "外観",
       "theme_apps": "アプリのテーマ",
       "theme_wallpapers": "壁紙",
-      "general_main": "一般",
       "general_presets": "プリセット",
       "general_presets_personal": "個人",
       "general_presets_community": "コミュニティ",
       "general_weather": "天気",
-      "notifications_main": "通知",
       "notifications_styles": "スタイル",
       "plugins": "プラグイン",
-      "plugins_installed": "インストール済み"
+      "plugins_installed": "インストール済み",
+      "home": "ホーム",
+      "lock_idle": "ロックとアイドル"
     },
     "launcher": {
       "position": {
@@ -1728,8 +1724,6 @@
       }
     },
     "welcome": {
-      "by_author": "作者: @{author}",
-      "about": "概要",
       "start_tutorial": "チュートリアルを開始",
       "plugins": {
         "title": "コミュニティプラグインを試す",
@@ -3263,6 +3257,36 @@
         "missing": "未インストール",
         "optional": "任意"
       }
+    },
+    "groups": {
+      "look": "外観",
+      "desktop": "デスクトップ",
+      "system": "システム"
+    },
+    "home": {
+      "look": "あなたのデスクトップ",
+      "shortcuts": "よく使う設定",
+      "system": "このコンピューター",
+      "up_to_date": "待機中の更新はありません",
+      "checking": "更新を確認中"
+    },
+    "sections": {
+      "placement": "サイズと位置",
+      "search": "検索と起動",
+      "shown_for": "次の場合も表示",
+      "behavior": "動作",
+      "timeouts": "表示時間",
+      "sounds": "サウンド",
+      "style": "スタイル",
+      "modules": "バーのモジュール",
+      "profile": "プロフィール",
+      "region": "時刻と場所",
+      "privacy": "プライバシー",
+      "wallpaper_picker": "フォルダーとピッカー",
+      "wallpaper_change": "壁紙の切り替え",
+      "dock_hover": "ホバー効果",
+      "hiding": "自動的に隠す",
+      "running": "実行中のアプリ"
     }
   },
   "gov_alerts": {

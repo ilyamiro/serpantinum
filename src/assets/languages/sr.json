@@ -19,11 +19,9 @@
         "shell": "Љуска",
         "uptime": "Време рада",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "Добро дошли",
       "general": "Опште",
       "display": "Екран",
       "bar": "Трака",
@@ -34,27 +32,25 @@
       "wellbeing": "Добробит",
       "tutorial": "Водич",
       "update": "Ажурирање",
-      "about": "О програму",
       "display_widgets": "Виџети",
-      "display_general": "Опште",
       "osd": "Екрански приказ (OSD)",
       "dock": "Док",
-      "bar_general": "Опште",
+      "bar_general": "Распоред",
       "bar_modules": "Модули",
       "display_lockscreen": "Закључани екран",
       "screenshot": "Снимак екрана",
       "theme_appearance": "Изглед",
       "theme_apps": "Теме апликација",
       "theme_wallpapers": "Позадине",
-      "general_main": "Опште",
       "general_presets": "Шаблони",
       "general_presets_personal": "Лични",
       "general_presets_community": "Заједница",
       "general_weather": "Време",
-      "notifications_main": "Обавештења",
       "notifications_styles": "Стилови",
       "plugins": "Додаци",
-      "plugins_installed": "Инсталирани"
+      "plugins_installed": "Инсталирани",
+      "home": "Почетна",
+      "lock_idle": "Закључавање и мировање"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "аутор: @{author}",
-      "about": "О програму",
       "start_tutorial": "Покрени водич",
       "plugins": {
         "title": "Испробајте додатке заједнице",
@@ -1803,6 +1797,36 @@
         "missing": "није инсталирано",
         "optional": "опционо"
       }
+    },
+    "groups": {
+      "look": "Изглед",
+      "desktop": "Радна површина",
+      "system": "Систем"
+    },
+    "home": {
+      "look": "Ваша радна површина",
+      "shortcuts": "Честа подешавања",
+      "system": "Овај рачунар",
+      "up_to_date": "Нема ажурирања на чекању",
+      "checking": "Провера ажурирања"
+    },
+    "sections": {
+      "placement": "Величина и положај",
+      "search": "Претрага и отварање",
+      "shown_for": "Прикажи и за",
+      "behavior": "Понашање",
+      "timeouts": "Време на екрану",
+      "sounds": "Звукови",
+      "style": "Стил",
+      "modules": "Модули на траци",
+      "profile": "Профил",
+      "region": "Време и локација",
+      "privacy": "Приватност",
+      "wallpaper_picker": "Фасцикла и бирач",
+      "wallpaper_change": "Промена позадина",
+      "dock_hover": "Ефекат преласка",
+      "hiding": "Скривање",
+      "running": "Покренуте апликације"
     }
   },
   "sysnotif": {

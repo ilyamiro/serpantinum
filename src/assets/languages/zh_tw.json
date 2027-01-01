@@ -19,11 +19,9 @@
         "shell": "Shell",
         "uptime": "開機時間",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "歡迎",
       "general": "一般",
       "display": "顯示",
       "bar": "狀態列",
@@ -34,27 +32,25 @@
       "wellbeing": "數位健康",
       "tutorial": "教學",
       "update": "更新",
-      "about": "關於",
       "display_widgets": "小工具",
-      "display_general": "一般",
       "osd": "螢幕顯示 (OSD)",
       "dock": "Dock",
-      "bar_general": "一般",
+      "bar_general": "版面配置",
       "bar_modules": "模組",
       "display_lockscreen": "鎖定畫面",
       "screenshot": "螢幕截圖",
       "theme_appearance": "外觀",
       "theme_apps": "應用程式主題",
       "theme_wallpapers": "桌布",
-      "general_main": "一般",
       "general_presets": "預設集",
       "general_presets_personal": "個人",
       "general_presets_community": "社群",
       "general_weather": "天氣",
-      "notifications_main": "通知",
       "notifications_styles": "樣式",
       "plugins": "外掛",
-      "plugins_installed": "已安裝"
+      "plugins_installed": "已安裝",
+      "home": "首頁",
+      "lock_idle": "鎖定與閒置"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "由 @{author} 製作",
-      "about": "關於",
       "start_tutorial": "開始教學",
       "plugins": {
         "title": "試試社群外掛",
@@ -1803,6 +1797,36 @@
         "missing": "未安裝",
         "optional": "選用"
       }
+    },
+    "groups": {
+      "look": "外觀",
+      "desktop": "桌面",
+      "system": "系統"
+    },
+    "home": {
+      "look": "你的桌面",
+      "shortcuts": "常用設定",
+      "system": "這部電腦",
+      "up_to_date": "沒有待安裝的更新",
+      "checking": "正在檢查更新"
+    },
+    "sections": {
+      "placement": "大小和位置",
+      "search": "搜尋和開啟",
+      "shown_for": "同時顯示於",
+      "behavior": "行為",
+      "timeouts": "顯示時間",
+      "sounds": "音效",
+      "style": "樣式",
+      "modules": "列上的模組",
+      "profile": "個人資料",
+      "region": "時間和位置",
+      "privacy": "隱私",
+      "wallpaper_picker": "資料夾和選擇器",
+      "wallpaper_change": "更換桌布",
+      "dock_hover": "懸停效果",
+      "hiding": "隱藏",
+      "running": "執行中的應用程式"
     }
   },
   "sysnotif": {

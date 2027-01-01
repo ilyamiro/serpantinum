@@ -11,7 +11,7 @@ A plugin can add a website to search, filters for the wallpapers the user has, a
 
 | `place` | Is a | Where |
 | --- | --- | --- |
-| `wallpaper.source` | part, `WallpaperSource` | In **Settings → Theme → Wallpapers → Wallpaper search provider** |
+| `wallpaper.source` | part, `WallpaperSource` | In **Settings → Wallpapers → Wallpaper search provider** |
 | `wallpaper.filter` | part, `WallpaperFilter` | In the filter bar, after **Video** |
 | `wallpaper.item` | button | On the selected wallpaper, beside the star |
 
@@ -97,7 +97,7 @@ WallpaperFilter {
 
 ## Try it
 
-Save the files in an empty folder and run `serpantinum plugin link <folder>`. Pick **Picsum** in **Settings → Theme → Wallpapers → Wallpaper search provider**, then open the picker from the bar, or with:
+Save the files in an empty folder and run `serpantinum plugin link <folder>`. Pick **Picsum** in **Settings → Wallpapers → Wallpaper search provider**, then open the picker from the bar, or with:
 
 ```sh
 serpantinum msg toggle wallpaper

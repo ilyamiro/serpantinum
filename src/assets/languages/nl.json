@@ -19,11 +19,9 @@
         "shell": "Shell",
         "uptime": "Uptime",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "Welkom",
       "general": "Algemeen",
       "display": "Beeldscherm",
       "bar": "Balk",
@@ -34,27 +32,25 @@
       "wellbeing": "Welzijn",
       "tutorial": "Zelfstudie",
       "update": "Bijwerken",
-      "about": "Over",
       "display_widgets": "Widgets",
-      "display_general": "Algemeen",
       "osd": "On-Screen Display",
       "dock": "Dock",
-      "bar_general": "Algemeen",
+      "bar_general": "Indeling",
       "bar_modules": "Modules",
       "display_lockscreen": "Vergrendelscherm",
       "screenshot": "Screenshot",
       "theme_appearance": "Uiterlijk",
       "theme_apps": "App-thema's",
       "theme_wallpapers": "Achtergronden",
-      "general_main": "Algemeen",
       "general_presets": "Voorinstellingen",
       "general_presets_personal": "Persoonlijk",
       "general_presets_community": "Community",
       "general_weather": "Weer",
-      "notifications_main": "Meldingen",
       "notifications_styles": "Stijlen",
       "plugins": "Plug-ins",
-      "plugins_installed": "Geïnstalleerd"
+      "plugins_installed": "Geïnstalleerd",
+      "home": "Start",
+      "lock_idle": "Vergrendeling en inactiviteit"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "door @{author}",
-      "about": "Over",
       "start_tutorial": "Zelfstudie starten",
       "plugins": {
         "title": "Probeer community-plug-ins",
@@ -1803,6 +1797,36 @@
         "missing": "niet geïnstalleerd",
         "optional": "optioneel"
       }
+    },
+    "groups": {
+      "look": "Uiterlijk",
+      "desktop": "Bureaublad",
+      "system": "Systeem"
+    },
+    "home": {
+      "look": "Je bureaublad",
+      "shortcuts": "Veelgebruikte instellingen",
+      "system": "Deze computer",
+      "up_to_date": "Geen updates in de wacht",
+      "checking": "Zoeken naar updates"
+    },
+    "sections": {
+      "placement": "Grootte en positie",
+      "search": "Zoeken en openen",
+      "shown_for": "Ook tonen voor",
+      "behavior": "Gedrag",
+      "timeouts": "Tijd op het scherm",
+      "sounds": "Geluiden",
+      "style": "Stijl",
+      "modules": "Modules op de balk",
+      "profile": "Profiel",
+      "region": "Tijd en locatie",
+      "privacy": "Privacy",
+      "wallpaper_picker": "Map en kiezer",
+      "wallpaper_change": "Achtergronden wisselen",
+      "dock_hover": "Hovereffect",
+      "hiding": "Verbergen",
+      "running": "Actieve apps"
     }
   },
   "sysnotif": {

@@ -19,11 +19,9 @@
         "shell": "셸",
         "uptime": "가동 시간",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "시작",
       "general": "일반",
       "display": "디스플레이",
       "bar": "바",
@@ -34,27 +32,25 @@
       "wellbeing": "사용 시간",
       "tutorial": "튜토리얼",
       "update": "업데이트",
-      "about": "정보",
       "display_widgets": "위젯",
-      "display_general": "일반",
       "osd": "OSD",
       "dock": "도크",
-      "bar_general": "일반",
+      "bar_general": "레이아웃",
       "bar_modules": "모듈",
       "display_lockscreen": "잠금 화면",
       "screenshot": "스크린샷",
       "theme_appearance": "모양",
       "theme_apps": "앱 테마",
       "theme_wallpapers": "배경화면",
-      "general_main": "일반",
       "general_presets": "프리셋",
       "general_presets_personal": "개인",
       "general_presets_community": "커뮤니티",
       "general_weather": "날씨",
-      "notifications_main": "알림",
       "notifications_styles": "스타일",
       "plugins": "플러그인",
-      "plugins_installed": "설치됨"
+      "plugins_installed": "설치됨",
+      "home": "홈",
+      "lock_idle": "잠금 및 유휴"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "@{author} 제작",
-      "about": "정보",
       "start_tutorial": "튜토리얼 시작",
       "plugins": {
         "title": "커뮤니티 플러그인 사용해 보기",
@@ -1803,6 +1797,36 @@
         "missing": "설치되지 않음",
         "optional": "선택 사항"
       }
+    },
+    "groups": {
+      "look": "모양",
+      "desktop": "데스크톱",
+      "system": "시스템"
+    },
+    "home": {
+      "look": "내 데스크톱",
+      "shortcuts": "자주 쓰는 설정",
+      "system": "이 컴퓨터",
+      "up_to_date": "대기 중인 업데이트 없음",
+      "checking": "업데이트 확인 중"
+    },
+    "sections": {
+      "placement": "크기 및 위치",
+      "search": "검색 및 열기",
+      "shown_for": "다음에도 표시",
+      "behavior": "동작",
+      "timeouts": "화면 표시 시간",
+      "sounds": "소리",
+      "style": "스타일",
+      "modules": "바의 모듈",
+      "profile": "프로필",
+      "region": "시간 및 위치",
+      "privacy": "개인정보 보호",
+      "wallpaper_picker": "폴더 및 선택기",
+      "wallpaper_change": "배경화면 변경",
+      "dock_hover": "호버 효과",
+      "hiding": "숨기기",
+      "running": "실행 중인 앱"
     }
   },
   "sysnotif": {

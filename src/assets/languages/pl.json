@@ -1479,11 +1479,9 @@
         "shell": "Powłoka",
         "uptime": "Czas pracy",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "Witaj",
       "general": "Ogólne",
       "display": "Ekran",
       "bar": "Pasek",
@@ -1494,27 +1492,25 @@
       "wellbeing": "Cyfrowa równowaga",
       "tutorial": "Samouczek",
       "update": "Aktualizacja",
-      "about": "O programie",
       "display_widgets": "Widżety",
-      "display_general": "Ogólne",
       "osd": "Menu ekranowe (OSD)",
       "dock": "Dok",
-      "bar_general": "Ogólne",
+      "bar_general": "Układ",
       "bar_modules": "Moduły",
       "display_lockscreen": "Ekran blokady",
       "screenshot": "Zrzut ekranu",
       "theme_appearance": "Wygląd",
       "theme_apps": "Motywy aplikacji",
       "theme_wallpapers": "Tapety",
-      "general_main": "Ogólne",
       "general_presets": "Presety",
       "general_presets_personal": "Osobiste",
       "general_presets_community": "Społeczność",
       "general_weather": "Pogoda",
-      "notifications_main": "Powiadomienia",
       "notifications_styles": "Style",
       "plugins": "Wtyczki",
-      "plugins_installed": "Zainstalowane"
+      "plugins_installed": "Zainstalowane",
+      "home": "Start",
+      "lock_idle": "Blokada i bezczynność"
     },
     "launcher": {
       "position": {
@@ -1728,8 +1724,6 @@
       }
     },
     "welcome": {
-      "by_author": "autor: @{author}",
-      "about": "O programie",
       "start_tutorial": "Rozpocznij samouczek",
       "plugins": {
         "title": "Wypróbuj wtyczki społeczności",
@@ -3263,6 +3257,36 @@
         "missing": "nie zainstalowano",
         "optional": "opcjonalne"
       }
+    },
+    "groups": {
+      "look": "Wygląd",
+      "desktop": "Pulpit",
+      "system": "System"
+    },
+    "home": {
+      "look": "Twój pulpit",
+      "shortcuts": "Częste ustawienia",
+      "system": "Ten komputer",
+      "up_to_date": "Brak oczekujących aktualizacji",
+      "checking": "Sprawdzanie aktualizacji"
+    },
+    "sections": {
+      "placement": "Rozmiar i położenie",
+      "search": "Wyszukiwanie i otwieranie",
+      "shown_for": "Pokazuj także dla",
+      "behavior": "Zachowanie",
+      "timeouts": "Czas na ekranie",
+      "sounds": "Dźwięki",
+      "style": "Styl",
+      "modules": "Moduły na pasku",
+      "profile": "Profil",
+      "region": "Czas i lokalizacja",
+      "privacy": "Prywatność",
+      "wallpaper_picker": "Folder i selektor",
+      "wallpaper_change": "Zmiana tapet",
+      "dock_hover": "Efekt najechania",
+      "hiding": "Ukrywanie",
+      "running": "Uruchomione aplikacje"
     }
   },
   "gov_alerts": {

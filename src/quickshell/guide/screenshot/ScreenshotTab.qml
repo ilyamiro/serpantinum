@@ -239,9 +239,9 @@ GuideTab {
 
         ColumnLayout {
             id: pageColumn
-            x: rootObj.s(8)
+            x: (page.width - width) / 2
             y: rootObj.s(8)
-            width: page.width - rootObj.s(16)
+            width: rootObj.pageWidth(page.width - rootObj.s(16), false)
             height: page.contentHeight - rootObj.s(16)
             spacing: rootObj.s(6)
 

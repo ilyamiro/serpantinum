@@ -19,11 +19,9 @@
         "shell": "Оболочка",
         "uptime": "Время работы",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "Добро пожаловать",
       "general": "Общие",
       "display": "Экран",
       "bar": "Панель",
@@ -34,27 +32,25 @@
       "wellbeing": "Благополучие",
       "tutorial": "Обучение",
       "update": "Обновления",
-      "about": "О программе",
       "display_widgets": "Виджеты",
-      "display_general": "Общие",
       "osd": "OSD",
       "dock": "Док",
-      "bar_general": "Основные",
+      "bar_general": "Расположение",
       "bar_modules": "Модули",
       "display_lockscreen": "Экран блокировки",
       "screenshot": "Скриншот",
       "theme_appearance": "Оформление",
       "theme_apps": "Темы приложений",
       "theme_wallpapers": "Обои",
-      "general_main": "Общие",
       "general_presets": "Пресеты",
       "general_presets_personal": "Личные",
       "general_presets_community": "Сообщество",
       "general_weather": "Погода",
-      "notifications_main": "Уведомления",
       "notifications_styles": "Стили",
       "plugins": "Плагины",
-      "plugins_installed": "Установленные"
+      "plugins_installed": "Установленные",
+      "home": "Главная",
+      "lock_idle": "Блокировка и бездействие"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "от @{author}",
-      "about": "О программе",
       "start_tutorial": "Начать обучение",
       "plugins": {
         "title": "Попробуйте плагины сообщества",
@@ -1804,6 +1798,36 @@
         "missing": "не установлено",
         "optional": "необязательно"
       }
+    },
+    "groups": {
+      "look": "Вид",
+      "desktop": "Рабочий стол",
+      "system": "Система"
+    },
+    "home": {
+      "look": "Ваш рабочий стол",
+      "shortcuts": "Частые настройки",
+      "system": "Этот компьютер",
+      "up_to_date": "Новых обновлений нет",
+      "checking": "Проверка обновлений"
+    },
+    "sections": {
+      "placement": "Размер и положение",
+      "search": "Поиск и запуск",
+      "shown_for": "Показывать также для",
+      "behavior": "Поведение",
+      "timeouts": "Время на экране",
+      "sounds": "Звуки",
+      "style": "Стиль",
+      "modules": "Модули на панели",
+      "profile": "Профиль",
+      "region": "Время и местоположение",
+      "privacy": "Конфиденциальность",
+      "wallpaper_picker": "Папка и выбор обоев",
+      "wallpaper_change": "Смена обоев",
+      "dock_hover": "Эффект наведения",
+      "hiding": "Скрытие",
+      "running": "Запущенные приложения"
     }
   },
   "sysnotif": {

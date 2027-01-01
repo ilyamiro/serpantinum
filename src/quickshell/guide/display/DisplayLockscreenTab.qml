@@ -99,6 +99,8 @@ DisplayLockscreenState {
                 description: I18n.t("guide.display.lockscreen.wallpaper_blur.desc", "How strongly the lock screen background is blurred")
                 searchKeywords: "lockscreen lock screen wallpaper background blur strength amount visible"
 
+                SliderValue { slider: wallpaperBlurSlider }
+
                 Draggable {
                     id: wallpaperBlurSlider
                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter

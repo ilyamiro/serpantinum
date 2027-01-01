@@ -19,11 +19,9 @@
         "shell": "शेल",
         "uptime": "अपटाइम",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "स्वागत है",
       "general": "सामान्य",
       "display": "डिस्प्ले",
       "bar": "बार",
@@ -34,27 +32,25 @@
       "wellbeing": "वेलबीइंग",
       "tutorial": "ट्यूटोरियल",
       "update": "अपडेट",
-      "about": "के बारे में",
       "display_widgets": "विजेट्स",
-      "display_general": "सामान्य",
       "osd": "ऑन-स्क्रीन डिस्प्ले",
       "dock": "डॉक",
-      "bar_general": "सामान्य",
+      "bar_general": "लेआउट",
       "bar_modules": "मॉड्यूल्स",
       "display_lockscreen": "लॉक स्क्रीन",
       "screenshot": "स्क्रीनशॉट",
       "theme_appearance": "रूप",
       "theme_apps": "ऐप थीम",
       "theme_wallpapers": "वॉलपेपर",
-      "general_main": "सामान्य",
       "general_presets": "प्रीसेट",
       "general_presets_personal": "व्यक्तिगत",
       "general_presets_community": "समुदाय",
       "general_weather": "मौसम",
-      "notifications_main": "सूचनाएँ",
       "notifications_styles": "शैलियाँ",
       "plugins": "प्लगइन",
-      "plugins_installed": "इंस्टॉल किए गए"
+      "plugins_installed": "इंस्टॉल किए गए",
+      "home": "होम",
+      "lock_idle": "लॉक और निष्क्रियता"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "@{author} द्वारा",
-      "about": "के बारे में",
       "start_tutorial": "ट्यूटोरियल शुरू करें",
       "plugins": {
         "title": "समुदाय प्लगइन आज़माएँ",
@@ -1803,6 +1797,36 @@
         "missing": "इंस्टॉल नहीं है",
         "optional": "वैकल्पिक"
       }
+    },
+    "groups": {
+      "look": "रूप",
+      "desktop": "डेस्कटॉप",
+      "system": "सिस्टम"
+    },
+    "home": {
+      "look": "आपका डेस्कटॉप",
+      "shortcuts": "सामान्य सेटिंग्स",
+      "system": "यह कंप्यूटर",
+      "up_to_date": "कोई अपडेट बाकी नहीं",
+      "checking": "अपडेट की जाँच हो रही है"
+    },
+    "sections": {
+      "placement": "आकार और स्थिति",
+      "search": "खोजना और खोलना",
+      "shown_for": "इनके लिए भी दिखाएँ",
+      "behavior": "व्यवहार",
+      "timeouts": "स्क्रीन पर समय",
+      "sounds": "ध्वनियाँ",
+      "style": "शैली",
+      "modules": "बार पर मॉड्यूल",
+      "profile": "प्रोफ़ाइल",
+      "region": "समय और स्थान",
+      "privacy": "गोपनीयता",
+      "wallpaper_picker": "फ़ोल्डर और पिकर",
+      "wallpaper_change": "वॉलपेपर बदलना",
+      "dock_hover": "होवर प्रभाव",
+      "hiding": "छिपाना",
+      "running": "चल रहे ऐप्स"
     }
   },
   "sysnotif": {

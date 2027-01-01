@@ -19,11 +19,9 @@
         "shell": "Shell",
         "uptime": "Tempo ligado",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "Boas-vindas",
       "general": "Geral",
       "display": "Tela",
       "bar": "Barra",
@@ -34,27 +32,25 @@
       "wellbeing": "Bem-estar",
       "tutorial": "Tutorial",
       "update": "Atualizar",
-      "about": "Sobre",
       "display_widgets": "Widgets",
-      "display_general": "Geral",
       "osd": "Exibição na tela",
       "dock": "Dock",
-      "bar_general": "Geral",
+      "bar_general": "Disposição",
       "bar_modules": "Módulos",
       "display_lockscreen": "Tela de bloqueio",
       "screenshot": "Captura de tela",
       "theme_appearance": "Aparência",
       "theme_apps": "Tema dos aplicativos",
       "theme_wallpapers": "Papéis de parede",
-      "general_main": "Geral",
       "general_presets": "Predefinições",
       "general_presets_personal": "Pessoais",
       "general_presets_community": "Comunidade",
       "general_weather": "Clima",
-      "notifications_main": "Notificações",
       "notifications_styles": "Estilos",
       "plugins": "Plugins",
-      "plugins_installed": "Instalados"
+      "plugins_installed": "Instalados",
+      "home": "Início",
+      "lock_idle": "Bloqueio e inatividade"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "por @{author}",
-      "about": "Sobre",
       "start_tutorial": "Iniciar tutorial",
       "plugins": {
         "title": "Experimente os plugins da comunidade",
@@ -1803,6 +1797,36 @@
         "missing": "não instalado",
         "optional": "opcional"
       }
+    },
+    "groups": {
+      "look": "Visual",
+      "desktop": "Área de trabalho",
+      "system": "Sistema"
+    },
+    "home": {
+      "look": "Sua área de trabalho",
+      "shortcuts": "Configurações comuns",
+      "system": "Este computador",
+      "up_to_date": "Nenhuma atualização pendente",
+      "checking": "Verificando atualizações"
+    },
+    "sections": {
+      "placement": "Tamanho e posição",
+      "search": "Pesquisar e abrir",
+      "shown_for": "Mostrar também para",
+      "behavior": "Comportamento",
+      "timeouts": "Tempo na tela",
+      "sounds": "Sons",
+      "style": "Estilo",
+      "modules": "Módulos na barra",
+      "profile": "Perfil",
+      "region": "Hora e localização",
+      "privacy": "Privacidade",
+      "wallpaper_picker": "Pasta e seletor",
+      "wallpaper_change": "Troca de papéis de parede",
+      "dock_hover": "Efeito ao passar o cursor",
+      "hiding": "Ocultação",
+      "running": "Aplicativos em execução"
     }
   },
   "sysnotif": {

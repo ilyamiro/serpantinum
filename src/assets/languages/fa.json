@@ -19,11 +19,9 @@
         "shell": "پوسته",
         "uptime": "مدت‌زمان روشن‌بودن",
         "default_os": "لینوکس"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "خوش‌آمدید",
       "general": "عمومی",
       "display": "نمایشگر",
       "bar": "نوار",
@@ -34,27 +32,25 @@
       "wellbeing": "سلامت دیجیتال",
       "tutorial": "آموزش",
       "update": "به‌روزرسانی",
-      "about": "درباره",
       "display_widgets": "ابزارک‌ها",
-      "display_general": "عمومی",
       "osd": "نمایشگر روی صفحه",
       "dock": "داک",
-      "bar_general": "عمومی",
+      "bar_general": "چیدمان",
       "bar_modules": "ماژول‌ها",
       "display_lockscreen": "صفحه قفل",
       "screenshot": "عکس صفحه",
       "theme_appearance": "ظاهر",
       "theme_apps": "پوسته برنامه‌ها",
       "theme_wallpapers": "تصاویر پس‌زمینه",
-      "general_main": "عمومی",
       "general_presets": "پیش‌تنظیم‌ها",
       "general_presets_personal": "شخصی",
       "general_presets_community": "جامعه",
       "general_weather": "آب‌وهوا",
-      "notifications_main": "اعلان‌ها",
       "notifications_styles": "سبک‌ها",
       "plugins": "افزونه‌ها",
-      "plugins_installed": "نصب‌شده"
+      "plugins_installed": "نصب‌شده",
+      "home": "خانه",
+      "lock_idle": "قفل و بیکاری"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "توسط @{author}",
-      "about": "درباره",
       "start_tutorial": "شروع آموزش",
       "plugins": {
         "title": "افزونه‌های جامعه را امتحان کنید",
@@ -1803,6 +1797,36 @@
         "missing": "نصب نشده",
         "optional": "اختیاری"
       }
+    },
+    "groups": {
+      "look": "ظاهر",
+      "desktop": "میزکار",
+      "system": "سیستم"
+    },
+    "home": {
+      "look": "میزکار شما",
+      "shortcuts": "تنظیمات پرکاربرد",
+      "system": "این رایانه",
+      "up_to_date": "به‌روزرسانی در انتظاری نیست",
+      "checking": "در حال بررسی به‌روزرسانی‌ها"
+    },
+    "sections": {
+      "placement": "اندازه و موقعیت",
+      "search": "جستجو و باز کردن",
+      "shown_for": "نمایش برای این‌ها هم",
+      "behavior": "رفتار",
+      "timeouts": "مدت نمایش روی صفحه",
+      "sounds": "صداها",
+      "style": "سبک",
+      "modules": "ماژول‌های روی نوار",
+      "profile": "نمایه",
+      "region": "زمان و مکان",
+      "privacy": "حریم خصوصی",
+      "wallpaper_picker": "پوشه و انتخابگر",
+      "wallpaper_change": "تغییر کاغذدیواری‌ها",
+      "dock_hover": "جلوه هنگام اشاره",
+      "hiding": "پنهان شدن",
+      "running": "برنامه‌های در حال اجرا"
     }
   },
   "sysnotif": {

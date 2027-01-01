@@ -20,11 +20,15 @@ WallpaperTabState {
 
         WallpaperPreview { tab: wallpaperTabRoot }
 
+        SettingsHeading { text: I18n.t("guide.sections.wallpaper_picker", "Folder and picker") }
+
         WallpaperDirRow { id: wallpaperDirRow; tab: wallpaperTabRoot }
 
         WallpaperSearchProviderRow { id: searchProviderRow; tab: wallpaperTabRoot }
 
         PickerStyleRow { tab: wallpaperTabRoot }
+
+        SettingsHeading { text: I18n.t("guide.sections.wallpaper_change", "Changing wallpapers") }
 
         WallpaperCarouselSection { tab: wallpaperTabRoot }
 

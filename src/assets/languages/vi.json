@@ -19,11 +19,9 @@
         "shell": "Shell",
         "uptime": "Thời gian hoạt động",
         "default_os": "Linux"
-      },
-      "github_repo": "ilyamiro/serpantinum"
+      }
     },
     "tabs": {
-      "welcome": "Chào mừng",
       "general": "Chung",
       "display": "Màn hình",
       "bar": "Thanh tác vụ",
@@ -34,27 +32,25 @@
       "wellbeing": "Sức khỏe số",
       "tutorial": "Hướng dẫn",
       "update": "Cập nhật",
-      "about": "Giới thiệu",
       "display_widgets": "Tiện ích",
-      "display_general": "Chung",
       "osd": "OSD",
       "dock": "Dock",
-      "bar_general": "Chung",
+      "bar_general": "Bố cục",
       "bar_modules": "Mô-đun",
       "display_lockscreen": "Màn hình khóa",
       "screenshot": "Ảnh chụp màn hình",
       "theme_appearance": "Giao diện",
       "theme_apps": "Giao diện ứng dụng",
       "theme_wallpapers": "Hình nền",
-      "general_main": "Chung",
       "general_presets": "Cấu hình sẵn",
       "general_presets_personal": "Cá nhân",
       "general_presets_community": "Cộng đồng",
       "general_weather": "Thời tiết",
-      "notifications_main": "Thông báo",
       "notifications_styles": "Kiểu",
       "plugins": "Plugin",
-      "plugins_installed": "Đã cài"
+      "plugins_installed": "Đã cài",
+      "home": "Trang chủ",
+      "lock_idle": "Khóa và chờ"
     },
     "launcher": {
       "position": {
@@ -268,8 +264,6 @@
       }
     },
     "welcome": {
-      "by_author": "bởi @{author}",
-      "about": "Giới thiệu",
       "start_tutorial": "Bắt đầu hướng dẫn",
       "plugins": {
         "title": "Thử các plugin của cộng đồng",
@@ -1803,6 +1797,36 @@
         "missing": "chưa cài đặt",
         "optional": "tùy chọn"
       }
+    },
+    "groups": {
+      "look": "Giao diện",
+      "desktop": "Màn hình nền",
+      "system": "Hệ thống"
+    },
+    "home": {
+      "look": "Màn hình nền của bạn",
+      "shortcuts": "Cài đặt thường dùng",
+      "system": "Máy tính này",
+      "up_to_date": "Không có bản cập nhật nào đang chờ",
+      "checking": "Đang kiểm tra cập nhật"
+    },
+    "sections": {
+      "placement": "Kích thước và vị trí",
+      "search": "Tìm kiếm và mở",
+      "shown_for": "Cũng hiển thị cho",
+      "behavior": "Hành vi",
+      "timeouts": "Thời gian trên màn hình",
+      "sounds": "Âm thanh",
+      "style": "Kiểu",
+      "modules": "Mô-đun trên thanh",
+      "profile": "Hồ sơ",
+      "region": "Thời gian và vị trí",
+      "privacy": "Quyền riêng tư",
+      "wallpaper_picker": "Thư mục và bộ chọn",
+      "wallpaper_change": "Thay đổi hình nền",
+      "dock_hover": "Hiệu ứng khi di chuột",
+      "hiding": "Ẩn",
+      "running": "Ứng dụng đang chạy"
     }
   },
   "sysnotif": {

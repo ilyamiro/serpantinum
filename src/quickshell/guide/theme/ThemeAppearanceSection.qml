@@ -168,6 +168,8 @@ SettingsBlob {
         description: I18n.t("guide.theme.element_opacity.desc", "Opacity of the bar, dock, widgets and every other shell element")
         searchKeywords: "element opacity transparency transparent translucent alpha bar dock widgets"
 
+        SliderValue { slider: elementOpacitySlider }
+
         Draggable {
             id: elementOpacitySlider
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
