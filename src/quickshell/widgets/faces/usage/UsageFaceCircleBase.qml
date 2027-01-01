@@ -31,6 +31,7 @@ Item {
     }
 
     readonly property real rawValue: {
+        if (root.metric === "gpu") return isNaN(SysData.gpu) ? 0.0 : SysData.gpu / 100.0;
         if (root.metric === "ram") return isNaN(SysData.ramPercent) ? 0.0 : SysData.ramPercent / 100.0;
         if (root.metric === "temp") return isNaN(SysData.temp) ? 0.0 : Math.max(0.0, Math.min(1.0, SysData.temp / 100.0));
         if (root.metric === "disk") return isNaN(SysData.diskPercent) ? 0.0 : SysData.diskPercent / 100.0;
@@ -63,6 +64,7 @@ Item {
     }
 
     readonly property string metricIcon: {
+        if (root.metric === "gpu") return String.fromCodePoint(0xF08AE);
         if (root.metric === "ram") return String.fromCodePoint(0xF035C);
         if (root.metric === "temp") return String.fromCodePoint(0xF050F);
         if (root.metric === "disk") return String.fromCodePoint(0xF02CA);
@@ -70,6 +72,7 @@ Item {
     }
 
     readonly property string metricTitle: {
+        if (root.metric === "gpu") return I18n.t("quickactions.systemusage.gpu", "GPU");
         if (root.metric === "ram") return I18n.t("quickactions.systemusage.ram");
         if (root.metric === "temp") return I18n.t("quickactions.systemusage.temp");
         if (root.metric === "disk") return SysData.diskTotalGb > 0 ? SysData.formatGb(SysData.diskTotalGb) : "";

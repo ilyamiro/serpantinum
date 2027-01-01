@@ -470,6 +470,20 @@ QtObject {
             },
             additionalSettings: registry.usageGraphSettings
         },
+        "gpu": {
+            name: I18n.t("quickactions.systemusage.gpu", "GPU"),
+            icon: String.fromCodePoint(0xF08AE),
+            category: "system",
+            defaultWidth: 180,
+            defaultHeight: 130,
+            defaultVariant: "default",
+            variants: {
+                "default": { file: "faces/usage/UsageFaceBase.qml",       props: { metric: "gpu" }, icon: "1", label: I18n.t("widgets.variants.default") },
+                "circle":  { file: "faces/usage/UsageFaceCircleBase.qml", props: { metric: "gpu" }, icon: "2", label: I18n.t("widgets.variants.circle", "Circle") },
+                "graph":   { file: "faces/usage/UsageFaceGraphBase.qml",  props: { metric: "gpu" }, icon: "3", label: I18n.t("widgets.variants.graph", "Graph") }
+            },
+            additionalSettings: registry.usageGraphSettings
+        },
         "ram": {
             name: I18n.t("quickactions.systemusage.ram"),
             icon: String.fromCodePoint(0xF035C),

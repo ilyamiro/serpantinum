@@ -43,6 +43,7 @@ Item {
 
     readonly property var samples: {
         if (!root.track) return [];
+        if (root.metric === "gpu") return root.track.gpu || [];
         if (root.metric === "ram") return root.track.ramPercent || [];
         if (root.metric === "temp") return root.track.temp || [];
         return root.track.cpu || [];
@@ -101,6 +102,7 @@ Item {
     }
 
     readonly property string metricTitle: {
+        if (root.metric === "gpu") return I18n.t("quickactions.systemusage.gpu", "GPU");
         if (root.metric === "ram") return I18n.t("quickactions.systemusage.ram");
         if (root.metric === "temp") return I18n.t("quickactions.systemusage.temp");
         return I18n.t("quickactions.systemusage.cpu");

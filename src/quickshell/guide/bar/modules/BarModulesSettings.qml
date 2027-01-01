@@ -149,15 +149,16 @@ GuideTab {
     readonly property var sysmonStats: {
         if (Array.isArray(barValues.sysmonStats)) return barValues.sysmonStats;
         if (barValues.sysmon && Array.isArray(barValues.sysmon.stats)) return barValues.sysmon.stats;
-        if (barValues.sysmonShowCpu !== undefined || barValues.sysmonShowRam !== undefined || barValues.sysmonShowTemp !== undefined || barValues.sysmonShowDisk !== undefined) {
+        if (barValues.sysmonShowCpu !== undefined || barValues.sysmonShowGpu !== undefined || barValues.sysmonShowRam !== undefined || barValues.sysmonShowTemp !== undefined || barValues.sysmonShowDisk !== undefined) {
             let stats = [];
             if (barValues.sysmonShowCpu !== false) stats.push("cpu");
+            if (barValues.sysmonShowGpu === true) stats.push("gpu");
             if (barValues.sysmonShowRam !== false) stats.push("ram");
             if (barValues.sysmonShowTemp !== false) stats.push("temp");
             if (barValues.sysmonShowDisk === true) stats.push("disk");
             return stats;
         }
-        return ["cpu", "ram", "temp"];
+        return ["cpu", "gpu", "ram", "temp"];
     }
 
     readonly property string wellbeingStyle: String(barValues.wellbeingStyle || "pill")

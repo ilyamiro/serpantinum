@@ -374,6 +374,13 @@ QtObject {
                     icon: "󰍛",
                     face: "faces/sysmon/SysMonFace.qml"
                 },
+                "text": {
+                    id: "text",
+                    name: I18n.t("guide.bar.sysmon.style.name.text", "Text"),
+                    desc: I18n.t("guide.bar.sysmon.style.text", "Compact text readout with status dots"),
+                    icon: "󰍛",
+                    face: "faces/sysmon/SysMonFace.qml"
+                },
                 "christmas": {
                     id: "christmas",
                     name: I18n.t("guide.bar.sysmon.style.name.christmas", "Christmas"),
