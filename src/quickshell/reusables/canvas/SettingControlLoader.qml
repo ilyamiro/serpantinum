@@ -402,6 +402,7 @@ Loader {
                 anchors.centerIn: parent
                 width: singleRowWidth
                 scaleFunc: (v) => Scaler.s(v * 0.85)
+                cornerRadius: ThemeBackend.borderRadius * 0.85
                 names: loader.setting ? loader.toList(loader.setting.options).map(o => o.value) : []
                 onSelected: (v) => {
                     loader.writeValue(v);

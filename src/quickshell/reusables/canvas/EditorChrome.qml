@@ -114,8 +114,8 @@ ColumnLayout {
         return Math.max(s(8), Math.min(chrome.limitY - implicitHeight - s(15), Math.max(s(15), chrome.targetY + chrome.targetHeight - implicitHeight - s(15))));
     }
 
-    x: chrome.relativeToTarget ? (chrome.screenPosX - chrome.targetX) : chrome.screenPosX
-    y: chrome.relativeToTarget ? (chrome.screenPosY - chrome.targetY) : chrome.screenPosY
+    x: Math.round(chrome.relativeToTarget ? (chrome.screenPosX - chrome.targetX) : chrome.screenPosX)
+    y: Math.round(chrome.relativeToTarget ? (chrome.screenPosY - chrome.targetY) : chrome.screenPosY)
 
     component BottomSetting: SettingControlLoader {
         required property var modelData
