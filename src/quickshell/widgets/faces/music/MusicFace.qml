@@ -387,7 +387,8 @@ Item {
                             Layout.minimumWidth: 0
                             Layout.alignment: Qt.AlignVCenter
                             from: 0.0
-                            to: root.player ? root.player.length : 100.0
+                            to: root.player ? MprisController.trackLength(root.player) : 100.0
+                            enabled: !MprisController.isLengthUnknown(root.player)
                             value: MprisController.livePosition
                             playing: root.player ? root.player.isPlaying : false
                             waveColor: Festive.decorations ? Festive.red : ThemeBackend.mauve
@@ -432,7 +433,7 @@ Item {
                         }
 
                         Text {
-                            text: root.isMediaActive && root.player ? root.formatTime(root.player.length) : "--:--"
+                            text: root.isMediaActive && root.player ? MprisController.formatLength(root.player) : "--:--"
                             font.family: ThemeBackend.fontFamily
                             font.weight: Font.Bold
                             font.pixelSize: Math.max(7, root.subSize * 0.85)

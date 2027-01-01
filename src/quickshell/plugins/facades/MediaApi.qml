@@ -11,7 +11,7 @@ QtObject {
     readonly property string artUrl: MprisController.currentArtUrl
     readonly property bool playing: MprisController.isPlaying
     readonly property real position: active ? MprisController.livePosition : 0
-    readonly property real length: active && active.length ? active.length : 0
+    readonly property real length: MprisController.trackLength(active)
 
     function playPause() {
         if (active && active.canTogglePlaying) active.togglePlaying();

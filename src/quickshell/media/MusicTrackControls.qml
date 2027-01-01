@@ -141,7 +141,8 @@ ColumnLayout {
                 anchors.fill: parent
                 active: root.active
                 from: 0.0
-                to: root.targetPlayer ? root.targetPlayer.length : 100.0
+                to: root.targetPlayer ? MprisController.trackLength(root.targetPlayer) : 100.0
+                enabled: !MprisController.isLengthUnknown(root.targetPlayer)
                 value: root.currentLivePosition
                 playing: root.targetPlayer ? root.targetPlayer.isPlaying : false
                 waveColor: Festive.decorations ? Festive.green : (ThemeBackend.mauve || "#cba6f7")
@@ -201,7 +202,7 @@ ColumnLayout {
             }
             Item { Layout.fillWidth: true }
             Text { 
-                text: root.formatTime(root.targetPlayer ? root.targetPlayer.length : 0); 
+                text: MprisController.formatLength(root.targetPlayer); 
                 color: root.dynamicTextColor; 
                 font.family: ThemeBackend.fontFamily; 
                 font.bold: true; 

@@ -63,8 +63,9 @@ BarFaceBase {
     readonly property var progressPlayer: isVertical ? targetPlayer : player
     readonly property real playProgress: {
         if (isPreview) return 0.42;
-        if (!progressPlayer || !(progressPlayer.length > 0)) return 0;
-        return Math.max(0, Math.min(1, MprisController.livePosition / progressPlayer.length));
+        let len = MprisController.trackLength(progressPlayer);
+        if (!(len > 0)) return 0;
+        return Math.max(0, Math.min(1, MprisController.livePosition / len));
     }
 
     property var player: MprisController.activePlayer
@@ -104,7 +105,7 @@ BarFaceBase {
         if (isPreview) return showRemaining ? "-02:18" : "01:24";
         if (!isMediaActive || !progressPlayer) return "--:--";
         let pos = MprisController.livePosition;
-        let len = progressPlayer.length;
+        let len = MprisController.trackLength(progressPlayer);
         if (showRemaining && len > 0) return "-" + MprisController.formatTime(len - pos);
         return MprisController.formatTime(pos);
     }
@@ -413,7 +414,7 @@ BarFaceBase {
                                 Text {
                                     text: root.infoMode === "author"
                                         ? (root.isPreview ? I18n.t("guide.bar.media.preview.author", "Song author") : (isMediaActive && player ? (player.trackArtist || "") : ""))
-                                        : (root.isPreview ? "01:24 / 03:42" : (isMediaActive && player ? (MprisController.formatTime(MprisController.livePosition) + " / " + MprisController.formatTime(player.length)) : ""))
+                                        : (root.isPreview ? "01:24 / 03:42" : (isMediaActive && player ? (MprisController.formatTime(MprisController.livePosition) + " / " + MprisController.formatLength(player)) : ""))
                                     font.family: ThemeBackend.fontFamily
                                     font.weight: Font.Black
                                     font.pixelSize: root.s(root.isCompact ? 9 : 10)

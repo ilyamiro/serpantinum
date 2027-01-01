@@ -112,6 +112,18 @@ Singleton {
         return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
     }
 
+    function isLengthUnknown(player) {
+        return !!player && player.length > 1000000;
+    }
+
+    function trackLength(player) {
+        return player && !isLengthUnknown(player) ? player.length : 0;
+    }
+
+    function formatLength(player) {
+        return isLengthUnknown(player) ? "--:--" : formatTime(trackLength(player));
+    }
+
     readonly property string activePlayerId: activePlayer ? (activePlayer.dbusName || activePlayer.identity || "") : ""
     readonly property bool hasActivePlayer: activePlayer !== null
     readonly property bool isPlaying: {

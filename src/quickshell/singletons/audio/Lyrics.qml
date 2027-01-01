@@ -479,7 +479,7 @@ Item {
             "title": root.trackTitle,
             "artist": root.trackArtist,
             "album": String((player && (player.trackAlbum || (player.metadata && player.metadata["xesam:album"]))) || ""),
-            "length": Number(player && player.length) || 0
+            "length": Number(MprisController.trackLength(player)) || 0
         };
     }
 

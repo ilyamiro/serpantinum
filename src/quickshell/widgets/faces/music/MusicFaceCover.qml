@@ -159,13 +159,13 @@ Item {
             Layout.rightMargin: -root.u(3)
             Layout.preferredHeight: root.u(16)
             from: 0.0
-            to: root.player ? root.player.length : 100.0
+            to: root.player ? MprisController.trackLength(root.player) : 100.0
             value: MprisController.livePosition
             active: root.visible && !root.previewMode
             playing: root.player ? root.player.isPlaying : false
             waveColor: Festive.decorations ? Festive.red : ThemeBackend.mauve
             strokeWidth: handleSize * 0.5
-            enabled: root.isMediaActive
+            enabled: root.isMediaActive && !MprisController.isLengthUnknown(root.player)
 
             Loader {
                 active: Festive.decorations
@@ -249,7 +249,7 @@ Item {
             Text {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.isMediaActive && root.player ? root.formatTime(root.player.length) : "--:--"
+                text: root.isMediaActive && root.player ? MprisController.formatLength(root.player) : "--:--"
                 color: ThemeBackend.subtext0
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: Math.max(8, root.u(10))
