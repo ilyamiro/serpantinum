@@ -87,13 +87,14 @@ Item {
 
     readonly property real cardCornerRadius: Math.max(ThemeBackend.borderRadius, root.host.s(14))
 
-    Rectangle {
+    Item {
         id: sharedSideMask
         width: Math.max(0, root.cardWidth)
         height: Math.max(0, root.cardHeight)
-        radius: root.cardCornerRadius
+        Rectangle { anchors.fill: parent; anchors.margins: 1; radius: root.cardCornerRadius }
         visible: false
         layer.enabled: root.visible && root.layoutReady && width > 0 && height > 0
+        layer.smooth: true
     }
 
     ListView {
@@ -180,6 +181,7 @@ Item {
 
                 Rectangle {
                     anchors.fill: parent
+                    anchors.margins: 1
                     radius: wallCard.cornerRadius
                     opacity: Math.min(slot.absT, 1) * 0.45
                     visible: opacity > 0.001 && !wallCard.isFailed

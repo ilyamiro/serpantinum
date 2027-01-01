@@ -88,13 +88,14 @@ Item {
         }
     }
 
-    Rectangle {
+    Item {
         id: sharedGridMask
         width: Math.max(0, grid.cellWidth - root.gap)
         height: Math.max(0, grid.cellHeight - root.gap)
-        radius: ThemeBackend.borderRadius
+        Rectangle { anchors.fill: parent; anchors.margins: 1; radius: ThemeBackend.borderRadius }
         visible: false
         layer.enabled: root.visible && width > 0 && height > 0
+        layer.smooth: true
     }
 
     GridView {

@@ -2169,13 +2169,15 @@ HostedPanel {
                 Repeater {
                     id: maskRep
                     model: 7
-                    delegate: Rectangle {
+                    delegate: Item {
+                        id: smoothMask
                         required property int index
                         readonly property bool enlarged: index === 0
                         readonly property real sideScale: Math.max(0.58, Math.pow(0.88, Math.max(0, index - 1)))
                         width: Math.max(0, (enlarged ? (window.itemWidth * 1.5 + window.s(4)) : (window.itemWidth * 0.48 * sideScale)) - 2 * window.borderWidth)
                         height: Math.max(0, (enlarged ? (window.itemHeight + window.s(30)) : (window.itemHeight * Math.max(0.62, Math.pow(0.90, Math.max(0, index - 1))))) - 2 * window.borderWidth)
-                        radius: {
+                        Rectangle { anchors.fill: parent; anchors.margins: 1; radius: smoothMask.maskRadius }
+                        readonly property real maskRadius: {
                             let baseR = ThemeBackend.borderRadius;
                             if (baseR <= 0) return 0;
                             let k = Math.min(1.0, Math.pow(baseR / 48, 2));
@@ -2184,6 +2186,7 @@ HostedPanel {
                         }
                         visible: false
                         layer.enabled: width > 0 && height > 0
+                        layer.smooth: true
                     }
                 }
             }
@@ -2453,7 +2456,8 @@ HostedPanel {
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: delegateRoot.dynamicRadius
+                                    anchors.margins: 2
+                                    radius: Math.max(0, delegateRoot.dynamicRadius - 1)
                                     color: delegateRoot.isFailed ? "transparent" : ThemeBackend.surface0
                                 }
 
@@ -2462,11 +2466,16 @@ HostedPanel {
                                     anchors.fill: parent
                                     active: paperContentFrame.maskActive && !paperContentFrame.useSharedMask
                                     sourceComponent: Component {
-                                        Rectangle {
+                                        Item {
                                             anchors.fill: parent
-                                            radius: delegateRoot.dynamicRadius
+                                            Rectangle {
+                                                anchors.fill: parent;
+                                                anchors.margins: 1;
+                                                radius: delegateRoot.dynamicRadius
+                                            }
                                             visible: false
                                             layer.enabled: true
+                                            layer.smooth: true
                                         }
                                     }
                                 }
@@ -2474,8 +2483,11 @@ HostedPanel {
                                 Item {
                                     anchors.fill: parent
                                     layer.enabled: paperContentFrame.maskActive && paperContentFrame.activeMask !== null
+                                    layer.smooth: true
                                     layer.effect: MultiEffect {
                                         maskEnabled: true
+                                        maskThresholdMin: 0.5
+                                        maskSpreadAtMin: 1.0
                                         maskSource: paperContentFrame.activeMask
                                     }
 
