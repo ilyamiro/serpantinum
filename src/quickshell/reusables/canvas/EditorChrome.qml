@@ -117,6 +117,18 @@ ColumnLayout {
     x: chrome.relativeToTarget ? (chrome.screenPosX - chrome.targetX) : chrome.screenPosX
     y: chrome.relativeToTarget ? (chrome.screenPosY - chrome.targetY) : chrome.screenPosY
 
+    component BottomSetting: SettingControlLoader {
+        required property var modelData
+        setting: modelData
+        targetItem: chrome.targetItem
+        targetData: chrome.targetData
+        typeData: chrome.typeData
+        hostOwner: chrome.hostOwner
+        revision: chrome.settingsRevision
+        onPropertyEdited: (propName, value) => chrome.settingPropertyEdited(propName, value)
+        onActionTriggered: (actionName) => chrome.settingActionTriggered(actionName)
+    }
+
     component ReadoutPill: Rectangle {
         property alias label: pillText.text
         implicitWidth: pillText.implicitWidth + chrome.s(16)
@@ -229,18 +241,8 @@ ColumnLayout {
         }
 
         Repeater {
-            model: chrome.bottomSettings
-            delegate: SettingControlLoader {
-                required property var modelData
-                setting: modelData
-                targetItem: chrome.targetItem
-                targetData: chrome.targetData
-                typeData: chrome.typeData
-                hostOwner: chrome.hostOwner
-                revision: chrome.settingsRevision
-                onPropertyEdited: (propName, value) => chrome.settingPropertyEdited(propName, value)
-                onActionTriggered: (actionName) => chrome.settingActionTriggered(actionName)
-            }
+            model: chrome.bottomSettings.filter(setting => setting.type !== "swatches")
+            delegate: BottomSetting {}
         }
 
         Dropdown {
@@ -342,6 +344,18 @@ ColumnLayout {
                     onDragFinished: chrome.opacityFinished()
                 }
             }
+        }
+    }
+
+    Row {
+        visible: chrome.showBottomRow && swatchSettings.count > 0
+        spacing: chrome.s(6)
+        Layout.alignment: Qt.AlignHCenter
+
+        Repeater {
+            id: swatchSettings
+            model: chrome.bottomSettings.filter(setting => setting.type === "swatches")
+            delegate: BottomSetting {}
         }
     }
 }

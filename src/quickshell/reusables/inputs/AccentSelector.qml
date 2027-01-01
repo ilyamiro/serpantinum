@@ -12,6 +12,7 @@ ColumnLayout {
     property var rootObj: null
 
     readonly property bool isCustom: value.charAt(0) === "#"
+    readonly property real singleRowWidth: Math.ceil(names.length * s(32) + (names.length - 1) * s(8)) + 1
 
     signal selected(string value)
 
@@ -20,7 +21,8 @@ ColumnLayout {
     }
 
     function openCustomPicker() {
-        customPopup.openWith(ThemeBackend.accentColor(root.value));
+        customPopup.active = true;
+        customPopup.item.openWith(ThemeBackend.accentColor(root.value));
     }
 
     spacing: s(12)
@@ -53,7 +55,7 @@ ColumnLayout {
                     radius: ThemeBackend.borderRadius + root.s(5)
                     color: "transparent"
                     border.width: root.s(2)
-                    border.color: ThemeBackend[swatch.modelData]
+                    border.color: ThemeBackend.accentColor(swatch.modelData)
                     opacity: swatch.selected ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: 150 } }
                 }
@@ -63,7 +65,7 @@ ColumnLayout {
                     width: root.s(22)
                     height: width
                     radius: ThemeBackend.borderRadius
-                    color: ThemeBackend[swatch.modelData]
+                    color: ThemeBackend.accentColor(swatch.modelData)
                     scale: swatchMouse.containsMouse && !swatch.selected ? 1.12 : 1
                     Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                 }
@@ -79,9 +81,13 @@ ColumnLayout {
         }
     }
 
-    ColorPickerPopup {
+    Loader {
         id: customPopup
-        rootObj: root.rootObj
-        onColorSelected: (c) => root.selected(c)
+        active: false
+        visible: false
+        sourceComponent: ColorPickerPopup {
+            rootObj: root.rootObj
+            onColorSelected: (c) => root.selected(c)
+        }
     }
 }

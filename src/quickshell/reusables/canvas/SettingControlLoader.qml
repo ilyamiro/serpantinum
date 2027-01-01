@@ -68,6 +68,7 @@ Loader {
         if (loader.controlType === "segmented") return segmentedEditor;
         if (loader.controlType === "toggle") return toggleEditor;
         if (loader.controlType === "dropdown") return dropdownEditor;
+        if (loader.controlType === "swatches") return swatchesEditor;
         if (loader.controlType === "text") return textEditor;
         if (loader.controlType === "font") return fontEditor;
         return actionButtonEditor;
@@ -364,6 +365,47 @@ Loader {
                     let val = ddRoot.optionValue(ddRoot.entries[index]);
                     if (loader.readValue() === val) return;
                     loader.writeValue(val);
+                }
+            }
+        }
+    }
+
+    Component {
+        id: swatchesEditor
+        Item {
+            id: swatchesRoot
+            implicitWidth: swatchesCtrl.width + Scaler.s(12)
+            implicitHeight: Scaler.s(34)
+
+            function syncFromTarget() {
+                swatchesCtrl.value = String(loader.readValue() ?? "");
+            }
+
+            Component.onCompleted: syncFromTarget()
+
+            Rectangle {
+                anchors.fill: parent
+                radius: ThemeBackend.borderRadius
+                color: swatchesGlass.active ? "transparent" : ThemeBackend.surface0
+
+                GlassFill {
+                    id: swatchesGlass
+                    anchors.fill: parent
+                    radius: parent.radius
+                    tintColor: ThemeBackend.surface0
+                    tintAmount: 0.3
+                }
+            }
+
+            AccentSelector {
+                id: swatchesCtrl
+                anchors.centerIn: parent
+                width: singleRowWidth
+                scaleFunc: (v) => Scaler.s(v * 0.85)
+                names: loader.setting ? loader.toList(loader.setting.options).map(o => o.value) : []
+                onSelected: (v) => {
+                    loader.writeValue(v);
+                    swatchesCtrl.value = v;
                 }
             }
         }

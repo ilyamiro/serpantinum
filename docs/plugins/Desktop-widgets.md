@@ -112,7 +112,7 @@ Each widget on the desktop keeps its own values. They reach the face as **proper
 
 The four types and their fields are the same as for [plugin settings](./Settings.md#the-four-types). `label`, `description` and option labels may be `@key`. Widget settings have no `showIf`. Instead, `"variants": ["ring"]` shows a setting only for those variants.
 
-The widget editor shows each setting with its label.
+The widget editor shows each setting with its label. A `select` with [`"swatches": true`](./Settings.md#the-four-types) shows its color squares in a row of their own, without the label.
 
 Some keys are taken by the shell, and `validate` rejects them. Among them are `id`, `type`, `variant`, `x`, `y`, `z`, `w`, `h`, `width`, `height`, `opacity`, `rotation`, `scale`, `visible`, `enabled`, `parent`, `data`, `path`, `imagePath`, `anchor`, `anchors`, `state`, `clip`, `focus`, `editing`, `lockScreen` and `previewMode`. It also rejects a key that starts with `on`, ends with `Changed` or starts with a capital letter.
 

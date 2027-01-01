@@ -64,6 +64,7 @@ ColumnLayout {
                 sourceComponent: {
                     if (row.field.type === "switch") return switchControl;
                     if (row.field.type === "number") return numberControl;
+                    if (row.field.swatches) return swatchesControl;
                     if (row.field.type === "select") return selectControl;
                     if (row.field.type === "text") return textControl;
                     return null;
@@ -130,6 +131,24 @@ ColumnLayout {
                     activeTextColor: ThemeBackend.crust
                     Binding on currentIndex { value: choices.findIndex(choice => choice.value === row.value) }
                     onValueChanged: function(index) { row.save(choices[index].value); }
+                }
+            }
+
+            Component {
+                id: swatchesControl
+
+                Item {
+                    implicitWidth: Math.min(swatches.singleRowWidth, form.s(280))
+                    implicitHeight: swatches.implicitHeight
+
+                    AccentSelector {
+                        id: swatches
+                        width: parent.width
+                        scaleFunc: (v) => form.s(v)
+                        names: (row.field.options || []).map(choice => choice.value)
+                        value: String(row.value ?? "")
+                        onSelected: (next) => row.save(next)
+                    }
                 }
             }
 

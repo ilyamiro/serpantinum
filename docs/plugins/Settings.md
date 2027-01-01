@@ -87,9 +87,11 @@ To try it, save both files in an empty folder, run `serpantinum plugin link <fol
 | `switch` | On and off | `true` or `false` | |
 | `number` | Stepper | a number | `min` and `max` (required), `step`, `decimals`, `suffix` |
 | `text` | Text field | a string | |
-| `select` | List | one of the values | `options`: `[{ "value", "label" }]` |
+| `select` | List | one of the values | `options`: `[{ "value", "label" }]`, `swatches` |
 
 Every setting needs `key`, `type`, `label` and `default`. `description` adds a line under the label. A key starts with a letter and has letters, digits and `_`.
+
+`"swatches": true` shows a `select` as a row of color squares, like the accent color of a bar module. Every option's value must be the name of a theme color, such as `mauve`, `teal` or `text`. Keep the labels: a shell that does not know `swatches` yet shows the normal list.
 
 `label`, `description`, `suffix` and option labels may be `@key` for [translation](./Guidelines.md#translations).
 
