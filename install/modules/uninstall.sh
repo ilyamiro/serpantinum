@@ -101,7 +101,7 @@ uninstall_remove_files() {
     if [ -z "${SERPANTINUM_SYSTEM_PREFIX:-}" ]; then
         sudo rm -f /etc/pam.d/serpantinum || true
 
-        sudo rm -f /etc/sddm.conf.d/10-material-you.conf || true
+        sudo rm -f /etc/sddm.conf.d/10-material-you.conf /etc/X11/xorg.conf.d/30-material-you-touchpad.conf || true
         mapfile -t sddm_backups < <(compgen -G "/etc/sddm.conf.backup.*" | sort)
         if [ ${#sddm_backups[@]} -gt 0 ] && [ ! -e /etc/sddm.conf ]; then
             if sudo mv "${sddm_backups[0]}" /etc/sddm.conf; then
