@@ -102,7 +102,10 @@ Item {
             property real to: 0
             NumberAnimation { target: slotLoader; property: "opacity"; to: 0; duration: 90; easing.type: Easing.OutQuad }
             NumberAnimation { target: slotLoader; property: "shift"; to: leaveAnim.to; duration: 160; easing.type: Easing.OutCubic }
-            onFinished: slotLoader.rest()
+            onFinished: {
+                slotLoader.rest();
+                popup.pageLeft(slotLoader.slot);
+            }
         }
 
         function syncKeepAliveCount() {
