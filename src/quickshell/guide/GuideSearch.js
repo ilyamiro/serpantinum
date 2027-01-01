@@ -299,7 +299,10 @@ function search(items, query, prepare) {
             let score = scoreEntry(prepare(items[i]), query, fuzzy, required);
             if (score >= 0) hits.push({ item: items[i], score: score, order: i });
         }
-        if (hits.length > 0) return hits.sort((a, b) => b.score - a.score || a.order - b.order);
+        if (hits.length > 0) {
+            let best = Math.max(0, ...hits.filter(hit => !hit.item.isPage).map(hit => hit.score));
+            return hits.filter(hit => hit.score >= best * 0.4).sort((a, b) => b.score - a.score || a.order - b.order);
+        }
     }
     return [];
 }

@@ -1581,8 +1581,7 @@
       "prompt": "Type to search settings...",
       "indexing": "Indexing settings...",
       "no_results": "No settings found",
-      "results": "Search results",
-      "pages": "Pages"
+      "results": "Search results"
     },
     "screenshot": {
       "ocr": {

@@ -1581,8 +1581,7 @@
       "prompt": "Digite para pesquisar configurações...",
       "indexing": "Indexando configurações...",
       "no_results": "Nenhuma configuração encontrada",
-      "results": "Resultados da pesquisa",
-      "pages": "Páginas"
+      "results": "Resultados da pesquisa"
     },
     "screenshot": {
       "ocr": {

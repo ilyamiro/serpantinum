@@ -1581,8 +1581,7 @@
       "prompt": "Ayarlarda aramak için yazın...",
       "indexing": "Ayarlar dizinleniyor...",
       "no_results": "Ayar bulunamadı",
-      "results": "Arama sonuçları",
-      "pages": "Sayfalar"
+      "results": "Arama sonuçları"
     },
     "screenshot": {
       "ocr": {

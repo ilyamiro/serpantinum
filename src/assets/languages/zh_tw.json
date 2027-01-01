@@ -1581,8 +1581,7 @@
       "prompt": "輸入以搜尋設定...",
       "indexing": "正在建立設定索引...",
       "no_results": "找不到相關設定",
-      "results": "搜尋結果",
-      "pages": "頁面"
+      "results": "搜尋結果"
     },
     "screenshot": {
       "ocr": {

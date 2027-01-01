@@ -103,6 +103,8 @@ Item {
     property bool searchActive: false
     property string searchQuery: ""
     property int searchSelectedIndex: -1
+    property bool searchNavigated: false
+    onSearchQueryChanged: searchNavigated = false
     property string highlightedSettingId: ""
     property string highlightedSettingSection: ""
     property int highlightToken: 0
@@ -461,26 +463,29 @@ Item {
     readonly property var filteredSearchResults: GuideSearch.search(searchIndex, preparedQuery, preparedSearchEntry).slice(0, 60)
 
     readonly property var groupedSearchResults: {
-        let groups = [];
+        let tabs = [];
         for (let hit of filteredSearchResults) {
             let item = hit.item;
-            let slot = item.isPage ? "" : slotKey(item.tabIndex, item.subIndex);
-            let group = groups.find(g => g.slot === slot);
-            if (!group) {
-                group = { slot: slot, title: I18n.t("guide.search.pages", "Pages"), icon: "", tab: "", subtab: "", items: [] };
-                if (!item.isPage) {
-                    let tab = tabsModel[item.tabIndex];
-                    let sub = tab && tab.subtabs && tab.subtabs.length > 1 ? tab.subtabs[item.subIndex] : null;
-                    group.tab = item.tab;
-                    group.subtab = item.subtab;
-                    group.icon = (sub || tab || item).icon;
-                    group.title = (tab ? tabTitle(tab) : I18n.t("guide.tabs.general")) + (sub ? " › " + subTitle(sub) : "");
-                }
-                groups.push(group);
+            let model = tabsModel[item.tabIndex];
+            if (!model) continue;
+            let tab = tabs.find(t => t.key === model.key);
+            if (!tab) {
+                tab = { key: model.key, title: tabTitle(model), icon: model.icon, page: null, items: [], subs: [] };
+                tabs.push(tab);
             }
-            group.items.push(item);
+            let group = tab;
+            let subModel = model.subtabs && model.subtabs.length > 1 ? model.subtabs[item.subIndex] : null;
+            if (subModel) {
+                group = tab.subs.find(sub => sub.key === subModel.key);
+                if (!group) {
+                    group = { key: subModel.key, title: subTitle(subModel), icon: subModel.icon, page: null, items: [] };
+                    tab.subs.push(group);
+                }
+            }
+            if (item.isPage) group.page = item;
+            else group.items.push(item);
         }
-        return groups;
+        return tabs;
     }
 
     onFlatSearchResultsChanged: {
@@ -489,11 +494,21 @@ Item {
         else if (searchSelectedIndex < 0 || searchSelectedIndex >= flatSearchResults.length) searchSelectedIndex = 0;
     }
 
-    readonly property var flatSearchResults: [].concat(...groupedSearchResults.map(group => group.items))
+    readonly property var flatSearchResults: {
+        let list = [];
+        for (let tab of groupedSearchResults) {
+            for (let group of [tab].concat(tab.subs)) {
+                if (group.page) list.push(group.page);
+                list.push(...group.items);
+            }
+        }
+        return list;
+    }
 
     function navigateSearch(dir) {
         let count = flatSearchResults.length;
         if (count === 0) return;
+        searchNavigated = true;
         searchSelectedIndex = Math.max(0, Math.min(count - 1, searchSelectedIndex + dir));
     }
 

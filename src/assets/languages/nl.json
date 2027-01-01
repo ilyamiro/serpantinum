@@ -1581,8 +1581,7 @@
       "prompt": "Typ om instellingen te zoeken...",
       "indexing": "Instellingen indexeren...",
       "no_results": "Geen instellingen gevonden",
-      "results": "Zoekresultaten",
-      "pages": "Pagina's"
+      "results": "Zoekresultaten"
     },
     "screenshot": {
       "ocr": {

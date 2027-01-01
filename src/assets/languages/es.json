@@ -1582,8 +1582,7 @@
       "prompt": "Escribe para buscar ajustes...",
       "indexing": "Indexando la configuración...",
       "no_results": "No se encontraron ajustes",
-      "results": "Resultados de búsqueda",
-      "pages": "Páginas"
+      "results": "Resultados de búsqueda"
     },
     "screenshot": {
       "ocr": {

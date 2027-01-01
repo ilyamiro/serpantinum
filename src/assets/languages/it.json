@@ -1581,8 +1581,7 @@
       "prompt": "Digita per cercare impostazioni...",
       "indexing": "Indicizzazione delle impostazioni...",
       "no_results": "Nessuna impostazione trovata",
-      "results": "Risultati della ricerca",
-      "pages": "Pagine"
+      "results": "Risultati della ricerca"
     },
     "screenshot": {
       "ocr": {
