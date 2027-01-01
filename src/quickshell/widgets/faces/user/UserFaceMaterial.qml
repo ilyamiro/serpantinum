@@ -251,7 +251,7 @@ Item {
                 accentColor: ThemeBackend.surface1
                 bgOpacity: ThemeBackend.elementOpacity
                 textColor: ThemeBackend.text
-                onClicked: ShellRouter.toggle("settings")
+                onClicked: ShellRouter.toggle("settings", "", root.QsWindow.window.screen)
             }
 
             FillButton {

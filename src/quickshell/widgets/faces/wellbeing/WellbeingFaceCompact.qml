@@ -65,7 +65,7 @@ Item {
 
     function openWellbeing() {
         if (root.previewMode) return;
-        ShellRouter.toggle("settings", "wellbeing");
+        ShellRouter.toggle("settings", "wellbeing", root.QsWindow.window.screen);
     }
 
     Rectangle {

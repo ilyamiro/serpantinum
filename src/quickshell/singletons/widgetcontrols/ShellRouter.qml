@@ -116,6 +116,11 @@ QtObject {
         return "";
     }
 
+    function _isOnOtherScreen(screen) {
+        if (screen === undefined || screen === null) return false;
+        return router.masterWindow.screen !== Compositor.resolveTargetScreen(screen);
+    }
+
     function open(id, arg, screen) {
         let surface = Registry.getSurface(id);
         if (!surface) return;
@@ -212,7 +217,7 @@ QtObject {
 
         if (surface.host === "master" && router.masterWindow) {
             let mw = router.masterWindow;
-            if (mw.targetActive === surface.id) {
+            if (mw.targetActive === surface.id && !_isOnOtherScreen(scr)) {
                 if (effectiveArg !== "" && effectiveArg !== mw.activeArg) {
                     mw.activateCurrent(effectiveArg);
                 } else {
@@ -243,7 +248,7 @@ QtObject {
             return;
         }
 
-        if (!isOpen) {
+        if (!isOpen || _isOnOtherScreen(screen)) {
             let meta = Registry.getSurface("guide");
             if (meta && meta.exclusiveGroup && meta.exclusiveGroup !== "none") {
                 closeGroup(meta.exclusiveGroup, "guide");
