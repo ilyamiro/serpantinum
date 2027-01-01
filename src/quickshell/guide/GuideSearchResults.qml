@@ -23,7 +23,6 @@ Flickable {
         return Qt.point(x, y);
     }
     readonly property real indent: popup.s(28)
-    readonly property real inset: popup.s(6)
     readonly property bool indexing: typed && !popup.searchIndexReady
 
     contentHeight: resultsColumn.implicitHeight + popup.s(10)
@@ -44,10 +43,6 @@ Flickable {
     component SearchResultRow: Rectangle {
         id: row
         required property var modelData
-        required property int index
-        required property Repeater siblings
-        required property Item column
-        required property Item card
         readonly property var node: modelData.node
         readonly property var item: modelData.item
         readonly property int level: modelData.level
@@ -58,26 +53,24 @@ Flickable {
         onSelectedChanged: if (selected) results.select(row)
 
         Layout.fillWidth: true
-        Layout.leftMargin: level * (I18n.rtl ? results.inset : results.indent)
-        Layout.rightMargin: level * (I18n.rtl ? results.indent : results.inset)
-        Layout.topMargin: node && level > 0 ? results.inset : 0
-        Layout.bottomMargin: modelData.closing * results.inset
-        implicitHeight: popup.s(node ? 38 : 30)
+        Layout.leftMargin: I18n.rtl ? 0 : level * results.indent
+        Layout.rightMargin: I18n.rtl ? level * results.indent : 0
+        implicitHeight: popup.s(level === 0 ? 38 : node ? 34 : 30)
         radius: ThemeBackend.borderRadius
-        color: !selected && rowMouse.containsMouse ? Qt.alpha(ThemeBackend.surface2, 0.4) : "transparent"
+        color: !selected && rowMouse.containsMouse ? Qt.alpha(ThemeBackend.surface1, 0.5) : "transparent"
         Behavior on color { ColorAnimation { duration: 120 } }
 
-        Rectangle {
-            readonly property Item lastRow: row.node && row.siblings.count > 0 ? row.siblings.itemAt(row.index + row.modelData.span) : null
-            parent: cardLayer
-            z: row.level
-            visible: row.level > 0 && !!lastRow
-            x: row.column.x + row.x
-            y: row.card.y + row.column.y + row.y
-            width: row.width
-            height: lastRow ? lastRow.y + lastRow.height - row.y + (lastRow.level - row.level) * results.inset : 0
-            radius: ThemeBackend.borderRadius
-            color: Qt.alpha(ThemeBackend.surface1, 0.35)
+        Repeater {
+            model: row.level
+
+            Rectangle {
+                required property int index
+                readonly property real offset: (row.level - index) * results.indent - popup.s(19)
+                x: I18n.rtl ? row.width + offset - width : -offset
+                width: popup.s(2)
+                height: row.height
+                color: ThemeBackend.surface1
+            }
         }
 
         MouseArea {
@@ -108,8 +101,8 @@ Flickable {
                 horizontalAlignment: Text.AlignHCenter
                 text: row.node ? row.node.icon : ""
                 font.family: ThemeBackend.iconFont
-                font.pixelSize: popup.s(row.level === 0 ? 17 : 15)
-                color: row.selected ? results.selectedInk : ThemeBackend.mauve
+                font.pixelSize: popup.s(row.level === 0 ? 17 : 14)
+                color: row.selected ? results.selectedInk : row.level === 0 ? ThemeBackend.mauve : ThemeBackend.subtext0
                 Behavior on color { ColorAnimation { duration: 150 } }
             }
 
@@ -120,7 +113,7 @@ Flickable {
                 textFormat: row.selected ? Text.PlainText : Text.StyledText
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: popup.s(row.level === 0 ? 14 : row.node ? 13 : 12)
-                font.weight: row.node ? Font.Bold : Font.Normal
+                font.weight: row.level === 0 ? Font.Bold : row.node ? Font.DemiBold : Font.Normal
                 color: row.selected ? results.selectedInk : ThemeBackend.text
                 Behavior on color { ColorAnimation { duration: 150 } }
                 horizontalAlignment: I18n.textAlignment
@@ -183,20 +176,18 @@ Flickable {
 
     Rectangle {
         id: pill
-        property real leftGap: results.selectedAt.x
-        property real rightGap: results.selectedRow ? resultsColumn.width - results.selectedAt.x - results.selectedRow.width : 0
+        property real indent: results.selectedAt.x
         property real baseHeight: results.selectedRow ? results.selectedRow.height : 0
 
         visible: !!results.selectedRow
-        x: leftGap
-        width: resultsColumn.width - leftGap - rightGap
+        x: I18n.rtl ? results.selectedAt.x : indent
+        width: I18n.rtl ? (results.selectedRow ? results.selectedRow.width : 0) : resultsColumn.width - popup.s(6) - indent
         y: Math.max(0, morph.start)
         height: Math.max(0, morph.start + morph.stretch + baseHeight - y)
         radius: Math.min(baseHeight / 2, ThemeBackend.borderRadius)
         color: pillGlass.active ? "transparent" : ThemeBackend.mauve
 
-        Behavior on leftGap { enabled: morph.animated; NumberAnimation { duration: 320; easing.type: Easing.InOutCubic } }
-        Behavior on rightGap { enabled: morph.animated; NumberAnimation { duration: 320; easing.type: Easing.InOutCubic } }
+        Behavior on indent { enabled: morph.animated; NumberAnimation { duration: 320; easing.type: Easing.InOutCubic } }
         Behavior on baseHeight { enabled: morph.animated; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
 
         GlassFill {
@@ -257,14 +248,8 @@ Flickable {
                     spacing: 0
 
                     Repeater {
-                        id: rowRepeater
                         model: tabCard.modelData
-
-                        SearchResultRow {
-                            siblings: rowRepeater
-                            column: tabColumn
-                            card: tabCard
-                        }
+                        SearchResultRow {}
                     }
                 }
             }
