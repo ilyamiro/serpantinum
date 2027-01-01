@@ -9,7 +9,6 @@ Rectangle {
     required property var tab
     required property var variant
     property bool selected: false
-    readonly property bool classic: variant.id === "classic"
 
     readonly property var rootObj: tab.rootObj
     property real popScale: 1.0
@@ -91,9 +90,8 @@ Rectangle {
         spacing: rootObj.s(8)
 
         Item {
-            id: preview
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.round(width * 9 / 16)
+            implicitHeight: preview.implicitHeight
 
             Rectangle {
                 id: previewMask
@@ -103,90 +101,18 @@ Rectangle {
                 layer.enabled: true
             }
 
-            Item {
-                anchors.fill: parent
+            WidgetEditorPreview {
+                id: preview
+                readonly property string monName: styleCard.tab.monitorsList[0]?.name ?? ""
+                width: parent.width
+                height: implicitHeight
+                wallpaper: styleCard.tab.getWallpaperSource(monName)
+                screenDims: styleCard.tab.getScreenDimensions(monName)
+                classic: styleCard.variant.id === "classic"
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     maskEnabled: true
                     maskSource: previewMask
-                }
-
-                BoundedImage {
-                    id: backdrop
-                    anchors.fill: parent
-                    source: styleCard.tab.getWallpaperSource(styleCard.tab.monitorsList.length > 0 ? styleCard.tab.monitorsList[0].name : "")
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                }
-
-                Rectangle {
-                    anchors.fill: parent
-                    color: Qt.alpha(ThemeBackend.crust, styleCard.classic ? 0.55 : 0.78)
-                }
-
-                Item {
-                    id: desktop
-                    x: styleCard.classic ? 0 : preview.width * 0.04
-                    width: styleCard.classic ? preview.width : preview.width * 0.66
-                    height: width * 9 / 16
-                    anchors.verticalCenter: parent.verticalCenter
-
-                    BoundedImage {
-                        anchors.fill: parent
-                        visible: !styleCard.classic
-                        source: backdrop.source
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                    }
-
-                    Rectangle {
-                        x: parent.width * 0.1
-                        y: parent.height * 0.14
-                        width: parent.width * 0.34
-                        height: parent.height * 0.26
-                        radius: Math.min(ThemeBackend.borderRadius, rootObj.s(4))
-                        color: ThemeBackend.surface0
-                    }
-
-                    Rectangle {
-                        x: parent.width * 0.56
-                        y: parent.height * 0.14
-                        width: parent.width * 0.3
-                        height: parent.height * 0.46
-                        radius: Math.min(ThemeBackend.borderRadius, rootObj.s(4))
-                        color: ThemeBackend.surface0
-                    }
-                }
-
-                Rectangle {
-                    x: styleCard.classic ? (parent.width - width) / 2 : parent.width * 0.74
-                    y: styleCard.classic ? parent.height * 0.82 : parent.height * 0.06
-                    width: parent.width * (styleCard.classic ? 0.62 : 0.22)
-                    height: parent.height * (styleCard.classic ? 0.12 : 0.88)
-                    radius: Math.min(ThemeBackend.borderRadius, rootObj.s(4))
-                    color: ThemeBackend.base
-
-                    Grid {
-                        id: entries
-                        readonly property real gap: rootObj.s(3)
-                        readonly property real cell: styleCard.classic ? parent.height - gap * 2 : parent.width - gap * 2
-                        anchors.fill: parent
-                        anchors.margins: gap
-                        columns: styleCard.classic ? 5 : 1
-                        spacing: gap
-
-                        Repeater {
-                            model: styleCard.classic ? 5 : 4
-
-                            Rectangle {
-                                required property int index
-                                width: styleCard.classic ? (entries.width - entries.gap * 4) / 5 : entries.cell
-                                height: styleCard.classic ? entries.cell : (index === 0 ? rootObj.s(6) : (entries.height - rootObj.s(6) - entries.gap * 3) / 3)
-                                radius: Math.min(ThemeBackend.borderRadius, rootObj.s(3))
-                                color: index === 0 ? ThemeBackend.mauve : ThemeBackend.surface0
-                            }
-                        }
-                    }
                 }
             }
         }

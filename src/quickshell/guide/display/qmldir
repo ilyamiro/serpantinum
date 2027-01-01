@@ -6,6 +6,7 @@ WidgetMonitorCard 1.0 WidgetMonitorCard.qml
 WidgetPresetsPanel 1.0 WidgetPresetsPanel.qml
 WidgetPresetCard 1.0 WidgetPresetCard.qml
 WidgetPresetMiniWidget 1.0 WidgetPresetMiniWidget.qml
+WidgetEditorPreview 1.0 WidgetEditorPreview.qml
 WidgetEditorStyleCard 1.0 WidgetEditorStyleCard.qml
 WidgetItemCard 1.0 WidgetItemCard.qml
 DisplayLockscreenState 1.0 DisplayLockscreenState.qml
