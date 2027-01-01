@@ -457,6 +457,12 @@
           "title": "Məsafələri göstər",
           "desc": "Düzəliş alətində vidcetləri köçürərkən və ya ölçüsünü dəyişərkən onlar arasındakı məsafələri göstər"
         },
+        "editor_style": {
+          "title": "Düzəliş alətinin görünüşü",
+          "desc": "Vidcet düzəliş alətinin necə görünəcəyini seçin",
+          "sidebar": "Yan panel",
+          "classic": "Klassik"
+        },
         "hide_presets": "Hazır şablonları gizlət",
         "choose_preset": "Şablon seçin",
         "presets": {
@@ -2438,6 +2444,7 @@
     "redactor": {
       "no_widgets_active": "Fəal vidcet yoxdur",
       "click_to_add": "Əlavə etmək üçün yan paneldən vidcet seçin",
+      "click_to_add_toolbar": "Vidcet əlavə etmək üçün aşağıdakı alətlər zolağında kateqoriya seçin",
       "done": "Hazırdır",
       "widget_singular": "vidcet",
       "widgets_plural": "vidcet",

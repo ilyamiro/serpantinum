@@ -170,10 +170,11 @@ Item {
     }
 
     function rotateWidget() {
+        let toolbarY = redactorMode.toolbarLimitY;
         let res = CanvasGeometry.rotateBounds(
             model.wX, model.wY, model.wWidth, model.wHeight, widgetProxy.wRotation,
             preview.item, redactorMode.safeWidth, redactorMode.safeHeight,
-            { gridEnabled: redactorMode.gridEnabled, gridStep: redactorMode.gridStep }
+            { limitY: toolbarY > model.wY + widgetProxy.height / 2 ? toolbarY : redactorMode.safeHeight, gridEnabled: redactorMode.gridEnabled, gridStep: redactorMode.gridStep }
         );
         model.wWidth = res.w;
         model.wHeight = res.h;

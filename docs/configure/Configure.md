@@ -92,6 +92,7 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `widgets.hideBarInRedactor` | `boolean` | `true` | Automatically hides the status bar while the desktop widget redactor is open. |
+| `widgets.editorStyle` | `string` | `"sidebar"` | Look of the desktop widget redactor: `"sidebar"` or `"classic"` (toolbar at the bottom). |
 
 ### Bar
 

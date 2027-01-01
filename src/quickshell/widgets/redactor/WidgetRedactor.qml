@@ -8,6 +8,7 @@ Scope {
     id: root
 
     property bool isActive: false
+    property bool classic: false
     property string targetMonitorName: ""
     property string targetSelectedWidgetId: ""
     readonly property var activeWidgetsModel: (redactorWindowLoader.item && redactorWindowLoader.item.activeWidgetsModel) ? redactorWindowLoader.item.activeWidgetsModel : null
@@ -21,6 +22,7 @@ Scope {
             let focused = Compositor.focusedScreen();
             target = focused ? focused.name : "";
         }
+        if (!root.isActive) root.classic = Config.rawSettings?.widgets?.editorStyle === "classic";
         root.targetMonitorName = target;
         root.targetSelectedWidgetId = (widgetId && typeof widgetId === "string") ? widgetId.trim() : "";
 

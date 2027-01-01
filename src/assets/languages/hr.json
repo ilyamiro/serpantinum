@@ -457,6 +457,12 @@
           "title": "Prikaži udaljenosti",
           "desc": "Prikaži udaljenosti između widgeta tijekom njihova premještanja ili promjene veličine u uređivaču"
         },
+        "editor_style": {
+          "title": "Izgled uređivača",
+          "desc": "Odaberite kako izgleda uređivač widgeta",
+          "sidebar": "Bočna traka",
+          "classic": "Klasičan"
+        },
         "hide_presets": "Sakrij predloške",
         "choose_preset": "Odaberi predložak",
         "presets": {
@@ -2438,6 +2444,7 @@
     "redactor": {
       "no_widgets_active": "Nijedan widget nije aktivan",
       "click_to_add": "Odaberite widget na bočnoj traci da biste ga dodali",
+      "click_to_add_toolbar": "Odaberite kategoriju na donjoj alatnoj traci da biste dodali widget",
       "done": "Gotovo",
       "widget_singular": "widget",
       "widgets_plural": "widgeti",

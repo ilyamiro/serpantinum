@@ -457,6 +457,12 @@
           "title": "显示间距",
           "desc": "在编辑器中移动或调整小组件大小时显示它们之间的间距"
         },
+        "editor_style": {
+          "title": "编辑器外观",
+          "desc": "选择小组件编辑器的外观",
+          "sidebar": "侧边栏",
+          "classic": "经典"
+        },
         "hide_presets": "隐藏预设",
         "choose_preset": "选择预设",
         "presets": {
@@ -2438,6 +2444,7 @@
     "redactor": {
       "no_widgets_active": "无活跃小组件",
       "click_to_add": "在侧边栏中选择一个小组件以添加",
+      "click_to_add_toolbar": "在底部工具栏中选择一个类别以添加小组件",
       "done": "完成",
       "widget_singular": "个小组件",
       "widgets_plural": "个小组件",

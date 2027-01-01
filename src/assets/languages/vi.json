@@ -457,6 +457,12 @@
           "title": "Hiển thị khoảng cách",
           "desc": "Hiển thị khoảng cách giữa các widget khi di chuyển hoặc thay đổi kích thước trong trình chỉnh sửa"
         },
+        "editor_style": {
+          "title": "Giao diện trình chỉnh sửa",
+          "desc": "Chọn giao diện của trình chỉnh sửa widget",
+          "sidebar": "Thanh bên",
+          "classic": "Cổ điển"
+        },
         "hide_presets": "Ẩn mẫu có sẵn",
         "choose_preset": "Chọn mẫu có sẵn",
         "presets": {
@@ -2438,6 +2444,7 @@
     "redactor": {
       "no_widgets_active": "Không có tiện ích nào hoạt động",
       "click_to_add": "Chọn một tiện ích ở thanh bên để thêm",
+      "click_to_add_toolbar": "Chọn một danh mục ở thanh công cụ phía dưới để thêm tiện ích",
       "done": "Hoàn tất",
       "widget_singular": "tiện ích",
       "widgets_plural": "tiện ích",

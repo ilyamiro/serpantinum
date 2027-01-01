@@ -457,6 +457,12 @@
           "title": "Afficher les distances",
           "desc": "Afficher les distances entre les widgets lors de leur déplacement ou redimensionnement dans l'éditeur"
         },
+        "editor_style": {
+          "title": "Apparence de l'éditeur",
+          "desc": "Choisir l'apparence de l'éditeur de widgets",
+          "sidebar": "Barre latérale",
+          "classic": "Classique"
+        },
         "hide_presets": "Masquer les préréglages",
         "choose_preset": "Choisir un préréglage",
         "presets": {
@@ -2438,6 +2444,7 @@
     "redactor": {
       "no_widgets_active": "Aucun widget actif",
       "click_to_add": "Choisissez un widget dans la barre latérale pour l'ajouter",
+      "click_to_add_toolbar": "Choisissez une catégorie dans la barre d'outils inférieure pour ajouter un widget",
       "done": "Terminé",
       "widget_singular": "widget",
       "widgets_plural": "widgets",

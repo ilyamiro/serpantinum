@@ -457,6 +457,12 @@
           "title": "Mostra distanze",
           "desc": "Mostra le distanze tra i widget durante lo spostamento o il ridimensionamento nel redattore"
         },
+        "editor_style": {
+          "title": "Aspetto del redattore",
+          "desc": "Scegli l'aspetto del redattore dei widget",
+          "sidebar": "Barra laterale",
+          "classic": "Classico"
+        },
         "hide_presets": "Nascondi predefiniti",
         "choose_preset": "Scegli un predefinito",
         "presets": {
@@ -2438,6 +2444,7 @@
     "redactor": {
       "no_widgets_active": "Nessun widget attivo",
       "click_to_add": "Scegli un widget nella barra laterale per aggiungerlo",
+      "click_to_add_toolbar": "Scegli una categoria nella barra in basso per aggiungere un widget",
       "done": "Fatto",
       "widget_singular": "widget",
       "widgets_plural": "widgets",

@@ -42,11 +42,28 @@ Item {
     property alias activeWidgetsModel: activeWidgetsModel
     property alias workspaceArea: workspaceArea
 
+    readonly property bool classic: host.classic
+    readonly property RedactorToolbar toolbar: toolbarLoader.item ? toolbarLoader.item.toolbar : null
+    readonly property real toolbarLimitY: toolbar && toolbar.targetOpacity > 0 && !toolbarObscured ? toolbar.y : height
+    readonly property bool toolbarObscured: {
+        if (!toolbar) return false;
+        let margin = s(50);
+        for (let i = 0; i < widgetRepeater.count; i++) {
+            let proxy = widgetRepeater.itemAt(i);
+            if (!proxy) continue;
+            let gap = proxy.isSelected ? s(20) : 0;
+            let chromeH = proxy.isSelected ? s(90) : 0;
+            if (proxy.x - gap < toolbar.x + toolbar.width + margin && proxy.x + proxy.width + gap > toolbar.x - margin
+                && proxy.y - gap < height && proxy.y + proxy.height + gap + chromeH > toolbar.y - margin) return true;
+        }
+        return false;
+    }
+
     property string selectedId: host.targetSelectedWidgetId
     property bool gridEnabled: false
     property string nudgeTargetId: ""
     readonly property bool imagePickerOpen: imagePickerHost.isOpen
-    readonly property bool canNudge: selectedId !== "" && !imagePickerHost.isOpen
+    readonly property bool canNudge: selectedId !== "" && !imagePickerHost.isOpen && !(toolbar && toolbar.panelOpen)
     property bool _suppressSyncEcho: false
     property bool _destroyed: false
     Component.onDestruction: _destroyed = true
@@ -54,15 +71,19 @@ Item {
     property bool isInitializing: true
     property bool previewsRevealed: false
     property bool waitingForWarmUp: false
+    property bool waitingForHide: false
     property int warmUpFrames: 0
+    property int hideDelayFrames: 0
     property string redactedMonitor: ""
     readonly property bool redactModeActive: redactedMonitor === redactorWindow.safeMonitorName && redactedMonitor !== ""
     property int settledPreviewCount: 0
     property int expectedPreviewCount: 0
     property real openProgress: 0.0
     property real zoom: 0.0
+    readonly property real controlsOpacity: classic ? openProgress : zoom
+    readonly property bool empty: isReady && activeWidgetsModel.count === 0
 
-    readonly property real sidebarSpace: sidebar.width + s(24)
+    readonly property real sidebarSpace: classic ? 0 : sidebar.width + s(24)
     readonly property real fitScale: Math.max(0.05, Math.min(1 - (sidebarSpace + s(64)) / Math.max(1, width), 1 - s(64) / Math.max(1, height)))
     readonly property real stageScale: 1 - (1 - fitScale) * zoom
     readonly property real unit: 1 / stageScale
@@ -73,14 +94,14 @@ Item {
 
     SequentialAnimation {
         id: openAnim
-        NumberAnimation { target: redactorMode; property: "openProgress"; to: 1; duration: 120; easing.type: Easing.OutQuad }
-        NumberAnimation { target: redactorMode; property: "zoom"; to: 1; duration: 380; easing.type: Easing.OutCubic }
+        NumberAnimation { target: redactorMode; property: "openProgress"; to: 1; duration: redactorMode.classic ? 180 : 120; easing.type: redactorMode.classic ? Easing.OutCubic : Easing.OutQuad }
+        NumberAnimation { target: redactorMode; property: "zoom"; to: redactorMode.classic ? 0 : 1; duration: redactorMode.classic ? 0 : 380; easing.type: Easing.OutCubic }
         ScriptAction { script: redactorMode.applyRedactMode() }
     }
 
     SequentialAnimation {
         id: closeAnim
-        NumberAnimation { target: redactorMode; property: "zoom"; to: 0; duration: 280; easing.type: Easing.InOutCubic }
+        NumberAnimation { target: redactorMode; property: "zoom"; to: 0; duration: redactorMode.classic ? 0 : 280; easing.type: Easing.InOutCubic }
         NumberAnimation { target: redactorMode; property: "openProgress"; to: 0; duration: 100; easing.type: Easing.InQuad }
         ScriptAction { script: host.close() }
     }
@@ -88,6 +109,7 @@ Item {
     function leave() {
         previewRevealFallback.stop();
         redactorMode.waitingForWarmUp = false;
+        redactorMode.waitingForHide = false;
         openAnim.stop();
         if (redactorMode.openProgress === 0) host.close();
         else closeAnim.start();
@@ -134,10 +156,17 @@ Item {
 
     FrameAnimation {
         id: revealPacer
-        running: redactorMode.waitingForWarmUp
+        running: redactorMode.waitingForWarmUp || redactorMode.waitingForHide
         onTriggered: {
-            redactorMode.warmUpFrames += 1;
-            if (redactorMode.warmUpFrames >= 2) redactorMode.revealPreviewsNow();
+            if (redactorMode.waitingForWarmUp) {
+                redactorMode.warmUpFrames += 1;
+                if (redactorMode.warmUpFrames >= 2) redactorMode.revealPreviewsNow();
+                return;
+            }
+            redactorMode.hideDelayFrames += 1;
+            if (redactorMode.hideDelayFrames < 2) return;
+            redactorMode.waitingForHide = false;
+            redactorMode.applyRedactMode();
         }
     }
 
@@ -156,7 +185,11 @@ Item {
         previewRevealFallback.stop();
         redactorMode.waitingForWarmUp = false;
         redactorMode.previewsRevealed = true;
-        if (!redactorWindow.isClosing && !redactorMode.redactModeActive && !openAnim.running) openAnim.start();
+        if (redactorWindow.isClosing || redactorMode.redactModeActive || openAnim.running) return;
+        openAnim.start();
+        if (!redactorMode.classic) return;
+        redactorMode.hideDelayFrames = 0;
+        redactorMode.waitingForHide = true;
     }
 
     function tryRevealPreviews() {
@@ -674,13 +707,20 @@ Item {
     Item {
         id: scene
         anchors.fill: parent
-        opacity: Math.max(0.001, redactorMode.openProgress)
-        layer.enabled: redactorMode.openProgress < 1
+        opacity: redactorMode.classic ? (redactorMode.previewsRevealed ? 1 : 0.001) : Math.max(0.001, redactorMode.openProgress)
+        layer.enabled: !redactorMode.classic && redactorMode.openProgress < 1
+
+        Rectangle {
+            anchors.fill: parent
+            visible: redactorMode.classic
+            color: Qt.alpha(ThemeBackend.crust, 0.55)
+            opacity: redactorMode.openProgress
+        }
 
         Image {
             id: backdropImage
             anchors.fill: parent
-            source: Caching.fileUrl(redactorMode.wallpaperStill)
+            source: redactorMode.classic ? "" : Caching.fileUrl(redactorMode.wallpaperStill)
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             sourceSize: Qt.size(redactorMode.width / 2, redactorMode.height / 2)
@@ -705,7 +745,7 @@ Item {
             id: desktopMask
             anchors.fill: parent
             visible: false
-            layer.enabled: true
+            layer.enabled: !redactorMode.classic
 
             Rectangle {
                 x: stage.x
@@ -718,7 +758,7 @@ Item {
 
         Item {
             anchors.fill: parent
-            layer.enabled: true
+            layer.enabled: !redactorMode.classic
             layer.effect: MultiEffect {
                 autoPaddingEnabled: false
                 maskEnabled: true
@@ -741,14 +781,14 @@ Item {
 
                 Rectangle {
                     anchors.fill: parent
-                    visible: wallpaperImage.status !== Image.Ready
+                    visible: !redactorMode.classic && wallpaperImage.status !== Image.Ready
                     color: ThemeBackend.crust
                 }
 
                 Image {
                     id: wallpaperImage
                     anchors.fill: parent
-                    source: Caching.fileUrl(redactorMode.wallpaperStill)
+                    source: redactorMode.classic ? "" : Caching.fileUrl(redactorMode.wallpaperStill)
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     mipmap: true
@@ -758,10 +798,19 @@ Item {
 
                 Loader {
                     anchors.fill: parent
-                    active: redactorMode.wallpaperIsVideo
+                    active: redactorMode.wallpaperIsVideo && !redactorMode.classic
                     sourceComponent: VideoLock {
                         wallpaperPath: redactorMode.wallpaperPath
                     }
+                }
+
+                Rectangle {
+                    property real shade: redactorMode.empty ? 1 : 0
+                    Behavior on shade { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                    anchors.fill: parent
+                    color: Qt.alpha(ThemeBackend.crust, 0.55)
+                    opacity: shade * redactorMode.zoom
+                    visible: opacity > 0
                 }
 
                 GridOverlay {
@@ -784,7 +833,7 @@ Item {
                 }
 
                 Repeater {
-                    model: ["bars", "docks"]
+                    model: redactorMode.classic ? [] : ["bars", "docks"]
 
                     Image {
                         required property string modelData
@@ -881,7 +930,7 @@ Item {
         id: chromeLoader
         anchors.fill: parent
         z: 60000
-        opacity: redactorMode.zoom
+        opacity: redactorMode.controlsOpacity
         active: redactorMode.shownProxy !== null
 
         sourceComponent: Component {
@@ -913,7 +962,7 @@ Item {
                             });
                         }
                     }
-                    active: redactorMode.selectedProxy !== null && !redactorWindow.isClosing
+                    active: redactorMode.selectedProxy !== null && !redactorWindow.isClosing && !(redactorMode.toolbar && redactorMode.toolbar.panelOpen)
                     dragging: redactorMode.selectedProxy !== null && redactorMode.selectedProxy.dragging
                     relativeToTarget: false
                     targetX: stage.x + (targetProxy ? targetProxy.x : 0) * redactorMode.stageScale
@@ -922,6 +971,7 @@ Item {
                     targetHeight: (targetProxy ? targetProxy.height : 0) * redactorMode.stageScale
                     boundsWidth: redactorMode.width - redactorMode.sidebarSpace
                     boundsHeight: redactorMode.height
+                    limitY: redactorMode.toolbarLimitY
                     selectionGap: redactorMode.s(8)
                     glassBackdropItem: chromeBackdrop
 
@@ -966,8 +1016,11 @@ Item {
     RedactorEmptyState {
         x: stage.x + (stage.width * redactorMode.stageScale - width) / 2
         y: stage.y + (stage.height * redactorMode.stageScale - height) / 2
-        opacity: redactorMode.zoom
-        visible: redactorMode.isReady && (redactorMode.activeWidgetsModel ? redactorMode.activeWidgetsModel.count === 0 : true)
+        opacity: redactorMode.controlsOpacity
+        visible: redactorMode.empty
+        hint: redactorMode.classic
+            ? I18n.t("widgets.redactor.click_to_add_toolbar", "Pick a category in the bottom toolbar to add a widget")
+            : I18n.t("widgets.redactor.click_to_add", "Pick a widget in the sidebar to add it")
     }
 
     FileView {
@@ -1067,7 +1120,7 @@ Item {
         wallpaper: redactorMode.wallpaperStill
         zoom: redactorMode.zoom
         gridEnabled: redactorMode.gridEnabled
-        keysEnabled: !redactorMode.imagePickerOpen && !redactorWindow.textInputFocused
+        keysEnabled: !redactorMode.classic && !redactorMode.imagePickerOpen && !redactorWindow.textInputFocused
         clearVisible: activeWidgetsModel.count > 0
         x: redactorMode.width - redactorMode.sidebarSpace * redactorMode.zoom
         y: redactorMode.s(24)
@@ -1082,6 +1135,22 @@ Item {
         }
         onDoneClicked: redactorWindow.exitRedactor()
         onPicked: (entry) => redactorMode.addWidget(entry.id)
+    }
+
+    Loader {
+        id: toolbarLoader
+        anchors.fill: parent
+        z: 200000
+        active: redactorMode.classic
+        sourceComponent: Item {
+            property alias toolbar: toolbarItem
+
+            RedactorToolbar {
+                id: toolbarItem
+                redactor: redactorMode
+                redactorWindow: redactorMode.redactorWindow
+            }
+        }
     }
 
     RedactorImagePickerHost {

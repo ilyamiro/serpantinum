@@ -644,6 +644,7 @@
     "redactor": {
       "no_widgets_active": "Brak aktywnych widżetów",
       "click_to_add": "Wybierz widżet na pasku bocznym, aby go dodać",
+      "click_to_add_toolbar": "Wybierz kategorię na dolnym pasku, aby dodać widżet",
       "done": "Gotowe",
       "widget_singular": "widżet",
       "widgets_plural": "widżety",
@@ -1915,6 +1916,12 @@
         "show_distances": {
           "title": "Pokazuj odległości",
           "desc": "Pokazuj odległości między widżetami podczas ich przesuwania lub zmiany rozmiaru w edytorze"
+        },
+        "editor_style": {
+          "title": "Wygląd edytora",
+          "desc": "Wybierz wygląd edytora widżetów",
+          "sidebar": "Pasek boczny",
+          "classic": "Klasyczny"
         },
         "hide_presets": "Ukryj szablony",
         "choose_preset": "Wybierz szablon",

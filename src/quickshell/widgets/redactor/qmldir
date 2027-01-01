@@ -2,6 +2,7 @@ WidgetRedactor 1.0 WidgetRedactor.qml
 RedactorWindow 1.0 RedactorWindow.qml
 RedactorWorkspace 1.0 RedactorWorkspace.qml
 RedactorEmptyState 1.0 RedactorEmptyState.qml
+RedactorToolbar 1.0 RedactorToolbar.qml
 RedactorSidebar 1.0 RedactorSidebar.qml
 RedactorWidgetCard 1.0 RedactorWidgetCard.qml
 WidgetProxy 1.0 WidgetProxy.qml

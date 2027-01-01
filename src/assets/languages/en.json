@@ -457,6 +457,12 @@
           "title": "Show distances",
           "desc": "Show the distances between widgets while moving or resizing them in the redactor"
         },
+        "editor_style": {
+          "title": "Redactor look",
+          "desc": "Choose how the widget redactor looks",
+          "sidebar": "Sidebar",
+          "classic": "Classic"
+        },
         "hide_presets": "Hide presets",
         "choose_preset": "Choose a preset",
         "presets": {
@@ -2438,6 +2444,7 @@
     "redactor": {
       "no_widgets_active": "No widgets active",
       "click_to_add": "Pick a widget in the sidebar to add it",
+      "click_to_add_toolbar": "Pick a category in the bottom toolbar to add a widget",
       "done": "Done",
       "widget_singular": "widget",
       "widgets_plural": "widgets",

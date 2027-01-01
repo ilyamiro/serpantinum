@@ -14,13 +14,15 @@ GuideTab {
         section: "widgets"
         defaults: ({
             "hideBarInRedactor": true,
-            "showDistances": true
+            "showDistances": true,
+            "editorStyle": "sidebar"
         })
     }
 
     readonly property var widgetsSettings: widgetsCfg.values
     readonly property bool currentHideBarInRedactor: Boolean(widgetsSettings.hideBarInRedactor !== undefined ? widgetsSettings.hideBarInRedactor : true)
     readonly property bool currentShowDistances: Boolean(widgetsSettings.showDistances !== undefined ? widgetsSettings.showDistances : true)
+    readonly property string currentEditorStyle: widgetsSettings.editorStyle === "classic" ? "classic" : "sidebar"
     property int wallpaperRevision: 0
 
     function updateWidgetsSetting(key, value) {

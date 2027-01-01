@@ -457,6 +457,12 @@
           "title": "Abstände anzeigen",
           "desc": "Abstände zwischen Widgets beim Verschieben oder Skalieren im Editor anzeigen"
         },
+        "editor_style": {
+          "title": "Aussehen des Editors",
+          "desc": "Auswählen, wie der Widget-Editor aussieht",
+          "sidebar": "Seitenleiste",
+          "classic": "Klassisch"
+        },
         "hide_presets": "Vorlagen verbergen",
         "choose_preset": "Vorlage wählen",
         "presets": {
@@ -2439,6 +2445,7 @@
     "redactor": {
       "no_widgets_active": "Keine Widgets aktiv",
       "click_to_add": "Ein Widget in der Seitenleiste wählen, um es hinzuzufügen",
+      "click_to_add_toolbar": "Eine Kategorie in der unteren Leiste wählen, um ein Widget hinzuzufügen",
       "done": "Fertig",
       "widget_singular": "Widget",
       "widgets_plural": "Widgets",

@@ -457,6 +457,12 @@
           "title": "거리 표시",
           "desc": "편집기에서 위젯을 이동하거나 크기를 조정할 때 위젯 사이의 거리를 표시합니다"
         },
+        "editor_style": {
+          "title": "편집기 모양",
+          "desc": "위젯 편집기의 모양을 선택합니다",
+          "sidebar": "사이드바",
+          "classic": "클래식"
+        },
         "hide_presets": "프리셋 숨기기",
         "choose_preset": "프리셋 선택",
         "presets": {
@@ -2438,6 +2444,7 @@
     "redactor": {
       "no_widgets_active": "활성화된 위젯 없음",
       "click_to_add": "사이드바에서 위젯을 선택해 추가하세요",
+      "click_to_add_toolbar": "아래 도구 모음에서 카테고리를 선택해 위젯을 추가하세요",
       "done": "완료",
       "widget_singular": "개 위젯",
       "widgets_plural": "개 위젯",

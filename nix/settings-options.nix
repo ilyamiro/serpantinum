@@ -170,6 +170,7 @@ let
 
   widgetsSubmodule = freeform {
     hideBarInRedactor = mkOpt types.bool "Automatically hide the bar when editing widgets in redactor mode.";
+    editorStyle = mkOpt (types.enum [ "sidebar" "classic" ]) "Look of the desktop widget redactor.";
   };
 
   themeSubmodule = freeform {

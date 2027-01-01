@@ -457,6 +457,12 @@
           "title": "Afstanden tonen",
           "desc": "Afstanden tussen widgets tonen tijdens het verplaatsen of schalen in de editor"
         },
+        "editor_style": {
+          "title": "Uiterlijk van de editor",
+          "desc": "Kies hoe de widgeteditor eruitziet",
+          "sidebar": "Zijbalk",
+          "classic": "Klassiek"
+        },
         "hide_presets": "Voorinstellingen verbergen",
         "choose_preset": "Kies een voorinstelling",
         "presets": {
@@ -2438,6 +2444,7 @@
     "redactor": {
       "no_widgets_active": "Geen widgets actief",
       "click_to_add": "Kies een widget in de zijbalk om het toe te voegen",
+      "click_to_add_toolbar": "Kies een categorie in de onderste werkbalk om een widget toe te voegen",
       "done": "Klaar",
       "widget_singular": "widget",
       "widgets_plural": "widgets",

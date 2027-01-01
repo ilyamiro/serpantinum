@@ -457,6 +457,12 @@
           "title": "顯示間距",
           "desc": "在編輯器中移動或調整小工具大小時顯示它們之間的間距"
         },
+        "editor_style": {
+          "title": "編輯器外觀",
+          "desc": "選擇小工具編輯器的外觀",
+          "sidebar": "側邊欄",
+          "classic": "經典"
+        },
         "hide_presets": "隱藏預設集",
         "choose_preset": "選擇預設集",
         "presets": {
@@ -2438,6 +2444,7 @@
     "redactor": {
       "no_widgets_active": "無啟用中的小工具",
       "click_to_add": "在側邊欄中選擇一個小工具以新增",
+      "click_to_add_toolbar": "在底部工具列中選擇一個類別以新增小工具",
       "done": "完成",
       "widget_singular": "個小工具",
       "widgets_plural": "個小工具",

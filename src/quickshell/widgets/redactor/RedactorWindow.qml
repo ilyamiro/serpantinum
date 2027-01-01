@@ -71,7 +71,10 @@ PanelWindow {
     Shortcut {
         sequence: "Escape"
         enabled: !redactorMode.imagePickerOpen
-        onActivated: win.exitRedactor()
+        onActivated: {
+            if (redactorMode.toolbar && redactorMode.toolbar.dismiss()) return;
+            win.exitRedactor();
+        }
     }
 
     Shortcut {

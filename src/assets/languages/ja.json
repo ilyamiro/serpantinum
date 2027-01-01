@@ -638,6 +638,7 @@
     "redactor": {
       "no_widgets_active": "アクティブなウィジェットがありません",
       "click_to_add": "サイドバーでウィジェットを選んで追加",
+      "click_to_add_toolbar": "下部ツールバーでカテゴリを選んでウィジェットを追加",
       "done": "完了",
       "widget_singular": "ウィジェット",
       "widgets_plural": "ウィジェット",
@@ -1915,6 +1916,12 @@
         "show_distances": {
           "title": "距離を表示",
           "desc": "エディターでウィジェットを移動またはサイズ変更する際に、ウィジェット間の距離を表示します"
+        },
+        "editor_style": {
+          "title": "エディターの外観",
+          "desc": "ウィジェットエディターの外観を選択します",
+          "sidebar": "サイドバー",
+          "classic": "クラシック"
         },
         "hide_presets": "プリセットを非表示",
         "choose_preset": "プリセットを選択",

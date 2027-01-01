@@ -457,6 +457,12 @@
           "title": "Mesafeleri göster",
           "desc": "Düzenleyicide widget'ları taşırken veya yeniden boyutlandırırken aralarındaki mesafeleri göster"
         },
+        "editor_style": {
+          "title": "Düzenleyici görünümü",
+          "desc": "Widget düzenleyicisinin nasıl görüneceğini seçin",
+          "sidebar": "Kenar çubuğu",
+          "classic": "Klasik"
+        },
         "hide_presets": "Ön ayarları gizle",
         "choose_preset": "Bir ön ayar seçin",
         "presets": {
@@ -2438,6 +2444,7 @@
     "redactor": {
       "no_widgets_active": "Etkin widget yok",
       "click_to_add": "Eklemek için kenar çubuğundan bir widget seçin",
+      "click_to_add_toolbar": "Widget eklemek için alt araç çubuğundan bir kategori seçin",
       "done": "Tamam",
       "widget_singular": "widget",
       "widgets_plural": "widget",

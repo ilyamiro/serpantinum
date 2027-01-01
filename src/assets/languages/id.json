@@ -457,6 +457,12 @@
           "title": "Tampilkan jarak",
           "desc": "Tampilkan jarak antar widget saat memindahkan atau mengubah ukurannya di redaktur"
         },
+        "editor_style": {
+          "title": "Tampilan redaktur",
+          "desc": "Pilih tampilan redaktur widget",
+          "sidebar": "Bilah samping",
+          "classic": "Klasik"
+        },
         "hide_presets": "Sembunyikan prasetel",
         "choose_preset": "Pilih prasetel",
         "presets": {
@@ -2438,6 +2444,7 @@
     "redactor": {
       "no_widgets_active": "Tidak ada widget aktif",
       "click_to_add": "Pilih widget di bilah samping untuk menambahkannya",
+      "click_to_add_toolbar": "Pilih kategori di bilah alat bawah untuk menambahkan widget",
       "done": "Selesai",
       "widget_singular": "widget",
       "widgets_plural": "widget",
