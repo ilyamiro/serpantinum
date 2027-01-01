@@ -20,21 +20,25 @@ WallpaperTabState {
 
         WallpaperPreview { tab: wallpaperTabRoot }
 
-        SettingsHeading { text: I18n.t("guide.sections.wallpaper_picker", "Folder and picker") }
+        SettingsSection {
+            title: I18n.t("guide.sections.wallpaper_picker", "Folder and picker")
 
-        WallpaperDirRow { id: wallpaperDirRow; tab: wallpaperTabRoot }
+            WallpaperDirRow { id: wallpaperDirRow; tab: wallpaperTabRoot }
 
-        WallpaperSearchProviderRow { id: searchProviderRow; tab: wallpaperTabRoot }
+            WallpaperSearchProviderRow { id: searchProviderRow; tab: wallpaperTabRoot }
 
-        PickerStyleRow { tab: wallpaperTabRoot }
+            PickerStyleRow { tab: wallpaperTabRoot }
+        }
 
-        SettingsHeading { text: I18n.t("guide.sections.wallpaper_change", "Changing wallpapers") }
+        SettingsSection {
+            title: I18n.t("guide.sections.wallpaper_change", "Changing wallpapers")
 
-        WallpaperCarouselSection { tab: wallpaperTabRoot }
+            WallpaperCarouselSection { tab: wallpaperTabRoot }
 
-        TransitionModeRow { tab: wallpaperTabRoot }
+            TransitionModeRow { tab: wallpaperTabRoot }
 
-        TransitionEffectsSection { tab: wallpaperTabRoot }
+            TransitionEffectsSection { tab: wallpaperTabRoot }
+        }
 
         PluginCards { page: "wallpapers"; tab: wallpaperTabRoot }
     }

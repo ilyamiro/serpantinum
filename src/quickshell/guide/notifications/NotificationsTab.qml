@@ -350,17 +350,23 @@ GuideTab {
 
         NotificationPositionRow { id: positionRow; tab: notificationsTabRoot }
 
-        SettingsHeading { text: I18n.t("guide.sections.behavior", "Behavior") }
+        SettingsSection {
+            title: I18n.t("guide.sections.behavior", "Behavior")
 
-        NotificationsBehaviorSection { tab: notificationsTabRoot }
+            NotificationsBehaviorSection { tab: notificationsTabRoot }
+        }
 
-        SettingsHeading { text: I18n.t("guide.sections.timeouts", "Time on screen") }
+        SettingsSection {
+            title: I18n.t("guide.sections.timeouts", "Time on screen")
 
-        NotificationsTimeoutSection { tab: notificationsTabRoot }
+            NotificationsTimeoutSection { tab: notificationsTabRoot }
+        }
 
-        SettingsHeading { text: I18n.t("guide.sections.sounds", "Sounds") }
+        SettingsSection {
+            title: I18n.t("guide.sections.sounds", "Sounds")
 
-        NotificationsSoundSection { id: soundSection; tab: notificationsTabRoot }
+            NotificationsSoundSection { id: soundSection; tab: notificationsTabRoot }
+        }
 
         PluginCards { page: "notifications"; tab: notificationsTabRoot }
 

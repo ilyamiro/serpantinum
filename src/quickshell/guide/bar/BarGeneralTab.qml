@@ -24,19 +24,25 @@ BarGeneralState {
         onMovementStarted: barTabRoot.clearPendingGroup()
         onBackgroundClicked: barTabRoot.clearPendingGroup()
 
-        SettingsHeading { text: I18n.t("guide.sections.placement", "Size and position") }
+        SettingsSection {
+            title: I18n.t("guide.sections.placement", "Size and position")
 
-        BarPlacementSection { id: placementSection; tab: barTabRoot }
+            BarPlacementSection { id: placementSection; tab: barTabRoot }
+        }
 
-        SettingsHeading { text: I18n.t("guide.sections.style", "Style") }
+        SettingsSection {
+            title: I18n.t("guide.sections.style", "Style")
 
-        BarStyleSection { tab: barTabRoot }
+            BarStyleSection { tab: barTabRoot }
 
-        BarAutohideSection { tab: barTabRoot }
+            BarAutohideSection { tab: barTabRoot }
+        }
 
-        SettingsHeading { text: I18n.t("guide.sections.modules", "Modules on the bar") }
+        SettingsSection {
+            title: I18n.t("guide.sections.modules", "Modules on the bar")
 
-        BarLayoutEditor { tab: barTabRoot }
+            BarLayoutEditor { tab: barTabRoot }
+        }
 
         PluginCards { page: "bar"; tab: barTabRoot }
     }

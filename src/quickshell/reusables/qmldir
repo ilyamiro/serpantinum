@@ -81,7 +81,7 @@ GuideSearchAnchor 1.0 guide/GuideSearchAnchor.qml
 SettingsRow 1.0 guide/SettingsRow.qml
 SettingsGroup 1.0 guide/SettingsGroup.qml
 SettingsBlob 1.0 guide/SettingsBlob.qml
-SettingsHeading 1.0 guide/SettingsHeading.qml
+SettingsSection 1.0 guide/SettingsSection.qml
 SettingsReveal 1.0 guide/SettingsReveal.qml
 SliderValue 1.0 guide/SliderValue.qml
 RevealableSettingsRow 1.0 guide/RevealableSettingsRow.qml

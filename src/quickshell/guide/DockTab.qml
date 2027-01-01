@@ -407,587 +407,595 @@ GuideTab {
                     }
                 }
 
-                SettingsHeading { text: I18n.t("guide.sections.placement", "Size and position") }
+                SettingsSection {
+                    title: I18n.t("guide.sections.placement", "Size and position")
 
-                Loader {
-                    id: primaryBlobLoader
-                    Layout.fillWidth: true
-                    active: dockReveal.visible
-                    sourceComponent: SettingsBlob {
-                        property alias posDropdown: posDropdown
+                    Loader {
+                        id: primaryBlobLoader
+                        Layout.fillWidth: true
+                        active: dockReveal.visible
+                        sourceComponent: SettingsBlob {
+                            property alias posDropdown: posDropdown
 
-                        SettingsRow {
-                            id: positionRow
-                            settingId: "dock_position"
-                            rootObj: dockTabRoot.rootObj
-                            icon: "󰍹"
-                            title: I18n.t("guide.dock.position.title", "Dock position")
-                            description: I18n.t("guide.dock.position.desc", "Select the screen edge to anchor the dock")
-                            searchKeywords: "dock position edge side bottom top left right anchor placement"
+                            SettingsRow {
+                                id: positionRow
+                                settingId: "dock_position"
+                                rootObj: dockTabRoot.rootObj
+                                icon: "󰍹"
+                                title: I18n.t("guide.dock.position.title", "Dock position")
+                                description: I18n.t("guide.dock.position.desc", "Select the screen edge to anchor the dock")
+                                searchKeywords: "dock position edge side bottom top left right anchor placement"
 
-                            Dropdown {
-                                id: posDropdown
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                implicitWidth: dockTabRoot.rootObj.s(180)
-                                implicitHeight: dockTabRoot.rootObj.s(32)
-                                options: [
-                                    I18n.t("guide.dock.position.bottom", "Bottom"),
-                                    I18n.t("guide.dock.position.top", "Top"),
-                                    I18n.t("guide.dock.position.left", "Left"),
-                                    I18n.t("guide.dock.position.right", "Right")
-                                ]
-                                currentIndex: {
-                                    if (dockTabRoot.currentPosition === "top") return 1;
-                                    if (dockTabRoot.currentPosition === "left") return 2;
-                                    if (dockTabRoot.currentPosition === "right") return 3;
-                                    return 0;
-                                }
-                                accentColor: ThemeBackend.mauve
-                                baseColor: ThemeBackend.surface0
-                                hoverColor: ThemeBackend.surface1
-                                dropdownColor: ThemeBackend.surface0
-                                borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
-                                textColor: ThemeBackend.text
-                                activeTextColor: ThemeBackend.crust
-                                fontPixelSize: dockTabRoot.rootObj.s(11)
-                                onValueChanged: function(index, value) {
-                                    let pos = "bottom";
-                                    if (index === 1) pos = "top";
-                                    else if (index === 2) pos = "left";
-                                    else if (index === 3) pos = "right";
-                                    dockTabRoot.updateDockSetting("position", pos);
-                                }
-                            }
-                        }
-
-                        SettingsRow {
-                            id: onTopRow
-                            settingId: "dock_on_top"
-                            rootObj: dockTabRoot.rootObj
-                            icon: "󰹤"
-                            title: I18n.t("guide.dock.on_top.title", "Place dock on top of windows")
-                            description: I18n.t("guide.dock.on_top.desc", "Keep the dock visible above application windows")
-                            searchKeywords: "dock top above overlay layer windows z-index"
-
-                            Toggle {
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                checked: dockTabRoot.currentOnTop
-                                accentColor: ThemeBackend.mauve
-                                baseColor: ThemeBackend.surface1
-                                handleColor: ThemeBackend.crust
-                                handleOffColor: ThemeBackend.text
-                                onToggled: function(val) {
-                                    dockTabRoot.updateDockSetting("onTop", val);
+                                Dropdown {
+                                    id: posDropdown
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    implicitWidth: dockTabRoot.rootObj.s(180)
+                                    implicitHeight: dockTabRoot.rootObj.s(32)
+                                    options: [
+                                        I18n.t("guide.dock.position.bottom", "Bottom"),
+                                        I18n.t("guide.dock.position.top", "Top"),
+                                        I18n.t("guide.dock.position.left", "Left"),
+                                        I18n.t("guide.dock.position.right", "Right")
+                                    ]
+                                    currentIndex: {
+                                        if (dockTabRoot.currentPosition === "top") return 1;
+                                        if (dockTabRoot.currentPosition === "left") return 2;
+                                        if (dockTabRoot.currentPosition === "right") return 3;
+                                        return 0;
+                                    }
+                                    accentColor: ThemeBackend.mauve
+                                    baseColor: ThemeBackend.surface0
+                                    hoverColor: ThemeBackend.surface1
+                                    dropdownColor: ThemeBackend.surface0
+                                    borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
+                                    textColor: ThemeBackend.text
+                                    activeTextColor: ThemeBackend.crust
+                                    fontPixelSize: dockTabRoot.rootObj.s(11)
+                                    onValueChanged: function(index, value) {
+                                        let pos = "bottom";
+                                        if (index === 1) pos = "top";
+                                        else if (index === 2) pos = "left";
+                                        else if (index === 3) pos = "right";
+                                        dockTabRoot.updateDockSetting("position", pos);
+                                    }
                                 }
                             }
-                        }
 
-                        SettingsRow {
-                            id: floatingRow
-                            settingId: "dock_floating"
-                            rootObj: dockTabRoot.rootObj
-                            icon: "󰉈"
-                            title: I18n.t("guide.dock.floating.title", "Floating dock")
-                            description: I18n.t("guide.dock.floating.desc", "Detach dock from screen edge with rounded corners")
-                            searchKeywords: "dock floating margin gap detached rounded pill"
+                            SettingsRow {
+                                id: onTopRow
+                                settingId: "dock_on_top"
+                                rootObj: dockTabRoot.rootObj
+                                icon: "󰹤"
+                                title: I18n.t("guide.dock.on_top.title", "Place dock on top of windows")
+                                description: I18n.t("guide.dock.on_top.desc", "Keep the dock visible above application windows")
+                                searchKeywords: "dock top above overlay layer windows z-index"
 
-                            Toggle {
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                checked: dockTabRoot.currentFloating
-                                accentColor: ThemeBackend.mauve
-                                baseColor: ThemeBackend.surface1
-                                handleColor: ThemeBackend.crust
-                                handleOffColor: ThemeBackend.text
-                                onToggled: function(val) {
-                                    dockTabRoot.updateDockSetting("floating", val);
+                                Toggle {
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    checked: dockTabRoot.currentOnTop
+                                    accentColor: ThemeBackend.mauve
+                                    baseColor: ThemeBackend.surface1
+                                    handleColor: ThemeBackend.crust
+                                    handleOffColor: ThemeBackend.text
+                                    onToggled: function(val) {
+                                        dockTabRoot.updateDockSetting("onTop", val);
+                                    }
                                 }
                             }
-                        }
 
-                        SettingsRow {
-                            id: backgroundRow
-                            settingId: "dock_background"
-                            rootObj: dockTabRoot.rootObj
-                            icon: "󰂵"
-                            title: I18n.t("guide.dock.background.title", "Draw a background behind apps")
-                            description: I18n.t("guide.dock.background.desc", "Show the dock panel behind app icons")
-                            searchKeywords: "dock background panel backdrop transparent surface"
+                            SettingsRow {
+                                id: floatingRow
+                                settingId: "dock_floating"
+                                rootObj: dockTabRoot.rootObj
+                                icon: "󰉈"
+                                title: I18n.t("guide.dock.floating.title", "Floating dock")
+                                description: I18n.t("guide.dock.floating.desc", "Detach dock from screen edge with rounded corners")
+                                searchKeywords: "dock floating margin gap detached rounded pill"
 
-                            Toggle {
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                checked: dockTabRoot.currentBackground
-                                accentColor: ThemeBackend.mauve
-                                baseColor: ThemeBackend.surface1
-                                handleColor: ThemeBackend.crust
-                                handleOffColor: ThemeBackend.text
-                                onToggled: function(val) {
-                                    dockTabRoot.updateDockSetting("background", val);
+                                Toggle {
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    checked: dockTabRoot.currentFloating
+                                    accentColor: ThemeBackend.mauve
+                                    baseColor: ThemeBackend.surface1
+                                    handleColor: ThemeBackend.crust
+                                    handleOffColor: ThemeBackend.text
+                                    onToggled: function(val) {
+                                        dockTabRoot.updateDockSetting("floating", val);
+                                    }
                                 }
                             }
-                        }
 
-                        SettingsRow {
-                            id: iconsOnlyRow
-                            settingId: "dock_icons_only"
-                            rootObj: dockTabRoot.rootObj
-                            icon: "󰀻"
-                            title: I18n.t("guide.dock.icons_only.title", "Icons only")
-                            description: I18n.t("guide.dock.icons_only.desc", "Hide the box behind each app and show only its icon")
-                            searchKeywords: "dock icons only minimal transparent tiles boxes"
+                            SettingsRow {
+                                id: backgroundRow
+                                settingId: "dock_background"
+                                rootObj: dockTabRoot.rootObj
+                                icon: "󰂵"
+                                title: I18n.t("guide.dock.background.title", "Draw a background behind apps")
+                                description: I18n.t("guide.dock.background.desc", "Show the dock panel behind app icons")
+                                searchKeywords: "dock background panel backdrop transparent surface"
 
-                            Toggle {
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                checked: dockTabRoot.currentIconsOnly
-                                accentColor: ThemeBackend.mauve
-                                baseColor: ThemeBackend.surface1
-                                handleColor: ThemeBackend.crust
-                                handleOffColor: ThemeBackend.text
-                                onToggled: function(val) {
-                                    dockTabRoot.updateDockSetting("iconsOnly", val);
+                                Toggle {
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    checked: dockTabRoot.currentBackground
+                                    accentColor: ThemeBackend.mauve
+                                    baseColor: ThemeBackend.surface1
+                                    handleColor: ThemeBackend.crust
+                                    handleOffColor: ThemeBackend.text
+                                    onToggled: function(val) {
+                                        dockTabRoot.updateDockSetting("background", val);
+                                    }
                                 }
                             }
-                        }
 
-                        SettingsRow {
-                            id: exclusiveRow
-                            settingId: "dock_exclusive"
-                            rootObj: dockTabRoot.rootObj
-                            icon: "󰖲"
-                            title: I18n.t("guide.dock.exclusive.title", "Exclusive mode")
-                            description: I18n.t("guide.dock.exclusive.desc", "Prevent windows from taking space occupied by the dock")
-                            searchKeywords: "dock exclusive zone reserve space overlap tiling windows"
+                            SettingsRow {
+                                id: iconsOnlyRow
+                                settingId: "dock_icons_only"
+                                rootObj: dockTabRoot.rootObj
+                                icon: "󰀻"
+                                title: I18n.t("guide.dock.icons_only.title", "Icons only")
+                                description: I18n.t("guide.dock.icons_only.desc", "Hide the box behind each app and show only its icon")
+                                searchKeywords: "dock icons only minimal transparent tiles boxes"
 
-                            Toggle {
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                checked: dockTabRoot.currentExclusive
-                                accentColor: ThemeBackend.mauve
-                                baseColor: ThemeBackend.surface1
-                                handleColor: ThemeBackend.crust
-                                handleOffColor: ThemeBackend.text
-                                onToggled: function(val) {
-                                    dockTabRoot.updateDockSetting("exclusive", val);
+                                Toggle {
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    checked: dockTabRoot.currentIconsOnly
+                                    accentColor: ThemeBackend.mauve
+                                    baseColor: ThemeBackend.surface1
+                                    handleColor: ThemeBackend.crust
+                                    handleOffColor: ThemeBackend.text
+                                    onToggled: function(val) {
+                                        dockTabRoot.updateDockSetting("iconsOnly", val);
+                                    }
+                                }
+                            }
+
+                            SettingsRow {
+                                id: exclusiveRow
+                                settingId: "dock_exclusive"
+                                rootObj: dockTabRoot.rootObj
+                                icon: "󰖲"
+                                title: I18n.t("guide.dock.exclusive.title", "Exclusive mode")
+                                description: I18n.t("guide.dock.exclusive.desc", "Prevent windows from taking space occupied by the dock")
+                                searchKeywords: "dock exclusive zone reserve space overlap tiling windows"
+
+                                Toggle {
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    checked: dockTabRoot.currentExclusive
+                                    accentColor: ThemeBackend.mauve
+                                    baseColor: ThemeBackend.surface1
+                                    handleColor: ThemeBackend.crust
+                                    handleOffColor: ThemeBackend.text
+                                    onToggled: function(val) {
+                                        dockTabRoot.updateDockSetting("exclusive", val);
+                                    }
                                 }
                             }
                         }
                     }
-                }
 
-                Loader {
-                    Layout.fillWidth: true
-                    active: dockReveal.visible
-                    sourceComponent: SettingsBlob {
-                        SettingsRow {
-                            id: elementSizeRow
-                            settingId: "dock_element_size"
-                            rootObj: dockTabRoot.rootObj
-                            icon: "󰘖"
-                            title: I18n.t("guide.dock.size.title", "Element size")
-                            description: I18n.t("guide.dock.size.desc", "Dimensions of individual app buttons in pixels")
-                            searchKeywords: "dock icon size height width pixels scale buttons"
+                    Loader {
+                        Layout.fillWidth: true
+                        active: dockReveal.visible
+                        sourceComponent: SettingsBlob {
+                            SettingsRow {
+                                id: elementSizeRow
+                                settingId: "dock_element_size"
+                                rootObj: dockTabRoot.rootObj
+                                icon: "󰘖"
+                                title: I18n.t("guide.dock.size.title", "Element size")
+                                description: I18n.t("guide.dock.size.desc", "Dimensions of individual app buttons in pixels")
+                                searchKeywords: "dock icon size height width pixels scale buttons"
 
-                            SliderValue { slider: sizeSlider }
+                                SliderValue { slider: sizeSlider }
 
-                            Draggable {
-                                id: sizeSlider
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                implicitWidth: dockTabRoot.rootObj.s(220)
-                                implicitHeight: dockTabRoot.rootObj.s(18)
-                                from: 32
-                                to: 72
-                                stepSize: 2
-                                defaultValue: 44
-                                showValueBubble: true
-                                valueFormatter: function(v) { return Math.round(v) + " px" }
-                                value: dockTabRoot.currentElementSize
-                                backgroundColor: ThemeBackend.surface0
-                                accentColor: ThemeBackend.mauve
-                                handleColor: ThemeBackend.text
-                                handleBorderColor: ThemeBackend.mantle
-                                onMoved: function(val) {
-                                    let rounded = Math.round(val);
-                                    if (dockTabRoot.currentElementSize !== rounded) {
-                                        dockTabRoot.updateDockSettingDebounced("elementSize", rounded);
+                                Draggable {
+                                    id: sizeSlider
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    implicitWidth: dockTabRoot.rootObj.s(220)
+                                    implicitHeight: dockTabRoot.rootObj.s(18)
+                                    from: 32
+                                    to: 72
+                                    stepSize: 2
+                                    defaultValue: 44
+                                    showValueBubble: true
+                                    valueFormatter: function(v) { return Math.round(v) + " px" }
+                                    value: dockTabRoot.currentElementSize
+                                    backgroundColor: ThemeBackend.surface0
+                                    accentColor: ThemeBackend.mauve
+                                    handleColor: ThemeBackend.text
+                                    handleBorderColor: ThemeBackend.mantle
+                                    onMoved: function(val) {
+                                        let rounded = Math.round(val);
+                                        if (dockTabRoot.currentElementSize !== rounded) {
+                                            dockTabRoot.updateDockSettingDebounced("elementSize", rounded);
+                                        }
+                                    }
+                                    onDragFinished: {
+                                        dockTabRoot.updateDockSetting("elementSize", Math.round(sizeSlider.value));
                                     }
                                 }
-                                onDragFinished: {
-                                    dockTabRoot.updateDockSetting("elementSize", Math.round(sizeSlider.value));
-                                }
                             }
-                        }
 
-                        SettingsRow {
-                            id: overrideBoundsRow
-                            settingId: "dock_override_bounds"
-                            rootObj: dockTabRoot.rootObj
-                            icon: "󰜤"
-                            title: I18n.t("guide.dock.override_bounds.title", "Override out-of-screen-bounds size correction")
-                            description: I18n.t("guide.dock.override_bounds.desc", "Keep custom element size even if dock exceeds screen limits")
-                            searchKeywords: "dock bounds overflow size clamp shrink limit"
+                            SettingsRow {
+                                id: overrideBoundsRow
+                                settingId: "dock_override_bounds"
+                                rootObj: dockTabRoot.rootObj
+                                icon: "󰜤"
+                                title: I18n.t("guide.dock.override_bounds.title", "Override out-of-screen-bounds size correction")
+                                description: I18n.t("guide.dock.override_bounds.desc", "Keep custom element size even if dock exceeds screen limits")
+                                searchKeywords: "dock bounds overflow size clamp shrink limit"
 
-                            Toggle {
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                checked: dockTabRoot.currentOverrideBoundsCorrection
-                                accentColor: ThemeBackend.mauve
-                                baseColor: ThemeBackend.surface1
-                                handleColor: ThemeBackend.crust
-                                handleOffColor: ThemeBackend.text
-                                onToggled: function(val) {
-                                    dockTabRoot.updateDockSetting("overrideBoundsCorrection", val);
-                                }
-                            }
-                        }
-
-                        SettingsGroup {
-                            id: scrollingGroup
-                            settingId: "dock_scrolling"
-                            searchKeywords: "dock scroll wheel touchpad pagination overflow items"
-                            rootObj: dockTabRoot.rootObj
-                            icon: "󰍽"
-                            title: I18n.t("guide.dock.scrolling.title", "Enable element scrolling")
-                            description: I18n.t("guide.dock.scrolling.desc", "Limit visible elements and allow mouse wheel or touchpad scrolling")
-                            expanded: dockTabRoot.currentEnableScrolling
-                            forceOpen: visibleElementsRow.tempVisible
-
-                            Toggle {
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                checked: dockTabRoot.currentEnableScrolling
-                                accentColor: ThemeBackend.mauve
-                                baseColor: ThemeBackend.surface1
-                                handleColor: ThemeBackend.crust
-                                handleOffColor: ThemeBackend.text
-                                onToggled: function(val) {
-                                    dockTabRoot.updateDockSetting("enableScrolling", val);
+                                Toggle {
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    checked: dockTabRoot.currentOverrideBoundsCorrection
+                                    accentColor: ThemeBackend.mauve
+                                    baseColor: ThemeBackend.surface1
+                                    handleColor: ThemeBackend.crust
+                                    handleOffColor: ThemeBackend.text
+                                    onToggled: function(val) {
+                                        dockTabRoot.updateDockSetting("overrideBoundsCorrection", val);
+                                    }
                                 }
                             }
 
-                            subSettings: [
-                                RevealableSettingsRow {
-                                    id: visibleElementsRow
-                                    settingId: "dock_visible_elements"
-                                    searchKeywords: "dock visible items count limit scroll max icons"
-                                    rootObj: dockTabRoot.rootObj
-                                    icon: "󰅫"
-                                    title: I18n.t("guide.dock.visible_elements.title", "Visible elements")
-                                    description: I18n.t("guide.dock.visible_elements.desc", "Number of dock items visible at the same time")
+                            SettingsGroup {
+                                id: scrollingGroup
+                                settingId: "dock_scrolling"
+                                searchKeywords: "dock scroll wheel touchpad pagination overflow items"
+                                rootObj: dockTabRoot.rootObj
+                                icon: "󰍽"
+                                title: I18n.t("guide.dock.scrolling.title", "Enable element scrolling")
+                                description: I18n.t("guide.dock.scrolling.desc", "Limit visible elements and allow mouse wheel or touchpad scrolling")
+                                expanded: dockTabRoot.currentEnableScrolling
+                                forceOpen: visibleElementsRow.tempVisible
 
-                                    pinToParent: false
-                                    revealWhenClosed: !dockTabRoot.currentEnableScrolling
+                                Toggle {
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    checked: dockTabRoot.currentEnableScrolling
+                                    accentColor: ThemeBackend.mauve
+                                    baseColor: ThemeBackend.surface1
+                                    handleColor: ThemeBackend.crust
+                                    handleOffColor: ThemeBackend.text
+                                    onToggled: function(val) {
+                                        dockTabRoot.updateDockSetting("enableScrolling", val);
+                                    }
+                                }
 
-                                    NumberSelector {
-                                        id: visibleElementsSelector
-                                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                        implicitWidth: dockTabRoot.rootObj.s(120)
-                                        implicitHeight: dockTabRoot.rootObj.s(32)
-                                        from: 1
-                                        to: 20
-                                        stepSize: 1
-                                        decimals: 0
-                                        value: dockTabRoot.currentVisibleElements
-                                        baseColor: ThemeBackend.surface0
-                                        accentColor: ThemeBackend.mauve
-                                        buttonColor: ThemeBackend.surface1
-                                        buttonTextColor: ThemeBackend.text
-                                        textColor: ThemeBackend.text
-                                        subTextColor: ThemeBackend.subtext0
-                                        borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
-                                        cornerRadius: ThemeBackend.borderRadius
-                                        fontFamily: ThemeBackend.fontFamily
-                                        fontPixelSize: dockTabRoot.rootObj.s(11)
-                                        onValueChanged: {
-                                            let v = Math.round(visibleElementsSelector.value);
-                                            if (!isNaN(v) && v > 0 && dockTabRoot.currentVisibleElements !== v) {
-                                                dockTabRoot.updateDockSetting("visibleElements", v);
+                                subSettings: [
+                                    RevealableSettingsRow {
+                                        id: visibleElementsRow
+                                        settingId: "dock_visible_elements"
+                                        searchKeywords: "dock visible items count limit scroll max icons"
+                                        rootObj: dockTabRoot.rootObj
+                                        icon: "󰅫"
+                                        title: I18n.t("guide.dock.visible_elements.title", "Visible elements")
+                                        description: I18n.t("guide.dock.visible_elements.desc", "Number of dock items visible at the same time")
+
+                                        pinToParent: false
+                                        revealWhenClosed: !dockTabRoot.currentEnableScrolling
+
+                                        NumberSelector {
+                                            id: visibleElementsSelector
+                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                            implicitWidth: dockTabRoot.rootObj.s(120)
+                                            implicitHeight: dockTabRoot.rootObj.s(32)
+                                            from: 1
+                                            to: 20
+                                            stepSize: 1
+                                            decimals: 0
+                                            value: dockTabRoot.currentVisibleElements
+                                            baseColor: ThemeBackend.surface0
+                                            accentColor: ThemeBackend.mauve
+                                            buttonColor: ThemeBackend.surface1
+                                            buttonTextColor: ThemeBackend.text
+                                            textColor: ThemeBackend.text
+                                            subTextColor: ThemeBackend.subtext0
+                                            borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
+                                            cornerRadius: ThemeBackend.borderRadius
+                                            fontFamily: ThemeBackend.fontFamily
+                                            fontPixelSize: dockTabRoot.rootObj.s(11)
+                                            onValueChanged: {
+                                                let v = Math.round(visibleElementsSelector.value);
+                                                if (!isNaN(v) && v > 0 && dockTabRoot.currentVisibleElements !== v) {
+                                                    dockTabRoot.updateDockSetting("visibleElements", v);
+                                                }
                                             }
                                         }
                                     }
-                                }
-                            ]
+                                ]
+                            }
                         }
                     }
                 }
 
-                SettingsHeading { text: I18n.t("guide.sections.dock_hover", "Hover effect") }
+                SettingsSection {
+                    title: I18n.t("guide.sections.dock_hover", "Hover effect")
 
-                Loader {
-                    Layout.fillWidth: true
-                    active: dockReveal.visible
-                    sourceComponent: SettingsBlob {
-                        SettingsRow {
-                            id: hoverScaleRow
-                            settingId: "dock_hover_scale"
-                            searchKeywords: "dock hover zoom magnification macos bounce grow scale"
-                            rootObj: dockTabRoot.rootObj
-                            icon: "󰍔"
-                            title: I18n.t("guide.dock.hover_scale.title", "Hover scale effect")
-                            description: I18n.t("guide.dock.hover_scale.desc", "Magnification level when hovering over dock items")
+                    Loader {
+                        Layout.fillWidth: true
+                        active: dockReveal.visible
+                        sourceComponent: SettingsBlob {
+                            SettingsRow {
+                                id: hoverScaleRow
+                                settingId: "dock_hover_scale"
+                                searchKeywords: "dock hover zoom magnification macos bounce grow scale"
+                                rootObj: dockTabRoot.rootObj
+                                icon: "󰍔"
+                                title: I18n.t("guide.dock.hover_scale.title", "Hover scale effect")
+                                description: I18n.t("guide.dock.hover_scale.desc", "Magnification level when hovering over dock items")
 
-                            SliderValue { slider: hoverScaleSlider }
+                                SliderValue { slider: hoverScaleSlider }
 
-                            Draggable {
-                                id: hoverScaleSlider
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                implicitWidth: dockTabRoot.rootObj.s(220)
-                                implicitHeight: dockTabRoot.rootObj.s(18)
-                                from: 100
-                                to: 160
-                                stepSize: 2
-                                defaultValue: 120
-                                showValueBubble: true
-                                valueFormatter: function(v) { return Math.round(v) + "%" }
-                                value: dockTabRoot.currentHoverScale
-                                backgroundColor: ThemeBackend.surface0
-                                accentColor: ThemeBackend.mauve
-                                handleColor: ThemeBackend.text
-                                handleBorderColor: ThemeBackend.mantle
-                                onMoved: function(val) {
-                                    let rounded = Math.round(val);
-                                    if (dockTabRoot.currentHoverScale !== rounded) {
-                                        dockTabRoot.updateDockSettingDebounced("hoverScale", rounded);
+                                Draggable {
+                                    id: hoverScaleSlider
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    implicitWidth: dockTabRoot.rootObj.s(220)
+                                    implicitHeight: dockTabRoot.rootObj.s(18)
+                                    from: 100
+                                    to: 160
+                                    stepSize: 2
+                                    defaultValue: 120
+                                    showValueBubble: true
+                                    valueFormatter: function(v) { return Math.round(v) + "%" }
+                                    value: dockTabRoot.currentHoverScale
+                                    backgroundColor: ThemeBackend.surface0
+                                    accentColor: ThemeBackend.mauve
+                                    handleColor: ThemeBackend.text
+                                    handleBorderColor: ThemeBackend.mantle
+                                    onMoved: function(val) {
+                                        let rounded = Math.round(val);
+                                        if (dockTabRoot.currentHoverScale !== rounded) {
+                                            dockTabRoot.updateDockSettingDebounced("hoverScale", rounded);
+                                        }
+                                    }
+                                    onDragFinished: {
+                                        dockTabRoot.updateDockSetting("hoverScale", Math.round(hoverScaleSlider.value));
                                     }
                                 }
-                                onDragFinished: {
-                                    dockTabRoot.updateDockSetting("hoverScale", Math.round(hoverScaleSlider.value));
-                                }
                             }
-                        }
 
-                        SettingsRow {
-                            id: cascadeScaleRow
-                            settingId: "dock_cascade_scale"
-                            searchKeywords: "dock cascade wave neighbors magnification hover zoom macos"
-                            rootObj: dockTabRoot.rootObj
-                            icon: "󰘚"
-                            title: I18n.t("guide.dock.cascade_scale.title", "Scale nearest elements")
-                            description: I18n.t("guide.dock.cascade_scale.desc", "Cascading magnification on neighboring icons")
+                            SettingsRow {
+                                id: cascadeScaleRow
+                                settingId: "dock_cascade_scale"
+                                searchKeywords: "dock cascade wave neighbors magnification hover zoom macos"
+                                rootObj: dockTabRoot.rootObj
+                                icon: "󰘚"
+                                title: I18n.t("guide.dock.cascade_scale.title", "Scale nearest elements")
+                                description: I18n.t("guide.dock.cascade_scale.desc", "Cascading magnification on neighboring icons")
 
-                            Toggle {
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                checked: dockTabRoot.currentCascadeScale
-                                accentColor: ThemeBackend.mauve
-                                baseColor: ThemeBackend.surface1
-                                handleColor: ThemeBackend.crust
-                                handleOffColor: ThemeBackend.text
-                                onToggled: function(val) {
-                                    dockTabRoot.updateDockSetting("cascadeScale", val);
+                                Toggle {
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    checked: dockTabRoot.currentCascadeScale
+                                    accentColor: ThemeBackend.mauve
+                                    baseColor: ThemeBackend.surface1
+                                    handleColor: ThemeBackend.crust
+                                    handleOffColor: ThemeBackend.text
+                                    onToggled: function(val) {
+                                        dockTabRoot.updateDockSetting("cascadeScale", val);
+                                    }
                                 }
                             }
                         }
                     }
                 }
 
-                SettingsHeading { text: I18n.t("guide.sections.hiding", "Hiding") }
+                SettingsSection {
+                    title: I18n.t("guide.sections.hiding", "Hiding")
 
-                Loader {
-                    Layout.fillWidth: true
-                    active: dockReveal.visible
-                    sourceComponent: SettingsBlob {
-                        SettingsGroup {
-                            id: autohideGroup
-                            settingId: "dock_autohide"
-                            searchKeywords: "dock autohide auto hide intellihide edge hover conceal"
-                            rootObj: dockTabRoot.rootObj
-                            icon: "󰘓"
-                            title: I18n.t("guide.dock.autohide.title", "Auto-hide")
-                            description: I18n.t("guide.dock.autohide.desc", "Hide the dock when not hovering over the screen edge")
-                            expanded: dockTabRoot.currentAutohide || dockTabRoot.currentSmartAutohide
-                            forceOpen: autohideTimeoutRow.tempVisible
+                    Loader {
+                        Layout.fillWidth: true
+                        active: dockReveal.visible
+                        sourceComponent: SettingsBlob {
+                            SettingsGroup {
+                                id: autohideGroup
+                                settingId: "dock_autohide"
+                                searchKeywords: "dock autohide auto hide intellihide edge hover conceal"
+                                rootObj: dockTabRoot.rootObj
+                                icon: "󰘓"
+                                title: I18n.t("guide.dock.autohide.title", "Auto-hide")
+                                description: I18n.t("guide.dock.autohide.desc", "Hide the dock when not hovering over the screen edge")
+                                expanded: dockTabRoot.currentAutohide || dockTabRoot.currentSmartAutohide
+                                forceOpen: autohideTimeoutRow.tempVisible
 
-                            Toggle {
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                checked: dockTabRoot.currentAutohide
-                                accentColor: ThemeBackend.mauve
-                                baseColor: ThemeBackend.surface1
-                                handleColor: ThemeBackend.crust
-                                handleOffColor: ThemeBackend.text
-                                onToggled: function(val) {
-                                    dockTabRoot.updateDockSetting("autohide", val);
+                                Toggle {
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    checked: dockTabRoot.currentAutohide
+                                    accentColor: ThemeBackend.mauve
+                                    baseColor: ThemeBackend.surface1
+                                    handleColor: ThemeBackend.crust
+                                    handleOffColor: ThemeBackend.text
+                                    onToggled: function(val) {
+                                        dockTabRoot.updateDockSetting("autohide", val);
+                                    }
                                 }
-                            }
 
-                            subSettings: [
-                                RevealableSettingsRow {
-                                    id: autohideTimeoutRow
-                                    settingId: "dock_autohide_delay"
-                                    searchKeywords: "dock autohide timeout delay ms duration hide"
-                                    rootObj: dockTabRoot.rootObj
-                                    icon: "󰔛"
-                                    title: I18n.t("guide.dock.timeout.title", "Auto-hide delay")
-                                    description: I18n.t("guide.dock.timeout.desc", "Duration before hiding after pointer leaves")
+                                subSettings: [
+                                    RevealableSettingsRow {
+                                        id: autohideTimeoutRow
+                                        settingId: "dock_autohide_delay"
+                                        searchKeywords: "dock autohide timeout delay ms duration hide"
+                                        rootObj: dockTabRoot.rootObj
+                                        icon: "󰔛"
+                                        title: I18n.t("guide.dock.timeout.title", "Auto-hide delay")
+                                        description: I18n.t("guide.dock.timeout.desc", "Duration before hiding after pointer leaves")
 
-                                    pinToParent: false
-                                    revealWhenClosed: !dockTabRoot.currentAutohide && !dockTabRoot.currentSmartAutohide
+                                        pinToParent: false
+                                        revealWhenClosed: !dockTabRoot.currentAutohide && !dockTabRoot.currentSmartAutohide
 
-                                    SliderValue { slider: timeoutSlider }
+                                        SliderValue { slider: timeoutSlider }
 
-                                    Draggable {
-                                        id: timeoutSlider
-                                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                        implicitWidth: dockTabRoot.rootObj.s(220)
-                                        implicitHeight: dockTabRoot.rootObj.s(18)
-                                        from: 250
-                                        to: 5000
-                                        stepSize: 50
-                                        defaultValue: 1000
-                                        showValueBubble: true
-                                        valueFormatter: function(v) { return Math.round(v) + " ms" }
-                                        value: dockTabRoot.currentAutohideTimeout
-                                        backgroundColor: ThemeBackend.surface0
-                                        accentColor: ThemeBackend.mauve
-                                        handleColor: ThemeBackend.text
-                                        handleBorderColor: ThemeBackend.mantle
-                                        onMoved: function(val) {
-                                            let rounded = Math.round(val);
-                                            if (dockTabRoot.currentAutohideTimeout !== rounded) {
-                                                dockTabRoot.updateDockSettingDebounced("autohideTimeout", rounded);
+                                        Draggable {
+                                            id: timeoutSlider
+                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                            implicitWidth: dockTabRoot.rootObj.s(220)
+                                            implicitHeight: dockTabRoot.rootObj.s(18)
+                                            from: 250
+                                            to: 5000
+                                            stepSize: 50
+                                            defaultValue: 1000
+                                            showValueBubble: true
+                                            valueFormatter: function(v) { return Math.round(v) + " ms" }
+                                            value: dockTabRoot.currentAutohideTimeout
+                                            backgroundColor: ThemeBackend.surface0
+                                            accentColor: ThemeBackend.mauve
+                                            handleColor: ThemeBackend.text
+                                            handleBorderColor: ThemeBackend.mantle
+                                            onMoved: function(val) {
+                                                let rounded = Math.round(val);
+                                                if (dockTabRoot.currentAutohideTimeout !== rounded) {
+                                                    dockTabRoot.updateDockSettingDebounced("autohideTimeout", rounded);
+                                                }
+                                            }
+                                            onDragFinished: {
+                                                dockTabRoot.updateDockSetting("autohideTimeout", Math.round(timeoutSlider.value));
                                             }
                                         }
-                                        onDragFinished: {
-                                            dockTabRoot.updateDockSetting("autohideTimeout", Math.round(timeoutSlider.value));
-                                        }
                                     }
-                                }
-                            ]
-                        }
+                                ]
+                            }
 
-                        SettingsRow {
-                            id: smartAutohideRow
-                            settingId: "dock_smart_autohide"
-                            searchKeywords: "dock smart autohide intellihide dodge windows desktop"
-                            rootObj: dockTabRoot.rootObj
-                            icon: "󱂬"
-                            title: I18n.t("guide.dock.smart_autohide.title", "Smart auto-hide")
-                            description: I18n.t("guide.dock.smart_autohide.desc", "Auto-hide dock only when windows are open, keep visible on desktop")
+                            SettingsRow {
+                                id: smartAutohideRow
+                                settingId: "dock_smart_autohide"
+                                searchKeywords: "dock smart autohide intellihide dodge windows desktop"
+                                rootObj: dockTabRoot.rootObj
+                                icon: "󱂬"
+                                title: I18n.t("guide.dock.smart_autohide.title", "Smart auto-hide")
+                                description: I18n.t("guide.dock.smart_autohide.desc", "Auto-hide dock only when windows are open, keep visible on desktop")
 
-                            Toggle {
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                checked: dockTabRoot.currentSmartAutohide
-                                accentColor: ThemeBackend.mauve
-                                baseColor: ThemeBackend.surface1
-                                handleColor: ThemeBackend.crust
-                                handleOffColor: ThemeBackend.text
-                                onToggled: function(val) {
-                                    dockTabRoot.updateDockSetting("smartAutohide", val);
+                                Toggle {
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    checked: dockTabRoot.currentSmartAutohide
+                                    accentColor: ThemeBackend.mauve
+                                    baseColor: ThemeBackend.surface1
+                                    handleColor: ThemeBackend.crust
+                                    handleOffColor: ThemeBackend.text
+                                    onToggled: function(val) {
+                                        dockTabRoot.updateDockSetting("smartAutohide", val);
+                                    }
                                 }
                             }
                         }
                     }
                 }
 
-                SettingsHeading { text: I18n.t("guide.sections.running", "Running apps") }
+                SettingsSection {
+                    title: I18n.t("guide.sections.running", "Running apps")
 
-                Loader {
-                    id: runningBlobLoader
-                    Layout.fillWidth: true
-                    active: dockReveal.visible
-                    sourceComponent: SettingsBlob {
-                        property alias scopeDropdown: scopeDropdown
+                    Loader {
+                        id: runningBlobLoader
+                        Layout.fillWidth: true
+                        active: dockReveal.visible
+                        sourceComponent: SettingsBlob {
+                            property alias scopeDropdown: scopeDropdown
 
-                        SettingsRow {
-                            id: focusRunningRow
-                            settingId: "dock_focus_running"
-                            searchKeywords: "dock focus raise switch existing running window click activate"
-                            rootObj: dockTabRoot.rootObj
-                            icon: "󱂬"
-                            title: I18n.t("guide.dock.focus_running.title", "Focus existing window")
-                            description: I18n.t("guide.dock.focus_running.desc", "Clicking an app icon activates its open window instead of launching a new instance")
+                            SettingsRow {
+                                id: focusRunningRow
+                                settingId: "dock_focus_running"
+                                searchKeywords: "dock focus raise switch existing running window click activate"
+                                rootObj: dockTabRoot.rootObj
+                                icon: "󱂬"
+                                title: I18n.t("guide.dock.focus_running.title", "Focus existing window")
+                                description: I18n.t("guide.dock.focus_running.desc", "Clicking an app icon activates its open window instead of launching a new instance")
 
-                            Toggle {
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                checked: dockTabRoot.currentFocusRunning
-                                accentColor: ThemeBackend.mauve
-                                baseColor: ThemeBackend.surface1
-                                handleColor: ThemeBackend.crust
-                                handleOffColor: ThemeBackend.text
-                                onToggled: function(val) {
-                                    dockTabRoot.updateDockSetting("focusRunning", val);
+                                Toggle {
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    checked: dockTabRoot.currentFocusRunning
+                                    accentColor: ThemeBackend.mauve
+                                    baseColor: ThemeBackend.surface1
+                                    handleColor: ThemeBackend.crust
+                                    handleOffColor: ThemeBackend.text
+                                    onToggled: function(val) {
+                                        dockTabRoot.updateDockSetting("focusRunning", val);
+                                    }
                                 }
                             }
-                        }
 
-                        SettingsRow {
-                            id: showIndicatorsRow
-                            settingId: "dock_show_running_indicators"
-                            searchKeywords: "dock running indicators dots pills open apps active"
-                            rootObj: dockTabRoot.rootObj
-                            icon: "󰄯"
-                            title: I18n.t("guide.dock.show_running_indicators.title", "Running indicators")
-                            description: I18n.t("guide.dock.show_running_indicators.desc", "Show dot or pill indicators on open application icons")
+                            SettingsRow {
+                                id: showIndicatorsRow
+                                settingId: "dock_show_running_indicators"
+                                searchKeywords: "dock running indicators dots pills open apps active"
+                                rootObj: dockTabRoot.rootObj
+                                icon: "󰄯"
+                                title: I18n.t("guide.dock.show_running_indicators.title", "Running indicators")
+                                description: I18n.t("guide.dock.show_running_indicators.desc", "Show dot or pill indicators on open application icons")
 
-                            Toggle {
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                checked: dockTabRoot.currentShowRunningIndicators
-                                accentColor: ThemeBackend.mauve
-                                baseColor: ThemeBackend.surface1
-                                handleColor: ThemeBackend.crust
-                                handleOffColor: ThemeBackend.text
-                                onToggled: function(val) {
-                                    dockTabRoot.updateDockSetting("showRunningIndicators", val);
+                                Toggle {
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    checked: dockTabRoot.currentShowRunningIndicators
+                                    accentColor: ThemeBackend.mauve
+                                    baseColor: ThemeBackend.surface1
+                                    handleColor: ThemeBackend.crust
+                                    handleOffColor: ThemeBackend.text
+                                    onToggled: function(val) {
+                                        dockTabRoot.updateDockSetting("showRunningIndicators", val);
+                                    }
                                 }
                             }
-                        }
 
-                        SettingsRow {
-                            id: showRunningAppsRow
-                            settingId: "dock_show_running_apps"
-                            searchKeywords: "dock running open unpinned apps taskbar windows"
-                            rootObj: dockTabRoot.rootObj
-                            icon: "󰘓"
-                            title: I18n.t("guide.dock.show_running_apps.title", "Show open applications")
-                            description: I18n.t("guide.dock.show_running_apps.desc", "Display unpinned open applications in the dock")
+                            SettingsRow {
+                                id: showRunningAppsRow
+                                settingId: "dock_show_running_apps"
+                                searchKeywords: "dock running open unpinned apps taskbar windows"
+                                rootObj: dockTabRoot.rootObj
+                                icon: "󰘓"
+                                title: I18n.t("guide.dock.show_running_apps.title", "Show open applications")
+                                description: I18n.t("guide.dock.show_running_apps.desc", "Display unpinned open applications in the dock")
 
-                            Toggle {
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                checked: dockTabRoot.currentShowRunningApps
-                                accentColor: ThemeBackend.mauve
-                                baseColor: ThemeBackend.surface1
-                                handleColor: ThemeBackend.crust
-                                handleOffColor: ThemeBackend.text
-                                onToggled: function(val) {
-                                    dockTabRoot.updateDockSetting("showRunningApps", val);
+                                Toggle {
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    checked: dockTabRoot.currentShowRunningApps
+                                    accentColor: ThemeBackend.mauve
+                                    baseColor: ThemeBackend.surface1
+                                    handleColor: ThemeBackend.crust
+                                    handleOffColor: ThemeBackend.text
+                                    onToggled: function(val) {
+                                        dockTabRoot.updateDockSetting("showRunningApps", val);
+                                    }
                                 }
                             }
-                        }
 
-                        SettingsRow {
-                            id: runningScopeRow
-                            settingId: "dock_running_scope"
-                            searchKeywords: "dock scope filter monitor workspace output active windows"
-                            rootObj: dockTabRoot.rootObj
-                            icon: "󰍹"
-                            title: I18n.t("guide.dock.running_scope.title", "Active window scope")
-                            description: I18n.t("guide.dock.running_scope.desc", "Filter running windows displayed and controlled by the dock")
+                            SettingsRow {
+                                id: runningScopeRow
+                                settingId: "dock_running_scope"
+                                searchKeywords: "dock scope filter monitor workspace output active windows"
+                                rootObj: dockTabRoot.rootObj
+                                icon: "󰍹"
+                                title: I18n.t("guide.dock.running_scope.title", "Active window scope")
+                                description: I18n.t("guide.dock.running_scope.desc", "Filter running windows displayed and controlled by the dock")
 
-                            Dropdown {
-                                id: scopeDropdown
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                implicitWidth: dockTabRoot.rootObj.s(220)
-                                implicitHeight: dockTabRoot.rootObj.s(32)
-                                options: [
-                                    I18n.t("guide.dock.running_scope.auto", "Automatic (compositor default)"),
-                                    I18n.t("guide.dock.running_scope.all", "All workspaces & monitors"),
-                                    I18n.t("guide.dock.running_scope.output", "Current monitor only"),
-                                    I18n.t("guide.dock.running_scope.workspace", "Active workspace only")
-                                ]
-                                currentIndex: {
-                                    if (dockTabRoot.currentRunningScope === "all") return 1;
-                                    if (dockTabRoot.currentRunningScope === "output") return 2;
-                                    if (dockTabRoot.currentRunningScope === "workspace") return 3;
-                                    return 0;
-                                }
-                                accentColor: ThemeBackend.mauve
-                                baseColor: ThemeBackend.surface0
-                                hoverColor: ThemeBackend.surface1
-                                dropdownColor: ThemeBackend.surface0
-                                borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
-                                textColor: ThemeBackend.text
-                                activeTextColor: ThemeBackend.crust
-                                fontPixelSize: dockTabRoot.rootObj.s(11)
-                                onValueChanged: function(index, value) {
-                                    let sc = "auto";
-                                    if (index === 1) sc = "all";
-                                    else if (index === 2) sc = "output";
-                                    else if (index === 3) sc = "workspace";
-                                    dockTabRoot.updateDockSetting("runningScope", sc);
+                                Dropdown {
+                                    id: scopeDropdown
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    implicitWidth: dockTabRoot.rootObj.s(220)
+                                    implicitHeight: dockTabRoot.rootObj.s(32)
+                                    options: [
+                                        I18n.t("guide.dock.running_scope.auto", "Automatic (compositor default)"),
+                                        I18n.t("guide.dock.running_scope.all", "All workspaces & monitors"),
+                                        I18n.t("guide.dock.running_scope.output", "Current monitor only"),
+                                        I18n.t("guide.dock.running_scope.workspace", "Active workspace only")
+                                    ]
+                                    currentIndex: {
+                                        if (dockTabRoot.currentRunningScope === "all") return 1;
+                                        if (dockTabRoot.currentRunningScope === "output") return 2;
+                                        if (dockTabRoot.currentRunningScope === "workspace") return 3;
+                                        return 0;
+                                    }
+                                    accentColor: ThemeBackend.mauve
+                                    baseColor: ThemeBackend.surface0
+                                    hoverColor: ThemeBackend.surface1
+                                    dropdownColor: ThemeBackend.surface0
+                                    borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
+                                    textColor: ThemeBackend.text
+                                    activeTextColor: ThemeBackend.crust
+                                    fontPixelSize: dockTabRoot.rootObj.s(11)
+                                    onValueChanged: function(index, value) {
+                                        let sc = "auto";
+                                        if (index === 1) sc = "all";
+                                        else if (index === 2) sc = "output";
+                                        else if (index === 3) sc = "workspace";
+                                        dockTabRoot.updateDockSetting("runningScope", sc);
+                                    }
                                 }
                             }
                         }

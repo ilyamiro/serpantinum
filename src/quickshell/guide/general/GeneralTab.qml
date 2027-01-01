@@ -128,28 +128,38 @@ GuideTab {
     GuideScrollView {
         rootObj: generalTabRoot.rootObj
 
-        SettingsHeading { text: I18n.t("guide.sections.profile", "Profile") }
+        SettingsSection {
+            title: I18n.t("guide.sections.profile", "Profile")
 
-        GeneralProfileSection { id: profileSection; tab: generalTabRoot }
+            GeneralProfileSection { id: profileSection; tab: generalTabRoot }
+        }
 
-        SettingsHeading { text: I18n.t("guide.sections.sounds", "Sounds") }
+        SettingsSection {
+            title: I18n.t("guide.sections.sounds", "Sounds")
 
-        GeneralAudioSection { tab: generalTabRoot }
+            GeneralAudioSection { tab: generalTabRoot }
+        }
 
-        SettingsHeading { text: I18n.t("guide.sections.behavior", "Behavior") }
+        SettingsSection {
+            title: I18n.t("guide.sections.behavior", "Behavior")
 
-        GeneralBehaviorSection { tab: generalTabRoot }
+            GeneralBehaviorSection { tab: generalTabRoot }
+        }
 
         PluginCards { page: "general"; tab: generalTabRoot }
 
-        SettingsHeading { text: I18n.t("guide.sections.region", "Time and location") }
+        SettingsSection {
+            title: I18n.t("guide.sections.region", "Time and location")
 
-        GeneralTimeSection { tab: generalTabRoot }
+            GeneralTimeSection { tab: generalTabRoot }
 
-        GeneralLocationSection { id: locationSection; tab: generalTabRoot }
+            GeneralLocationSection { id: locationSection; tab: generalTabRoot }
+        }
 
-        SettingsHeading { text: I18n.t("guide.sections.privacy", "Privacy") }
+        SettingsSection {
+            title: I18n.t("guide.sections.privacy", "Privacy")
 
-        GeneralTelemetrySection { tab: generalTabRoot }
+            GeneralTelemetrySection { tab: generalTabRoot }
+        }
     }
 }

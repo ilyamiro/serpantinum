@@ -512,129 +512,131 @@ GuideTab {
                 }
             }
 
-            SettingsHeading { text: I18n.t("guide.sections.shown_for", "Also show it for") }
+            SettingsSection {
+                title: I18n.t("guide.sections.shown_for", "Also show it for")
 
-            GridLayout {
-                Layout.fillWidth: true
-                columns: 2
-                columnSpacing: rootObj.s(6)
-                rowSpacing: rootObj.s(6)
-
-                SettingsBlob {
+                GridLayout {
                     Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    Layout.alignment: Qt.AlignTop
+                    columns: 2
+                    columnSpacing: rootObj.s(6)
+                    rowSpacing: rootObj.s(6)
 
-                    SettingsRow {
-                        rootObj: osdTabRoot.rootObj
-                        settingId: "osd_capslock"
-                        searchKeywords: "osd caps lock keyboard indicator popup"
-                        icon: "󰘲"
-                        title: I18n.t("guide.osd.capslock.title", "Show on Caps Lock")
-                        titlePixelSize: 12
-                        wrapText: true
-                        stackBelowWidth: 0
-                        spacing: rootObj.s(10)
+                    SettingsBlob {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        Layout.alignment: Qt.AlignTop
 
-                        Toggle {
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            checked: osdTabRoot.showCapsLock
-                            accentColor: ThemeBackend.mauve
-                            baseColor: ThemeBackend.surface1
-                            handleColor: ThemeBackend.crust
-                            handleOffColor: ThemeBackend.text
-                            onToggled: function(c) {
-                                osdTabRoot.updateOsdSetting("showCapsLock", c);
+                        SettingsRow {
+                            rootObj: osdTabRoot.rootObj
+                            settingId: "osd_capslock"
+                            searchKeywords: "osd caps lock keyboard indicator popup"
+                            icon: "󰘲"
+                            title: I18n.t("guide.osd.capslock.title", "Show on Caps Lock")
+                            titlePixelSize: 12
+                            wrapText: true
+                            stackBelowWidth: 0
+                            spacing: rootObj.s(10)
+
+                            Toggle {
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                checked: osdTabRoot.showCapsLock
+                                accentColor: ThemeBackend.mauve
+                                baseColor: ThemeBackend.surface1
+                                handleColor: ThemeBackend.crust
+                                handleOffColor: ThemeBackend.text
+                                onToggled: function(c) {
+                                    osdTabRoot.updateOsdSetting("showCapsLock", c);
+                                }
                             }
                         }
                     }
-                }
 
-                SettingsBlob {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    Layout.alignment: Qt.AlignTop
+                    SettingsBlob {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        Layout.alignment: Qt.AlignTop
 
-                    SettingsRow {
-                        rootObj: osdTabRoot.rootObj
-                        settingId: "osd_numlock"
-                        searchKeywords: "osd num lock numpad keyboard indicator popup"
-                        icon: "󰎤"
-                        title: I18n.t("guide.osd.numlock.title", "Show on Num Lock")
-                        titlePixelSize: 12
-                        wrapText: true
-                        stackBelowWidth: 0
-                        spacing: rootObj.s(10)
+                        SettingsRow {
+                            rootObj: osdTabRoot.rootObj
+                            settingId: "osd_numlock"
+                            searchKeywords: "osd num lock numpad keyboard indicator popup"
+                            icon: "󰎤"
+                            title: I18n.t("guide.osd.numlock.title", "Show on Num Lock")
+                            titlePixelSize: 12
+                            wrapText: true
+                            stackBelowWidth: 0
+                            spacing: rootObj.s(10)
 
-                        Toggle {
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            checked: osdTabRoot.showNumLock
-                            accentColor: ThemeBackend.mauve
-                            baseColor: ThemeBackend.surface1
-                            handleColor: ThemeBackend.crust
-                            handleOffColor: ThemeBackend.text
-                            onToggled: function(c) {
-                                osdTabRoot.updateOsdSetting("showNumLock", c);
+                            Toggle {
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                checked: osdTabRoot.showNumLock
+                                accentColor: ThemeBackend.mauve
+                                baseColor: ThemeBackend.surface1
+                                handleColor: ThemeBackend.crust
+                                handleOffColor: ThemeBackend.text
+                                onToggled: function(c) {
+                                    osdTabRoot.updateOsdSetting("showNumLock", c);
+                                }
                             }
                         }
                     }
-                }
 
-                SettingsBlob {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    Layout.alignment: Qt.AlignTop
+                    SettingsBlob {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        Layout.alignment: Qt.AlignTop
 
-                    SettingsRow {
-                        rootObj: osdTabRoot.rootObj
-                        settingId: "osd_airplane"
-                        searchKeywords: "osd airplane flight mode rfkill wifi wireless indicator popup"
-                        icon: "󰀝"
-                        title: I18n.t("guide.osd.airplane.title", "Show on airplane mode")
-                        titlePixelSize: 12
-                        wrapText: true
-                        stackBelowWidth: 0
-                        spacing: rootObj.s(10)
+                        SettingsRow {
+                            rootObj: osdTabRoot.rootObj
+                            settingId: "osd_airplane"
+                            searchKeywords: "osd airplane flight mode rfkill wifi wireless indicator popup"
+                            icon: "󰀝"
+                            title: I18n.t("guide.osd.airplane.title", "Show on airplane mode")
+                            titlePixelSize: 12
+                            wrapText: true
+                            stackBelowWidth: 0
+                            spacing: rootObj.s(10)
 
-                        Toggle {
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            checked: osdTabRoot.showAirplane
-                            accentColor: ThemeBackend.mauve
-                            baseColor: ThemeBackend.surface1
-                            handleColor: ThemeBackend.crust
-                            handleOffColor: ThemeBackend.text
-                            onToggled: function(c) {
-                                osdTabRoot.updateOsdSetting("showAirplane", c);
+                            Toggle {
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                checked: osdTabRoot.showAirplane
+                                accentColor: ThemeBackend.mauve
+                                baseColor: ThemeBackend.surface1
+                                handleColor: ThemeBackend.crust
+                                handleOffColor: ThemeBackend.text
+                                onToggled: function(c) {
+                                    osdTabRoot.updateOsdSetting("showAirplane", c);
+                                }
                             }
                         }
                     }
-                }
 
-                SettingsBlob {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    Layout.alignment: Qt.AlignTop
+                    SettingsBlob {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        Layout.alignment: Qt.AlignTop
 
-                    SettingsRow {
-                        rootObj: osdTabRoot.rootObj
-                        settingId: "osd_keyboard_layout"
-                        searchKeywords: "osd keyboard layout language switch input xkb indicator popup"
-                        icon: "󰌌"
-                        title: I18n.t("guide.osd.keyboard_layout.title", "Show on keyboard layout")
-                        titlePixelSize: 12
-                        wrapText: true
-                        stackBelowWidth: 0
-                        spacing: rootObj.s(10)
+                        SettingsRow {
+                            rootObj: osdTabRoot.rootObj
+                            settingId: "osd_keyboard_layout"
+                            searchKeywords: "osd keyboard layout language switch input xkb indicator popup"
+                            icon: "󰌌"
+                            title: I18n.t("guide.osd.keyboard_layout.title", "Show on keyboard layout")
+                            titlePixelSize: 12
+                            wrapText: true
+                            stackBelowWidth: 0
+                            spacing: rootObj.s(10)
 
-                        Toggle {
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            checked: osdTabRoot.showKeyboardLayout
-                            accentColor: ThemeBackend.mauve
-                            baseColor: ThemeBackend.surface1
-                            handleColor: ThemeBackend.crust
-                            handleOffColor: ThemeBackend.text
-                            onToggled: function(c) {
-                                osdTabRoot.updateOsdSetting("showKeyboardLayout", c);
+                            Toggle {
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                checked: osdTabRoot.showKeyboardLayout
+                                accentColor: ThemeBackend.mauve
+                                baseColor: ThemeBackend.surface1
+                                handleColor: ThemeBackend.crust
+                                handleOffColor: ThemeBackend.text
+                                onToggled: function(c) {
+                                    osdTabRoot.updateOsdSetting("showKeyboardLayout", c);
+                                }
                             }
                         }
                     }
