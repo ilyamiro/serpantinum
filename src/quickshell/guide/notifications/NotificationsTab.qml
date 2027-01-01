@@ -10,17 +10,6 @@ import "../plugins"
 GuideTab {
     id: notificationsTabRoot
 
-    preview: Component {
-        DesktopPreview {
-            subject: "notifications"
-            subjectValues: ({
-                silent: notificationsTabRoot.dnd,
-                horizontal: notificationsTabRoot.position === "custom" ? notificationsTabRoot.horizontalPosition : (notificationsTabRoot.position.includes("left") ? 0 : (notificationsTabRoot.position.includes("center") ? 50 : 100)),
-                vertical: notificationsTabRoot.position === "custom" ? notificationsTabRoot.verticalPosition : (notificationsTabRoot.position.includes("bottom") ? 100 : 0)
-            })
-        }
-    }
-
     property alias screenSelector: positionRow.screenSelector
     property alias posDropdown: positionRow.posDropdown
     property alias soundDropdown: soundSection.soundDropdown

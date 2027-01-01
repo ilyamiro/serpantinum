@@ -2,19 +2,11 @@ import QtQuick
 import QtQuick.Layouts
 import "../../reusables"
 import "../../"
-import "../"
 import "general"
 import "../plugins"
 
 BarGeneralState {
     id: barTabRoot
-
-    preview: Component {
-        DesktopPreview {
-            subject: "bar"
-            bar: barTabRoot.barSettings
-        }
-    }
 
     onVisibleChanged: {
         if (visible) {
