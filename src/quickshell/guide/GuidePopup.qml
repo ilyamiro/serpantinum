@@ -33,7 +33,6 @@ Item {
     property string settledSlot: ""
     property int settledTab: -1
     property string leavingSlot: ""
-    property bool pageMovesSideways: false
     property int pageDirection: 1
     property var slotLoaded: ({})
     property var slotPruneQueue: []
@@ -50,8 +49,7 @@ Item {
     function navigate(tab, sub) {
         if (tab === currentTab && sub === currentSubTab) return;
         if (visible && settledSlot !== "") {
-            pageMovesSideways = tab === currentTab;
-            pageDirection = (pageMovesSideways ? sub > currentSubTab : tab > currentTab) ? 1 : -1;
+            pageDirection = (tab === currentTab ? sub > currentSubTab : tab > currentTab) ? 1 : -1;
             leavingSlot = settledSlot;
         }
         settleHeld = true;
@@ -608,18 +606,6 @@ Item {
         } else if (itemY + itemH > viewBottom) {
             let maxScroll = Math.max(0, contentArea.searchResults.contentHeight - viewHeight);
             contentArea.searchResults.contentY = Math.min(maxScroll, itemY + itemH - viewHeight + root.s(8));
-        }
-    }
-
-    function ensureTabVisible(idx) {
-        if (!sidebar.tabsView || idx < 0 || !sidebar.tabsItems || idx >= sidebar.tabsItems.count) return;
-        let item = sidebar.tabsItems.itemAt(idx);
-        if (!item) return;
-        let view = sidebar.tabsView;
-        if (item.y < view.contentY) {
-            view.contentY = Math.max(0, item.y - s(8));
-        } else if (item.y + item.height > view.contentY + view.height) {
-            view.contentY = Math.min(Math.max(0, view.contentHeight - view.height), item.y + item.height - view.height + s(8));
         }
     }
 
@@ -1225,10 +1211,7 @@ Item {
         saveTabDebounceTimer.restart();
     }
 
-    onCurrentTabChanged: {
-        saveLastTab();
-        ensureTabVisible(currentTab);
-    }
+    onCurrentTabChanged: saveLastTab()
     onCurrentSubTabChanged: saveLastTab()
 
     FileView {

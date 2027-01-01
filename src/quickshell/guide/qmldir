@@ -3,7 +3,6 @@ GuideSidebar 1.0 GuideSidebar.qml
 GuideSearchResults 1.0 GuideSearchResults.qml
 GuideContent 1.0 GuideContent.qml
 GuideHeader 1.0 GuideHeader.qml
-GuideTabStrip 1.0 GuideTabStrip.qml
 GuideTab 1.0 GuideTab.qml
 SettingsWindow 1.0 SettingsWindow.qml
 DesktopPreview 1.0 DesktopPreview.qml

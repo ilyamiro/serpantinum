@@ -19,7 +19,7 @@ Item {
     readonly property var screenInfo: Quickshell.screens.find(scr => scr.name === wallpaper.screenName) || null
     readonly property real screenWidth: screenInfo && screenInfo.width > 0 ? screenInfo.width : 1920
     readonly property real screenHeight: screenInfo && screenInfo.height > 0 ? screenInfo.height : 1080
-        readonly property real unit: screen.height / screenHeight * Scaler.s(1) * (plain ? 1.6 : 2.3)
+    readonly property real unit: screen.height / screenHeight * Scaler.s(1) * (plain ? 1.6 : 2.3)
     readonly property real corner: Math.min(ThemeBackend.borderRadius, 24) * unit
 
     readonly property string barSide: String(bar.position || "top")
@@ -35,6 +35,9 @@ Item {
         return barSide === side ? barReserved - barHidden : 0;
     }
 
+    property bool settled: false
+    function settle() { settled = true; }
+    Component.onCompleted: Qt.callLater(settle)
 
     component Glide: NumberAnimation {
         duration: 420
@@ -45,12 +48,12 @@ Item {
     component Panel: Rectangle {
         color: ThemeBackend.base
         radius: preview.corner
-        Behavior on x { Glide {} }
-        Behavior on y { Glide {} }
-        Behavior on width { Glide {} }
-        Behavior on height { Glide {} }
-        Behavior on radius { Glide {} }
-        Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+        Behavior on x { enabled: preview.settled; Glide {} }
+        Behavior on y { enabled: preview.settled; Glide {} }
+        Behavior on width { enabled: preview.settled; Glide {} }
+        Behavior on height { enabled: preview.settled; Glide {} }
+        Behavior on radius { enabled: preview.settled; Glide {} }
+        Behavior on opacity { enabled: preview.settled; NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
     }
 
     component Glyph: Text {
@@ -249,8 +252,8 @@ Item {
                                 height: dockStage.itemSize
                                 radius: preview.corner
                                 color: preview.values.iconsOnly ? "transparent" : ThemeBackend.surface0
-                                Behavior on width { Glide {} }
-                                Behavior on height { Glide {} }
+                                Behavior on width { enabled: preview.settled; Glide {} }
+                                Behavior on height { enabled: preview.settled; Glide {} }
                                 Behavior on color { ColorAnimation { duration: 250 } }
 
                                 Image {
@@ -286,24 +289,29 @@ Item {
                 readonly property bool grid: preview.values.appLayout === "grid"
                 readonly property int columns: Math.max(1, Number(preview.values.gridColumns || 5))
                 readonly property int rows: grid ? Math.max(1, Number(preview.values.gridRows || 3)) : Math.max(1, Number(preview.values.itemCount || 6))
-                readonly property real pad: 10 * preview.unit
-                readonly property real searchHeight: 34 * preview.unit
-                readonly property real gap: 5 * preview.unit
+                readonly property real baseWidth: Number(preview.values.width || 600)
+                readonly property real baseRow: grid ? Math.min((baseWidth - 20 - 5 * (columns - 1)) / columns, 74) : 34
+                readonly property real baseHeight: 59 + rows * (baseRow + 5)
+                readonly property real room: screen.height - preview.insetAt("top") - preview.insetAt("bottom")
+                readonly property real unit: Math.min(preview.unit, room * 0.72 / baseHeight)
+                readonly property real corner: preview.corner * unit / preview.unit
+                readonly property real pad: 10 * unit
+                readonly property real searchHeight: 34 * unit
+                readonly property real gap: 5 * unit
+                readonly property real rowHeight: baseRow * unit
                 readonly property real cellWidth: (panel.width - pad * 2 - gap * (columns - 1)) / columns
-                readonly property real wantedRow: grid ? Math.min(cellWidth, 74 * preview.unit) : 34 * preview.unit
-                readonly property real room: screen.height - preview.insetAt("top") - preview.insetAt("bottom") - pad * 3 - searchHeight - 12 * preview.unit
-                readonly property real rowHeight: Math.max(2, Math.min(wantedRow, room / rows - gap))
 
                 Panel {
                     id: panel
-                    width: Math.min(screen.width, Number(preview.values.width || 600) * preview.unit)
-                    height: launcherStage.pad * 3 + launcherStage.searchHeight + launcherStage.rows * (launcherStage.rowHeight + launcherStage.gap) - launcherStage.gap
+                    width: launcherStage.baseWidth * launcherStage.unit
+                    radius: launcherStage.corner
+                    height: launcherStage.baseHeight * launcherStage.unit
                     x: launcherStage.side === "left" ? preview.insetAt("left") : (launcherStage.side === "right" ? screen.width - width - preview.insetAt("right") : (screen.width - width) / 2)
                     y: launcherStage.side === "top" ? preview.insetAt("top") : (launcherStage.side === "bottom" ? screen.height - height - preview.insetAt("bottom") : (screen.height - height) / 2)
-                    topLeftRadius: launcherStage.side === "top" || launcherStage.side === "left" ? 0 : preview.corner
-                    topRightRadius: launcherStage.side === "top" || launcherStage.side === "right" ? 0 : preview.corner
-                    bottomLeftRadius: launcherStage.side === "bottom" || launcherStage.side === "left" ? 0 : preview.corner
-                    bottomRightRadius: launcherStage.side === "bottom" || launcherStage.side === "right" ? 0 : preview.corner
+                    topLeftRadius: launcherStage.side === "top" || launcherStage.side === "left" ? 0 : launcherStage.corner
+                    topRightRadius: launcherStage.side === "top" || launcherStage.side === "right" ? 0 : launcherStage.corner
+                    bottomLeftRadius: launcherStage.side === "bottom" || launcherStage.side === "left" ? 0 : launcherStage.corner
+                    bottomRightRadius: launcherStage.side === "bottom" || launcherStage.side === "right" ? 0 : launcherStage.corner
                     clip: true
 
                     Rectangle {
@@ -312,14 +320,14 @@ Item {
                         y: launcherStage.side === "bottom" ? panel.height - height - launcherStage.pad : launcherStage.pad
                         width: panel.width - launcherStage.pad * 2
                         height: launcherStage.searchHeight
-                        radius: preview.corner
+                        radius: launcherStage.corner
                         color: ThemeBackend.surface0
 
                         Glyph {
                             anchors.verticalCenter: parent.verticalCenter
-                            x: 10 * preview.unit
+                            x: 10 * launcherStage.unit
                             text: "󰍉"
-                            size: 16
+                            font.pixelSize: Math.max(1, 16 * launcherStage.unit)
                             color: ThemeBackend.subtext0
                         }
                     }
@@ -331,21 +339,21 @@ Item {
                             required property int index
                             readonly property int column: launcherStage.grid ? index % launcherStage.columns : 0
                             readonly property int row: launcherStage.grid ? Math.floor(index / launcherStage.columns) : index
-                            readonly property real box: Math.min(height * (launcherStage.grid && preview.values.gridShowNames !== false ? 0.5 : 0.62), 32 * preview.unit)
+                            readonly property real box: Math.min(height * (launcherStage.grid && preview.values.gridShowNames !== false ? 0.5 : 0.62), 32 * launcherStage.unit)
 
                             width: launcherStage.grid ? launcherStage.cellWidth : searchBar.width
                             height: launcherStage.rowHeight
                             x: launcherStage.pad + column * (launcherStage.cellWidth + launcherStage.gap)
                             y: (launcherStage.side === "bottom" ? launcherStage.pad : launcherStage.pad * 2 + launcherStage.searchHeight) + row * (height + launcherStage.gap)
-                            radius: preview.corner
+                            radius: launcherStage.corner
                             color: index === 0 ? ThemeBackend.mauve : "transparent"
 
                             Rectangle {
                                 id: appBox
                                 width: parent.box
                                 height: parent.box
-                                radius: preview.corner / 2
-                                x: launcherStage.grid ? (parent.width - width) / 2 : 8 * preview.unit
+                                radius: launcherStage.corner / 2
+                                x: launcherStage.grid ? (parent.width - width) / 2 : 8 * launcherStage.unit
                                 y: launcherStage.grid && appName.visible ? parent.height * 0.14 : (parent.height - height) / 2
                                 color: parent.index === 0 ? ThemeBackend.crust : ThemeBackend.surface1
                             }
@@ -354,9 +362,9 @@ Item {
                                 id: appName
                                 visible: !launcherStage.grid || preview.values.gridShowNames !== false
                                 width: launcherStage.grid ? parent.width * 0.55 : parent.width * (0.24 + (parent.index * 7 % 5) * 0.05)
-                                height: 5 * preview.unit
+                                height: 5 * launcherStage.unit
                                 radius: height / 2
-                                x: launcherStage.grid ? (parent.width - width) / 2 : appBox.x + appBox.width + 9 * preview.unit
+                                x: launcherStage.grid ? (parent.width - width) / 2 : appBox.x + appBox.width + 9 * launcherStage.unit
                                 y: launcherStage.grid ? parent.height * 0.8 : (parent.height - height) / 2
                                 color: parent.index === 0 ? ThemeBackend.crust : ThemeBackend.surface2
                             }

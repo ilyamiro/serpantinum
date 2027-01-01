@@ -169,6 +169,7 @@ Item {
             StretchSpring {
                 id: morph
                 animated: root.settled
+                reach: root.width / Math.max(1, root.allocatedWidths.length)
                 target: {
                     let before = 0;
                     for (let i = 0; i < root.allocatedWidths.length; i++) {

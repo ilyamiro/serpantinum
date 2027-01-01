@@ -52,8 +52,6 @@ Item {
 
         property real shift: 0
         readonly property bool slotLeaving: slotEnabled && popup.leavingSlot === slot
-        readonly property real shiftX: popup.pageMovesSideways ? (I18n.rtl ? -shift : shift) : 0
-        readonly property real shiftY: popup.pageMovesSideways ? 0 : shift
 
         anchors.fill: parent
         asynchronous: false
@@ -61,7 +59,7 @@ Item {
         enabled: slotEnabled && (slotCurrent || slotLeaving)
         visible: slotEnabled && (slotCurrent || slotLeaving || itemKeepAlive)
         opacity: 0
-        transform: Translate { x: slotLoader.shiftX; y: slotLoader.shiftY }
+        transform: Translate { y: slotLoader.shift }
 
         function enter(animated) {
             leaveAnim.stop();

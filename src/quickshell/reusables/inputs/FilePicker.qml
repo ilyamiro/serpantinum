@@ -338,6 +338,7 @@ Popup {
                             StretchSpring {
                                 id: placeMorph
                                 target: activeHighlight.targetY
+                                reach: Scaler.s(42)
                             }
                         }
 

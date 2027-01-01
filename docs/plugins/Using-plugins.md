@@ -63,7 +63,7 @@ Some additions are there at once, others wait until you place them:
 | Launcher results | Type the plugin's prefix in the launcher. |
 | Popup, window | Opened by the plugin itself, or with [`plugin popup`](./Commands.md#popup) and [`plugin window`](./Commands.md#window). |
 | Its settings | **Settings → Plugins**, on the plugin's details. |
-| Settings tab | In **Settings → Plugins**, as a tab at the top. |
+| Settings tab | In the sidebar of the settings, under **Plugins**. |
 | Settings card | On one of the pages of the settings. Its README says which one. |
 | Addition to a window, such as a quick toggle or a tab in the volume popup | Already there. **Settings → Plugins** lists them on the plugin's details, with a switch for each. |
 | Wallpaper search | **Settings → Wallpapers → Wallpaper search provider**. |
