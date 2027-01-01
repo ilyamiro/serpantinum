@@ -163,11 +163,6 @@ Item {
         return GuideSearch.highlightMatch(text, preparedQuery.highlightTokens, ThemeBackend.mauve);
     }
 
-    function searchItemTitle(item) {
-        let title = resolveI18nText(item.title);
-        return item.section ? resolveI18nText(item.section) + " › " + title : title;
-    }
-
     function clearSearchHaystacks() {
         for (let k in searchIndexMap) {
             delete searchIndexMap[k]._search;
@@ -462,30 +457,46 @@ Item {
 
     readonly property var filteredSearchResults: GuideSearch.search(searchIndex, preparedQuery, preparedSearchEntry).slice(0, 60)
 
+    function searchPath(item) {
+        let tab = tabsModel[item.tabIndex];
+        let sub = tab.subtabs && tab.subtabs.length > 1 ? tab.subtabs[item.subIndex] : null;
+        let path = [{ key: tab.key, title: tabTitle(tab), icon: tab.icon }];
+        if (sub && sub.parent) path.push({ key: sub.parent.key, title: tabTitle(sub.parent), icon: sub.parent.icon });
+        if (sub) path.push({ key: sub.key, title: tabTitle(sub), icon: sub.icon });
+        if (item.section && !item.isPage) {
+            let title = resolveI18nText(item.section);
+            let module = Object.values(BarModuleRegistry.types).find(type => type.name === title);
+            path.push({ key: title, title: title, icon: (module || sub || tab).icon, isSection: true });
+        }
+        return path;
+    }
+
+    function searchRows(node, level) {
+        let rows = [{ level: level, node: node, item: node.page }];
+        for (let item of node.items) rows.push({ level: level + 1, node: null, item: item });
+        for (let child of node.nodes) rows.push(...searchRows(child, level + 1));
+        return rows;
+    }
+
     readonly property var groupedSearchResults: {
         let tabs = [];
         for (let hit of filteredSearchResults) {
             let item = hit.item;
-            let model = tabsModel[item.tabIndex];
-            if (!model) continue;
-            let tab = tabs.find(t => t.key === model.key);
-            if (!tab) {
-                tab = { key: model.key, title: tabTitle(model), icon: model.icon, page: null, items: [], subs: [] };
-                tabs.push(tab);
-            }
-            let group = tab;
-            let subModel = model.subtabs && model.subtabs.length > 1 ? model.subtabs[item.subIndex] : null;
-            if (subModel) {
-                group = tab.subs.find(sub => sub.key === subModel.key);
-                if (!group) {
-                    group = { key: subModel.key, title: subTitle(subModel), icon: subModel.icon, page: null, items: [] };
-                    tab.subs.push(group);
+            if (!tabsModel[item.tabIndex]) continue;
+            let nodes = tabs;
+            let node = null;
+            for (let step of searchPath(item)) {
+                node = nodes.find(n => n.key === step.key);
+                if (!node) {
+                    node = Object.assign({ first: item, page: null, items: [], nodes: [] }, step);
+                    nodes.push(node);
                 }
+                nodes = node.nodes;
             }
-            if (item.isPage) group.page = item;
-            else group.items.push(item);
+            if (item.isPage) node.page = item;
+            else node.items.push(item);
         }
-        return tabs;
+        return tabs.map(tab => searchRows(tab, 0));
     }
 
     onFlatSearchResultsChanged: {
@@ -494,16 +505,7 @@ Item {
         else if (searchSelectedIndex < 0 || searchSelectedIndex >= flatSearchResults.length) searchSelectedIndex = 0;
     }
 
-    readonly property var flatSearchResults: {
-        let list = [];
-        for (let tab of groupedSearchResults) {
-            for (let group of [tab].concat(tab.subs)) {
-                if (group.page) list.push(group.page);
-                list.push(...group.items);
-            }
-        }
-        return list;
-    }
+    readonly property var flatSearchResults: [].concat(...groupedSearchResults).filter(row => row.item).map(row => row.item)
 
     function navigateSearch(dir) {
         let count = flatSearchResults.length;

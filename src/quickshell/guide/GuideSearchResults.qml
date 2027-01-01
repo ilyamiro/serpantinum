@@ -22,7 +22,7 @@ Flickable {
         }
         return Qt.point(x, y);
     }
-    readonly property real titleWidth: width * 0.34
+    readonly property real indent: popup.s(28)
     readonly property bool indexing: typed && !popup.searchIndexReady
 
     contentHeight: resultsColumn.implicitHeight + popup.s(10)
@@ -40,30 +40,51 @@ Flickable {
         popup.ensureSearchItemVisible(item);
     }
 
-    component SearchGroupHeader: Rectangle {
-        id: heading
-        required property var group
-        required property bool nested
-        required property string tab
-        required property string subtab
-        readonly property bool selected: !!group.page && results.selectedKey === group.page.key
+    component SearchResultRow: Rectangle {
+        id: row
+        required property var modelData
+        readonly property var node: modelData.node
+        readonly property var item: modelData.item
+        readonly property int level: modelData.level
+        readonly property bool selected: !!item && results.selectedKey === item.key
+        readonly property string title: node ? node.title : popup.resolveI18nText(item.title)
+        readonly property string description: node ? "" : popup.resolveI18nText(item.desc)
 
-        onSelectedChanged: if (selected) results.select(heading)
+        onSelectedChanged: if (selected) results.select(row)
 
         Layout.fillWidth: true
-        implicitHeight: popup.s(nested ? 32 : 38)
+        Layout.leftMargin: I18n.rtl ? 0 : level * results.indent
+        Layout.rightMargin: I18n.rtl ? level * results.indent : 0
+        implicitHeight: popup.s(level === 0 ? 38 : node ? 34 : 30)
         radius: ThemeBackend.borderRadius
-        color: !selected && headingMouse.containsMouse ? Qt.alpha(ThemeBackend.surface1, 0.5) : "transparent"
+        color: !selected && rowMouse.containsMouse ? Qt.alpha(ThemeBackend.surface1, 0.5) : "transparent"
         Behavior on color { ColorAnimation { duration: 120 } }
 
+        Repeater {
+            model: row.level
+
+            Rectangle {
+                required property int index
+                readonly property real offset: (row.level - index) * results.indent - popup.s(19)
+                x: I18n.rtl ? row.width + offset - width : -offset
+                width: popup.s(2)
+                height: row.height
+                color: ThemeBackend.surface1
+            }
+        }
+
         MouseArea {
-            id: headingMouse
+            id: rowMouse
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: {
-                popup.gotoTab(heading.tab, heading.subtab);
-                popup.closeSearch();
+                if (!row.node || row.node.isSection) {
+                    popup.selectSearchResult(row.item || row.node.first);
+                } else {
+                    popup.gotoTab(row.node.first.tab, row.level > 0 ? row.node.first.subtab : "");
+                    popup.closeSearch();
+                }
             }
         }
 
@@ -75,67 +96,24 @@ Flickable {
             spacing: popup.s(10)
 
             Text {
+                visible: !!row.node
                 Layout.preferredWidth: popup.s(20)
                 horizontalAlignment: Text.AlignHCenter
-                text: heading.group.icon
+                text: row.node ? row.node.icon : ""
                 font.family: ThemeBackend.iconFont
-                font.pixelSize: popup.s(heading.nested ? 14 : 17)
-                color: heading.selected ? results.selectedInk : heading.nested ? ThemeBackend.subtext0 : ThemeBackend.mauve
+                font.pixelSize: popup.s(row.level === 0 ? 17 : 14)
+                color: row.selected ? results.selectedInk : row.level === 0 ? ThemeBackend.mauve : ThemeBackend.subtext0
                 Behavior on color { ColorAnimation { duration: 150 } }
             }
-
-            Text {
-                Layout.fillWidth: true
-                text: highlighted ? popup.highlightSearchText(heading.group.title) : heading.group.title
-                readonly property bool highlighted: !!heading.group.page && !heading.selected
-                textFormat: highlighted ? Text.StyledText : Text.PlainText
-                font.family: ThemeBackend.fontFamily
-                font.pixelSize: popup.s(heading.nested ? 12 : 14)
-                font.weight: heading.nested ? Font.DemiBold : Font.Bold
-                color: heading.selected ? results.selectedInk : heading.nested ? ThemeBackend.subtext1 : ThemeBackend.text
-                Behavior on color { ColorAnimation { duration: 150 } }
-                horizontalAlignment: I18n.textAlignment
-                elide: Text.ElideRight
-            }
-        }
-    }
-
-    component SearchResultRow: Rectangle {
-        id: row
-        required property var modelData
-        readonly property bool selected: results.selectedKey === modelData.key
-        readonly property string description: popup.resolveI18nText(modelData.desc)
-
-        onSelectedChanged: if (selected) results.select(row)
-
-        Layout.fillWidth: true
-        implicitHeight: popup.s(32)
-        radius: ThemeBackend.borderRadius
-        color: !selected && rowMouse.containsMouse ? Qt.alpha(ThemeBackend.surface1, 0.5) : "transparent"
-        Behavior on color { ColorAnimation { duration: 120 } }
-
-        MouseArea {
-            id: rowMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: popup.selectSearchResult(row.modelData)
-        }
-
-        RowLayout {
-            layoutDirection: I18n.layoutDirection
-            anchors.fill: parent
-            anchors.leftMargin: popup.s(10)
-            anchors.rightMargin: popup.s(10)
-            spacing: popup.s(16)
 
             Text {
                 Layout.fillWidth: !rowDescription.visible
-                Layout.preferredWidth: rowDescription.visible ? results.titleWidth : -1
-                text: row.selected ? popup.searchItemTitle(row.modelData) : popup.highlightSearchText(popup.searchItemTitle(row.modelData))
+                Layout.preferredWidth: rowDescription.visible ? results.width * 0.38 - row.level * results.indent : -1
+                text: row.selected ? row.title : popup.highlightSearchText(row.title)
                 textFormat: row.selected ? Text.PlainText : Text.StyledText
                 font.family: ThemeBackend.fontFamily
-                font.pixelSize: popup.s(13)
+                font.pixelSize: popup.s(row.level === 0 ? 14 : row.node ? 13 : 12)
+                font.weight: row.level === 0 ? Font.Bold : row.node ? Font.DemiBold : Font.Normal
                 color: row.selected ? results.selectedInk : ThemeBackend.text
                 Behavior on color { ColorAnimation { duration: 150 } }
                 horizontalAlignment: I18n.textAlignment
@@ -267,55 +245,11 @@ Flickable {
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.margins: popup.s(6)
-                    spacing: popup.s(2)
+                    spacing: 0
 
                     Repeater {
-                        model: [tabCard.modelData].concat(tabCard.modelData.subs)
-
-                        ColumnLayout {
-                            id: groupColumn
-                            required property var modelData
-                            required property int index
-                            readonly property bool nested: index > 0
-
-                            Layout.fillWidth: true
-                            Layout.leftMargin: nested && !I18n.rtl ? popup.s(30) : 0
-                            Layout.rightMargin: nested && I18n.rtl ? popup.s(30) : 0
-                            Layout.bottomMargin: nested ? popup.s(4) : 0
-                            spacing: popup.s(2)
-
-                            SearchGroupHeader {
-                                group: groupColumn.modelData
-                                nested: groupColumn.nested
-                                tab: tabCard.modelData.key
-                                subtab: groupColumn.nested ? groupColumn.modelData.key : ""
-                            }
-
-                            RowLayout {
-                                visible: groupColumn.modelData.items.length > 0
-                                layoutDirection: I18n.layoutDirection
-                                spacing: popup.s(8)
-
-                                Rectangle {
-                                    Layout.preferredWidth: popup.s(2)
-                                    Layout.fillHeight: true
-                                    Layout.leftMargin: I18n.rtl ? 0 : popup.s(19)
-                                    Layout.rightMargin: I18n.rtl ? popup.s(19) : 0
-                                    radius: width / 2
-                                    color: ThemeBackend.surface1
-                                }
-
-                                ColumnLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 0
-
-                                    Repeater {
-                                        model: groupColumn.modelData.items
-                                        SearchResultRow {}
-                                    }
-                                }
-                            }
-                        }
+                        model: tabCard.modelData
+                        SearchResultRow {}
                     }
                 }
             }
