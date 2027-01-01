@@ -108,7 +108,7 @@ Item {
                     scale: factor
                     transformOrigin: Item.TopLeft
                     opacity: (item && item.surfaceOpacity !== undefined) ? 1.0 : slot.sOpacity
-                    source: slot.plugin ? "" : LockElementRegistry.faceSource(slot.sType, slot.sVariant)
+                    Binding on source { when: !slot.plugin; value: LockElementRegistry.faceSource(slot.sType, slot.sVariant) }
                     enabled: slot.focusGrabs < 10
 
                     onActiveFocusChanged: {

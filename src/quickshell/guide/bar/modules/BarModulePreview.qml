@@ -77,7 +77,7 @@ Rectangle {
             scale: Math.min(1.0, Math.min((box.width - rootObj.s(16)) / Math.max(1, width), (box.height - rootObj.s(16)) / Math.max(1, height)))
             asynchronous: false
             active: box.isPlugin || box.onScreen
-            source: box.isPlugin ? "" : box.source
+            Binding on source { when: !box.isPlugin; value: box.source }
 
             onLoaded: {
                 if (item) {

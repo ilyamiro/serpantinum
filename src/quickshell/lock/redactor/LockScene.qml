@@ -544,7 +544,7 @@ Item {
                     scale: faceLoader.factor
                     transformOrigin: Item.TopLeft
                     opacity: (item && item.surfaceOpacity !== undefined) ? 1.0 : (proxy.isSelected ? Math.max(0.35, proxy.pOpacity) : proxy.pOpacity)
-                    source: proxy.plugin ? "" : LockElementRegistry.faceSource(proxy.pType, proxy.pVariant)
+                    Binding on source { when: !proxy.plugin; value: LockElementRegistry.faceSource(proxy.pType, proxy.pVariant) }
                     enabled: proxy.focusGrabs < 10
 
                     onActiveFocusChanged: {

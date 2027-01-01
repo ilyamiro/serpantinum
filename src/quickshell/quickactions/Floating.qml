@@ -1600,7 +1600,7 @@ Variants {
 
                                 visible: index === floatingWidget.activeIndex && floatingWidget.expandProgress > 0.01
                                 active: isEager || floatingWidget.modulesWarm || (isCurrentTarget && floatingWidget.isExpanded)
-                                source: isPluginTab ? "" : modelData.source
+                                Binding on source { when: !contentLoader.isPluginTab; value: modelData.source }
                                 asynchronous: !isEager
 
                                 function loadPluginTab() {
