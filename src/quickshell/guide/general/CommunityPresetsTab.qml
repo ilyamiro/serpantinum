@@ -9,7 +9,6 @@ import "../../reusables/guide"
 
 GuideTab {
     id: communityTabRoot
-    wide: true
 
     property bool skipConfirm: false
     readonly property string skipConfirmPath: Caching.stateDir + "/guide/skip_preset_confirm"

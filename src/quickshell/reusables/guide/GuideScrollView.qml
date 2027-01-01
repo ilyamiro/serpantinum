@@ -97,10 +97,9 @@ Flickable {
 
     ColumnLayout {
         id: contentCol
-        readonly property real available: Math.max(0, root.width - root.edgeMargin * 2 - root.leftPadding - root.rightPadding)
-        x: (root.width - width + root.leftPadding - root.rightPadding) / 2
+        x: root.edgeMargin + root.leftPadding
         y: root.topPadding
-        width: root._owningTab && !root._owningTab.wide ? Math.min(available, root.s(820)) : available
+        width: Math.max(0, root.width - root.edgeMargin * 2 - root.leftPadding - root.rightPadding)
         spacing: root.spacing
     }
 }

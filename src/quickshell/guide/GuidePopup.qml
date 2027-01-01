@@ -865,12 +865,6 @@ Item {
         return false;
     }
 
-    readonly property real columnWidth: s(820)
-
-    function pageWidth(available, wide) {
-        return Math.max(0, wide ? available : Math.min(available, columnWidth));
-    }
-
     function s(val) {
         return Scaler.s(val);
     }

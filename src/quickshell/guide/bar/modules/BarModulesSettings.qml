@@ -8,7 +8,6 @@ import "../../../bar"
 
 GuideTab {
     id: barModulesRoot
-    wide: true
 
     property real cardRadius: ThemeBackend.clampedBorderRadius
     property bool isDesktop: (UPower.displayDevice && UPower.displayDevice.ready) ? !UPower.displayDevice.isLaptopBattery : SystemInfo.isDesktop

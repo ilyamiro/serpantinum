@@ -14,7 +14,6 @@ import "../plugins"
 
 GuideTab {
     id: presetsTabRoot
-    wide: true
 
     property var presets: PresetsCache.presets
     property var systemPresets: PresetsCache.systemPresets

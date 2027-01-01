@@ -4,7 +4,6 @@ import "../../"
 
 GuideTab {
     id: host
-    wide: true
 
     property string tabKey: ""
     readonly property var tab: PluginManager.settingsTabs.find(t => t.key === host.tabKey) || null

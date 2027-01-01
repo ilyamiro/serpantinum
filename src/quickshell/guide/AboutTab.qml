@@ -10,7 +10,6 @@ import "plugins"
 
 GuideTab {
     id: aboutTabRoot
-    wide: true
 
     readonly property bool showUpdatePanel: Updater.state === "available"
         || Updater.state === "downloading"
