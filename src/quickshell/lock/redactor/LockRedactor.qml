@@ -474,8 +474,21 @@ Scope {
                         }
                     }
 
+                    WallpaperBlur {
+                        id: chromeBackdrop
+                        standalone: true
+                        surfaceEnabled: ThemeBackend.liquidGlass && chrome.visible
+                        opacity: 0
+                        x: chrome.x
+                        y: chrome.y
+                        width: chrome.width
+                        height: chrome.height
+                        radius: 0
+                    }
+
                     EditorChrome {
                         id: chrome
+                        glassBackdropItem: chromeBackdrop
                         z: 100
                         active: win.chromeTarget !== null && ui.zoom === 1 && !win.closing
                         dragging: win.activeScene.dragging
