@@ -3416,9 +3416,12 @@
     "title": "Novidades",
     "exit": "Sair",
     "notes": {
-      "wellbeing": "Bem-estar digital redesenhado: gráficos mais claros, navegação mais fácil e opção de desfazer a remoção de limites",
-      "settings_tabs": "Plugins podem adicionar suas próprias abas às configurações",
-      "marketplace": "Abra a loja de plugins direto da aba de boas-vindas",
+      "widget_editor": "Editor de widgets redesenhado: a área de trabalho se afasta e uma barra lateral mostra prévias ao vivo de todos os widgets",
+      "lock_editor": "O editor da tela de bloqueio tem o mesmo novo visual",
+      "lock_plugins": "Widgets de plugins podem ser colocados na tela de bloqueio",
+      "plugins_page": "Página de plugins redesenhada, com as configurações de cada plugin ao lado da lista",
+      "settings_window": "As configurações podem abrir como janela",
+      "screenshot_folders": "As capturas de tela podem ser organizadas em pastas por data",
       "fixes": "Correções de bugs e melhorias de desempenho"
     },
     "christmas": {

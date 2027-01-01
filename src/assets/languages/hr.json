@@ -3416,9 +3416,12 @@
     "title": "Što je novo",
     "exit": "Izlaz",
     "notes": {
-      "wellbeing": "Redizajnirana digitalna dobrobit: jasniji grafikoni, lakša navigacija i vraćanje uklonjenih ograničenja",
-      "settings_tabs": "Dodaci mogu dodati vlastite kartice u postavke",
-      "marketplace": "Otvorite trgovinu dodataka izravno s kartice dobrodošlice",
+      "widget_editor": "Redizajnirani uređivač widgeta: radna površina se smanjuje, a bočna traka prikazuje žive preglede svih widgeta",
+      "lock_editor": "Uređivač zaključanog zaslona ima isti novi izgled",
+      "lock_plugins": "Widgeti dodataka mogu se postaviti na zaključani zaslon",
+      "plugins_page": "Redizajnirana stranica dodataka, s postavkama svakog dodatka pokraj popisa",
+      "settings_window": "Postavke se mogu otvoriti kao prozor",
+      "screenshot_folders": "Snimke zaslona mogu se razvrstati u mape po datumu",
       "fixes": "Ispravci grešaka i poboljšanja performansi"
     },
     "christmas": {

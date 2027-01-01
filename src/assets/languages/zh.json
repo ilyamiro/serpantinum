@@ -3416,9 +3416,12 @@
     "title": "新功能",
     "exit": "退出",
     "notes": {
-      "wellbeing": "全新设计的数字健康：图表更清晰、导航更轻松，并可撤销对限制的移除",
-      "settings_tabs": "插件可以在设置中添加自己的标签页",
-      "marketplace": "直接从欢迎标签页打开插件市场",
+      "widget_editor": "全新设计的小组件编辑器：桌面会缩小，侧边栏显示所有小组件的实时预览",
+      "lock_editor": "锁屏编辑器也采用了相同的新外观",
+      "lock_plugins": "插件小组件可以放到锁屏上",
+      "plugins_page": "全新设计的插件页面，每个插件的设置就在列表旁边",
+      "settings_window": "设置可以以窗口形式打开",
+      "screenshot_folders": "截图可以按日期整理到文件夹中",
       "fixes": "错误修复和性能改进"
     },
     "christmas": {

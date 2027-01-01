@@ -3416,9 +3416,12 @@
     "title": "Novità",
     "exit": "Esci",
     "notes": {
-      "wellbeing": "Benessere digitale rinnovato: grafici più chiari, navigazione più semplice e annullamento per i limiti rimossi",
-      "settings_tabs": "I plugin possono aggiungere le proprie schede alle impostazioni",
-      "marketplace": "Apri il marketplace dei plugin direttamente dalla scheda di benvenuto",
+      "widget_editor": "Editor dei widget ridisegnato: il desktop si rimpicciolisce e una barra laterale mostra anteprime dal vivo di tutti i widget",
+      "lock_editor": "L'editor della schermata di blocco ha lo stesso nuovo aspetto",
+      "lock_plugins": "I widget dei plugin si possono mettere nella schermata di blocco",
+      "plugins_page": "Pagina dei plugin ridisegnata, con le impostazioni di ogni plugin accanto all'elenco",
+      "settings_window": "Le impostazioni si possono aprire come finestra",
+      "screenshot_folders": "Gli screenshot si possono ordinare in cartelle per data",
       "fixes": "Correzioni di bug e miglioramenti delle prestazioni"
     },
     "christmas": {

@@ -3416,9 +3416,12 @@
     "title": "Co nowego",
     "exit": "Wyjdź",
     "notes": {
-      "wellbeing": "Odświeżona cyfrowa równowaga: czytelniejsze wykresy, łatwiejsza nawigacja i cofanie usunięcia limitów",
-      "settings_tabs": "Wtyczki mogą dodawać własne karty do ustawień",
-      "marketplace": "Otwórz sklep z wtyczkami prosto z karty powitalnej",
+      "widget_editor": "Odnowiony edytor widżetów: pulpit się oddala, a pasek boczny pokazuje podgląd na żywo każdego widżetu",
+      "lock_editor": "Edytor ekranu blokady ma ten sam nowy wygląd",
+      "lock_plugins": "Widżety wtyczek można umieszczać na ekranie blokady",
+      "plugins_page": "Odnowiona strona wtyczek, z ustawieniami każdej wtyczki obok listy",
+      "settings_window": "Ustawienia można otwierać jako okno",
+      "screenshot_folders": "Zrzuty ekranu można porządkować w folderach według daty",
       "fixes": "Poprawki błędów i wydajności"
     },
     "christmas": {

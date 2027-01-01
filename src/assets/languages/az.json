@@ -3416,9 +3416,12 @@
     "title": "Yeniliklər",
     "exit": "Çıx",
     "notes": {
-      "wellbeing": "Yenilənmiş rəqəmsal rifah: daha aydın qrafiklər, daha asan naviqasiya və silinmiş limitləri geri qaytarmaq imkanı",
-      "settings_tabs": "Plaginlər parametrlərə öz vərəqlərini əlavə edə bilər",
-      "marketplace": "Plagin mağazasını birbaşa salamlama vərəqindən açın",
+      "widget_editor": "Yenilənmiş vidcet redaktoru: iş masası kiçilir, yan paneldə isə bütün vidcetlərin canlı önizləmələri görünür",
+      "lock_editor": "Kilid ekranı redaktoru da eyni yeni görünüşdədir",
+      "lock_plugins": "Plagin vidcetləri kilid ekranına yerləşdirilə bilər",
+      "plugins_page": "Yenilənmiş plaginlər səhifəsi: hər plaginin ayarları siyahının yanındadır",
+      "settings_window": "Ayarlar pəncərə kimi açıla bilər",
+      "screenshot_folders": "Ekran görüntüləri tarixə görə qovluqlara ayrıla bilər",
       "fixes": "Xəta düzəlişləri və performans təkmilləşdirmələri"
     },
     "christmas": {

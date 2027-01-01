@@ -3416,9 +3416,12 @@
     "title": "Nouveautés",
     "exit": "Quitter",
     "notes": {
-      "wellbeing": "Bien-être numérique repensé : graphiques plus clairs, navigation plus simple et annulation après la suppression d'une limite",
-      "settings_tabs": "Les plugins peuvent ajouter leurs propres onglets aux paramètres",
-      "marketplace": "Ouvrez la boutique de plugins directement depuis l'onglet d'accueil",
+      "widget_editor": "Éditeur de widgets repensé : le bureau se réduit et une barre latérale affiche un aperçu en direct de chaque widget",
+      "lock_editor": "L'éditeur de l'écran de verrouillage a la même nouvelle apparence",
+      "lock_plugins": "Les widgets de plugins peuvent être placés sur l'écran de verrouillage",
+      "plugins_page": "Page des plugins repensée, avec les paramètres de chaque plugin à côté de la liste",
+      "settings_window": "Les paramètres peuvent s'ouvrir dans une fenêtre",
+      "screenshot_folders": "Les captures d'écran peuvent être classées dans des dossiers par date",
       "fixes": "Corrections de bugs et améliorations des performances"
     },
     "christmas": {

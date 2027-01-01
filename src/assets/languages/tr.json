@@ -3416,9 +3416,12 @@
     "title": "Yenilikler",
     "exit": "Çık",
     "notes": {
-      "wellbeing": "Yenilenen dijital denge: daha anlaşılır grafikler, daha kolay gezinme ve kaldırılan sınırları geri alma",
-      "settings_tabs": "Eklentiler ayarlara kendi sekmelerini ekleyebilir",
-      "marketplace": "Eklenti mağazasını doğrudan karşılama sekmesinden açın",
+      "widget_editor": "Yenilenen widget düzenleyici: masaüstü uzaklaşır ve kenar çubuğu tüm widget'ların canlı önizlemesini gösterir",
+      "lock_editor": "Kilit ekranı düzenleyicisi de aynı yeni görünüme sahip",
+      "lock_plugins": "Eklenti widget'ları kilit ekranına yerleştirilebilir",
+      "plugins_page": "Yenilenen eklentiler sayfası: her eklentinin ayarları listenin yanında",
+      "settings_window": "Ayarlar pencere olarak açılabilir",
+      "screenshot_folders": "Ekran görüntüleri tarihe göre klasörlere ayrılabilir",
       "fixes": "Hata düzeltmeleri ve performans iyileştirmeleri"
     },
     "christmas": {

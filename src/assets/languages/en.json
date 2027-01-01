@@ -3416,9 +3416,12 @@
     "title": "What's new",
     "exit": "Exit",
     "notes": {
-      "wellbeing": "Redesigned digital wellbeing: clearer charts, easier navigation, and undo for removed limits",
-      "settings_tabs": "Plugins can add their own tabs to the settings",
-      "marketplace": "Open the plugin marketplace right from the welcome tab",
+      "widget_editor": "Redesigned widget editor: the desktop zooms out, and a sidebar shows live previews of every widget",
+      "lock_editor": "The lock screen editor has the same new look",
+      "lock_plugins": "Plugin widgets can be placed on the lock screen",
+      "plugins_page": "Redesigned plugins page, with each plugin's settings next to the list",
+      "settings_window": "Settings can open as a window",
+      "screenshot_folders": "Screenshots can be sorted into folders by date",
       "fixes": "Bug fixes and performance improvements"
     },
     "christmas": {

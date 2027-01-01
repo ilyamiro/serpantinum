@@ -3417,9 +3417,12 @@
     "title": "Novedades",
     "exit": "Salir",
     "notes": {
-      "wellbeing": "Bienestar digital rediseñado: gráficos más claros, navegación más fácil y opción de deshacer al quitar límites",
-      "settings_tabs": "Los plugins pueden añadir sus propias pestañas a los ajustes",
-      "marketplace": "Abre el catálogo de plugins directamente desde la pestaña de bienvenida",
+      "widget_editor": "Editor de widgets rediseñado: el escritorio se aleja y una barra lateral muestra vistas previas en vivo de todos los widgets",
+      "lock_editor": "El editor de la pantalla de bloqueo tiene el mismo aspecto nuevo",
+      "lock_plugins": "Los widgets de plugins se pueden colocar en la pantalla de bloqueo",
+      "plugins_page": "Página de plugins rediseñada, con los ajustes de cada plugin junto a la lista",
+      "settings_window": "Los ajustes se pueden abrir como ventana",
+      "screenshot_folders": "Las capturas de pantalla se pueden ordenar en carpetas por fecha",
       "fixes": "Corrección de errores y mejoras de rendimiento"
     },
     "christmas": {

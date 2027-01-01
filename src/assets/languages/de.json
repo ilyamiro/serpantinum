@@ -3417,9 +3417,12 @@
     "title": "Was ist neu",
     "exit": "Beenden",
     "notes": {
-      "wellbeing": "Digitales Wohlbefinden neu gestaltet: klarere Diagramme, einfachere Navigation und Rückgängig für entfernte Limits",
-      "settings_tabs": "Plugins können eigene Tabs in den Einstellungen hinzufügen",
-      "marketplace": "Den Plugin-Marktplatz direkt über den Willkommens-Tab öffnen",
+      "widget_editor": "Neu gestalteter Widget-Editor: Der Desktop zoomt heraus und eine Seitenleiste zeigt Live-Vorschauen aller Widgets",
+      "lock_editor": "Der Sperrbildschirm-Editor hat dasselbe neue Aussehen",
+      "lock_plugins": "Plugin-Widgets lassen sich auf dem Sperrbildschirm platzieren",
+      "plugins_page": "Neu gestaltete Plugin-Seite mit den Einstellungen jedes Plugins neben der Liste",
+      "settings_window": "Einstellungen lassen sich als Fenster öffnen",
+      "screenshot_folders": "Screenshots lassen sich nach Datum in Ordner sortieren",
       "fixes": "Fehlerbehebungen und Leistungsverbesserungen"
     },
     "christmas": {

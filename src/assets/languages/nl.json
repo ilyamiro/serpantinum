@@ -3416,9 +3416,12 @@
     "title": "Wat is er nieuw",
     "exit": "Afsluiten",
     "notes": {
-      "wellbeing": "Digitaal welzijn vernieuwd: duidelijkere grafieken, eenvoudigere navigatie en verwijderde limieten ongedaan maken",
-      "settings_tabs": "Plug-ins kunnen eigen tabbladen aan de instellingen toevoegen",
-      "marketplace": "Open de plug-inmarktplaats direct vanaf het welkomsttabblad",
+      "widget_editor": "Vernieuwde widgeteditor: het bureaublad zoomt uit en een zijbalk toont live voorbeelden van alle widgets",
+      "lock_editor": "De editor van het vergrendelscherm heeft hetzelfde nieuwe uiterlijk",
+      "lock_plugins": "Widgets van plug-ins kunnen op het vergrendelscherm worden geplaatst",
+      "plugins_page": "Vernieuwde pagina voor plug-ins, met de instellingen van elke plug-in naast de lijst",
+      "settings_window": "Instellingen kunnen als venster worden geopend",
+      "screenshot_folders": "Schermafbeeldingen kunnen op datum in mappen worden gesorteerd",
       "fixes": "Bugfixes en prestatieverbeteringen"
     },
     "christmas": {

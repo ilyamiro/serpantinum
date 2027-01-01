@@ -5,9 +5,12 @@ Item {
     id: root
 
     readonly property var notes: [
-        I18n.t("whatsnew.notes.wellbeing", "Redesigned digital wellbeing: clearer charts, easier navigation, and undo for removed limits"),
-        I18n.t("whatsnew.notes.settings_tabs", "Plugins can add their own tabs to the settings"),
-        I18n.t("whatsnew.notes.marketplace", "Open the plugin marketplace right from the welcome tab"),
+        I18n.t("whatsnew.notes.widget_editor", "Redesigned widget editor: the desktop zooms out, and a sidebar shows live previews of every widget"),
+        I18n.t("whatsnew.notes.lock_editor", "The lock screen editor has the same new look"),
+        I18n.t("whatsnew.notes.lock_plugins", "Plugin widgets can be placed on the lock screen"),
+        I18n.t("whatsnew.notes.plugins_page", "Redesigned plugins page, with each plugin's settings next to the list"),
+        I18n.t("whatsnew.notes.settings_window", "Settings can open as a window"),
+        I18n.t("whatsnew.notes.screenshot_folders", "Screenshots can be sorted into folders by date"),
         I18n.t("whatsnew.notes.fixes", "Bug fixes and performance improvements")
     ]
 

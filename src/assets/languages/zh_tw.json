@@ -3416,9 +3416,12 @@
     "title": "新功能",
     "exit": "退出",
     "notes": {
-      "wellbeing": "全新設計的數位健康：圖表更清晰、導覽更輕鬆，並可復原已移除的限制",
-      "settings_tabs": "外掛可以在設定中加入自己的分頁",
-      "marketplace": "直接從歡迎分頁開啟外掛市集",
+      "widget_editor": "全新設計的小工具編輯器：桌面會縮小，側邊欄顯示所有小工具的即時預覽",
+      "lock_editor": "鎖定畫面編輯器也採用了相同的新外觀",
+      "lock_plugins": "外掛小工具可以放到鎖定畫面上",
+      "plugins_page": "全新設計的外掛頁面，每個外掛的設定就在清單旁邊",
+      "settings_window": "設定可以以視窗形式開啟",
+      "screenshot_folders": "螢幕截圖可以依日期整理到資料夾中",
       "fixes": "錯誤修正與效能改善"
     },
     "christmas": {

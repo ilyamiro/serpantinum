@@ -3416,9 +3416,12 @@
     "title": "Yang baru",
     "exit": "Keluar",
     "notes": {
-      "wellbeing": "Kebugaran digital dengan desain baru: grafik lebih jelas, navigasi lebih mudah, dan urungkan penghapusan batas",
-      "settings_tabs": "Plugin dapat menambahkan tab sendiri ke pengaturan",
-      "marketplace": "Buka marketplace plugin langsung dari tab selamat datang",
+      "widget_editor": "Editor widget dengan desain baru: desktop mengecil dan bilah samping menampilkan pratinjau langsung setiap widget",
+      "lock_editor": "Editor layar kunci memiliki tampilan baru yang sama",
+      "lock_plugins": "Widget plugin dapat ditempatkan di layar kunci",
+      "plugins_page": "Halaman plugin dengan desain baru, pengaturan tiap plugin ada di samping daftar",
+      "settings_window": "Pengaturan dapat dibuka sebagai jendela",
+      "screenshot_folders": "Tangkapan layar dapat diurutkan ke folder menurut tanggal",
       "fixes": "Perbaikan bug dan peningkatan performa"
     },
     "christmas": {
