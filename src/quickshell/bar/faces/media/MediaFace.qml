@@ -80,13 +80,7 @@ BarFaceBase {
         ? (targetPlayer ? (targetPlayer.playbackState === MprisPlaybackState.Playing || targetPlayer.isPlaying) : false)
         : (isPreview || (isMediaActive && (player ? (player.playbackState === MprisPlaybackState.Playing || player.isPlaying) : MprisController.isPlaying)))
 
-    property string rawArtUrl: {
-        if (!targetPlayer) return "";
-        if (targetPlayer === MprisController.activePlayer) {
-            return MprisController.artUrl;
-        }
-        return targetPlayer.trackArtUrl || "";
-    }
+    property string rawArtUrl: MprisController.targetArtUrl
 
     property string activeArtUrl: {
         if (isPreview || !rawArtUrl) return "";

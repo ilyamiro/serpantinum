@@ -187,6 +187,36 @@ Singleton {
         if (name.indexOf("pci") !== -1) return I18n.t("music.speaker", "Speaker");
         return desc || I18n.t("music.speaker", "Speaker");
     }
+    readonly property string otherArtUrl: targetPlayer && targetPlayer !== activePlayer ? (targetPlayer.trackArtUrl || "") : ""
+    readonly property bool otherArtRemote: /^https?:/i.test(otherArtUrl)
+    property var otherArt: ({ rawUrl: "", artUrl: "" })
+    readonly property string targetArtUrl: {
+        if (!targetPlayer) return "";
+        if (targetPlayer === activePlayer) return artUrl;
+        if (otherArtRemote) return otherArt.rawUrl === otherArtUrl ? otherArt.artUrl : "";
+        return otherArtUrl;
+    }
+
+    onOtherArtUrlChanged: Qt.callLater(fetchOtherArt)
+
+    function fetchOtherArt() {
+        otherArtProc.running = false;
+        if (root.otherArtRemote) otherArtProc.running = true;
+    }
+
+    Process {
+        id: otherArtProc
+        command: ["bash", Caching.qsDir + "/media/art_fetch.sh", root.targetPlayer?.dbusName ?? "", root.otherArtUrl, root.targetPlayer?.trackTitle ?? "", root.targetPlayer?.trackArtist ?? ""]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (this.text.trim() === "") return;
+                try {
+                    root.otherArt = JSON.parse(this.text);
+                } catch (e) { console.warn("MprisController: parsing art data failed", e); }
+            }
+        }
+    }
+
     property bool fetchPending: false
     property string fetchArtUrl: ""
     property double lastCompletedFetchAt: 0

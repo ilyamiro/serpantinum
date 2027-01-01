@@ -96,8 +96,7 @@ PanelWindow {
     }
 
     readonly property string artUrl: {
-        if (!targetPlayer) return "";
-        let url = (targetPlayer === MprisController.activePlayer) ? MprisController.artUrl : (targetPlayer.trackArtUrl || "");
+        let url = MprisController.targetArtUrl;
         if (!url) return "";
         return (url.startsWith("file://") || url.startsWith("http")) ? url : "file://" + url;
     }
