@@ -626,7 +626,7 @@ ShellOverlayWindow {
             }
             masterWindow.isClosing = false;
             let targetScreen = Compositor.resolveTargetScreen(masterWindow.preferredScreen);
-            if (targetScreen && masterWindow.screen !== targetScreen) {
+            if (targetScreen) {
                 masterWindow.screen = targetScreen;
             }
             executeSwitch(newWidget, arg, gen, 0);
@@ -642,7 +642,7 @@ ShellOverlayWindow {
         }
 
         let targetScreen = Compositor.resolveTargetScreen(masterWindow.preferredScreen);
-        if (targetScreen && masterWindow.screen !== targetScreen) {
+        if (targetScreen) {
             masterWindow.screen = targetScreen;
         }
 

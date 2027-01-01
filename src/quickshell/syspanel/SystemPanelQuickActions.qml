@@ -51,7 +51,7 @@ Item {
                 }
 
                 onRightClicked: {
-                    ShellRouter.toggle("settings", "display");
+                    ShellRouter.toggle("settings", "display", ShellRouter.masterWindow.screen);
                 }
             }
 
@@ -107,7 +107,7 @@ Item {
                     Connectivity.setWifiEnabled(!Connectivity.wifiEnabled);
                 }
                 onRightClicked: {
-                    ShellRouter.toggle("network", "wifi");
+                    ShellRouter.toggle("network", "wifi", ShellRouter.masterWindow.screen);
                 }
             }
 
@@ -124,7 +124,7 @@ Item {
                     Connectivity.setBluetoothEnabled(!Connectivity.bluetoothEnabled);
                 }
                 onRightClicked: {
-                    ShellRouter.toggle("network", "bt");
+                    ShellRouter.toggle("network", "bt", ShellRouter.masterWindow.screen);
                 }
             }
 

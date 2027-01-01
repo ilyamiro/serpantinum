@@ -74,7 +74,7 @@ Item {
     function togglePanel(id, arg) {
         if (root.isPreview) return;
         if (ShellRouter) {
-            ShellRouter.toggle(id, arg !== undefined ? arg : "");
+            ShellRouter.toggle(id, arg !== undefined ? arg : "", barWindow ? barWindow.screen : null);
         }
     }
 
