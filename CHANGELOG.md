@@ -1,3 +1,58 @@
+### 2.8.4
+
+- feat(whatsnew): add 2.8.4 release notes
+- chore(install): raise the system revision for the Qt image formats package
+- fix(plugins): center the ring of the color squares in the widget editor and give them the bar's shape
+- feat(plugins): let plugins show a color setting as a row of color squares
+- fix(lock): keep the lock screen editor's buttons readable with liquid glass
+- feat(lock): give the lock screen editor the zoomed-out view and the widget editor's sidebar
+- fix(widgets): enlarge the widget editor sidebar and its controls
+- feat(widgets): give the widget editor sidebar separate tabs, compact controls and previews on the wallpaper
+- feat(widgets): zoom the desktop out in the widget editor and show live widget previews in a sidebar
+- chore(plugins): check marketplace plugins with core 0.13.6
+- chore: pin serpantinum-core 0.13.6
+- fix(presets): wait for slow widgets before taking the preview picture
+- fix(lock): keep plugin settings, clicks and keyboard focus from breaking the lock screen and its editor
+- fix(widgets): wrap the settings of a widget in the editors when they do not fit on the screen
+- feat(presets-worker): keep lock screen widgets of listed plugins only
+- docs(plugins): describe widgets on the lock screen
+- feat(lock): allow plugin widgets on the lock screen
+- fix(inputs): draw Arabic, Hebrew, Indic, Thai, East Asian text and emoji correctly in text fields
+- fix(update): keep an inactive release from overwriting the saved version (fixes #758)
+- fix: load WebP images by adding the Qt image formats package
+- fix(popouts): prevent a crash when a screen is unplugged with the desktop menu open
+- feat(website): add replies to preset and plugin comments
+- docs: warn plugin authors about blur inside a card and previews in another language
+- chore(install): require Ski 0.8.0
+- chore(aur): bundle Ski 0.8.0
+- docs: allow plugins of one author to share a preview style
+- docs: tell plugin authors to stop their programs when the permission is taken away
+- feat(plugins): let plugins change the icons of the shell right away
+- feat(plugins): remember the selected plugin and open the plugins page faster
+- feat: stretch the selection between sidebar rows and fill it with the accent colour in the settings
+- feat(plugins): show disabled plugins in grey with a label and move the filter and disable switch into the header
+- feat(plugins): put the filter and update buttons in one header, widen the plugin column and always keep a plugin selected
+- feat(plugins): list plugins in their own column with their settings on the right
+- fix(plugins): open popups under the plugin's bar module when opened from the launcher, menu or command line
+- fix: make Shift+Tab work in the file picker, screenshot overlay and color picker
+- feat(website): show new plugins among trending ones and suggest smaller ones
+- fix(network): show names of networks and devices as plain text
+- fix(network): keep the current device button and the best networks when there are more than 30
+- fix(network): tint the view button instead of filling it so holding it shows
+- fix(network): make networks and the view button stand out and keep Scan clear of the connected devices
+- chore(install): require Ski 0.7.18
+- chore(aur): bundle Ski 0.7.18
+- fix(settings): switch between the popup and the window as soon as the option changes (#751)
+- fix(bar): keep the plugin modules that are already loaded when another plugin loads
+- feat(settings): add an option to open settings as a window inside the shell (#751)
+- fix(settings): stop the settings popup at the edges of its monitor when dragging it (#751)
+- feat(screenshot): add optional dated subfolders for screenshots (#750)
+- chore(nix): update flake inputs
+- fix(cli): use the version of the installed files instead of a saved one that can be outdated
+- revert: start with the pen in edit mode again
+- fix(screenshot): start with the cursor instead of the pen in edit mode
+- fix(widgets): undo the first change of a widget setting on the desktop and in the saved layout
+
 ### 2.8.3
 
 - chore(plugins): check marketplace plugins with core 0.13.5 and point at programs started with plugin.run
