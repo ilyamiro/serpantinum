@@ -191,7 +191,7 @@ Item {
             Text {
                 id: pwrIcon
                 anchors.centerIn: parent
-                font.family: ThemeBackend.fontFamily
+                font.family: ThemeBackend.iconFont
                 font.pixelSize: window.s(54)
                 scale: 1.0 + ((20.0 / 54.0) - 1.0) * powerToggleContainer.pwrMorph
                 color: powerGlass.active ? ThemeBackend.text : (window.currentPower ? ThemeBackend.crust : ThemeBackend.subtext0)

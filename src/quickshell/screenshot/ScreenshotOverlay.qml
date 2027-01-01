@@ -1883,6 +1883,7 @@ ShellOverlayWindow {
                         width: s(110)
                         height: s(36)
                         options: ["󰄄", ""]
+                        fontFamily: ThemeBackend.iconFont
                         currentIndex: root.isVideoMode ? 1 : 0
                         accentColor: ThemeBackend.mauve
                         baseColor: ThemeBackend.surface0

@@ -167,7 +167,7 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     text: "󰎈"
-                    font.family: ThemeBackend.fontFamily
+                    font.family: ThemeBackend.iconFont
                     font.pixelSize: parent.width * 0.35
                     color: ThemeBackend.subtext0
                     visible: !root.isMediaActive || !MprisController.artUrl

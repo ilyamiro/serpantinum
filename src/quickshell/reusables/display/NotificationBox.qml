@@ -817,7 +817,7 @@ Item {
                                                     anchors.centerIn: parent
                                                     visible: groupWrapper.customType === "update"
                                                     text: "󰚰"
-                                                    font.family: ThemeBackend.fontFamily
+                                                    font.family: ThemeBackend.iconFont
                                                     font.pixelSize: root.s(22)
                                                     color: ThemeBackend.green
                                                 }
@@ -851,7 +851,7 @@ Item {
                                                     anchors.verticalCenterOffset: -1
                                                     visible: groupWrapper.customType === "default" && !groupHeaderIcon.visible
                                                     text: "󰋽"
-                                                    font.family: ThemeBackend.fontFamily
+                                                    font.family: ThemeBackend.iconFont
                                                     font.pixelSize: root.s(22)
                                                     color: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.subtext0
                                                 }

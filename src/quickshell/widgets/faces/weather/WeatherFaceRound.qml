@@ -113,7 +113,7 @@ Item {
                     anchors.centerIn: parent
                     anchors.horizontalCenterOffset: root.iconHorizontalOffset
                     text: Weather.currentIcon !== "" ? Weather.currentIcon : ""
-                    font.family: ThemeBackend.fontFamily
+                    font.family: ThemeBackend.iconFont
                     font.pixelSize: parent.height * 0.76
                     color: root.accentColor
                     horizontalAlignment: Text.AlignHCenter

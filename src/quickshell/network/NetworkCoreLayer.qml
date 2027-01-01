@@ -286,7 +286,7 @@ Item {
                                         }
                                         Text {
                                             anchors.centerIn: parent
-                                            font.family: ThemeBackend.fontFamily
+                                            font.family: ThemeBackend.iconFont
                                             font.pixelSize: window.s(40) - (window.s(12) * coreContainer.multiShift)
                                             color: window.activeColor
                                             text: window.activeMode === "wifi" ? "󰤨" : (window.activeMode === "eth" ? "󰈀" : "󰂯")
@@ -307,7 +307,7 @@ Item {
                             sourceComponent: Component {
                                 ColumnLayout {
                                     spacing: window.s(8)
-                                    Text { Layout.alignment: Qt.AlignHCenter; font.family: ThemeBackend.fontFamily; font.pixelSize: window.s(40); color: ThemeBackend.overlay0; text: "󰈂" }
+                                    Text { Layout.alignment: Qt.AlignHCenter; font.family: ThemeBackend.iconFont; font.pixelSize: window.s(40); color: ThemeBackend.overlay0; text: "󰈂" }
                                     Text { Layout.alignment: Qt.AlignHCenter; font.family: ThemeBackend.fontFamily; font.weight: Font.Bold; font.pixelSize: window.s(13); color: ThemeBackend.overlay0; text: window.currentPowerPending ? (window.expectedEthPower === "on" ? (I18n.t("network.status.powering_on") || "Powering on...") : (I18n.t("network.status.powering_off") || "Powering off...")) : (I18n.t("network.status.disconnected") || "Disconnected") }
                                 }
                             }
@@ -333,7 +333,7 @@ Item {
                                             anchors.centerIn: parent
                                             spacing: window.s(6)
 
-                                            Text { Layout.alignment: Qt.AlignHCenter; font.family: ThemeBackend.fontFamily; font.pixelSize: window.s(28); color: coreGlass.active ? ThemeBackend.text : ThemeBackend.crust; text: "󰤨" }
+                                            Text { Layout.alignment: Qt.AlignHCenter; font.family: ThemeBackend.iconFont; font.pixelSize: window.s(28); color: coreGlass.active ? ThemeBackend.text : ThemeBackend.crust; text: "󰤨" }
 
                                             Text {
                                                 Layout.alignment: Qt.AlignHCenter; Layout.maximumWidth: pwdLayer.width - window.s(30)
@@ -422,7 +422,7 @@ Item {
                                             Text {
                                                 id: coreIconText
                                                 Layout.alignment: Qt.AlignHCenter
-                                                font.family: ThemeBackend.fontFamily
+                                                font.family: ThemeBackend.iconFont
                                                 font.pixelSize: window.s(40) - (window.s(12) * coreContainer.multiShift)
                                                 color: coreContainer.isMyDisconnecting ? ThemeBackend.overlay1 : (coreGlass.active ? ThemeBackend.text : ThemeBackend.crust)
                                                 text: coreContainer.isMyDisconnecting ? "" : (coreMa.containsMouse ? (window.activeMode === "wifi" ? "󰖪" : (window.activeMode === "eth" ? "󰈂" : "󰂲")) : (coreContainer.myDevice ? (coreContainer.myDevice.icon || (window.activeMode === "wifi" ? "󰤨" : (window.activeMode === "eth" ? "󰈀" : "󰂯"))) : ""))
@@ -479,7 +479,7 @@ Item {
 
                                                         Text {
                                                             Layout.alignment: Qt.AlignHCenter
-                                                            font.family: ThemeBackend.fontFamily
+                                                            font.family: ThemeBackend.iconFont
                                                             font.pixelSize: window.s(40) - (window.s(12) * coreContainer.multiShift)
                                                             color: ThemeBackend.text
                                                             text: coreContainer.isMyDisconnecting ? "" : (coreMa.containsMouse ? (window.activeMode === "wifi" ? "󰖪" : (window.activeMode === "eth" ? "󰈂" : "󰂲")) : (coreContainer.myDevice ? (coreContainer.myDevice.icon || (window.activeMode === "wifi" ? "󰤨" : (window.activeMode === "eth" ? "󰈀" : "󰂯"))) : ""))

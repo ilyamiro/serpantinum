@@ -1123,7 +1123,7 @@ Item {
                                                     Text {
                                                         Layout.alignment: Qt.AlignHCenter
                                                         text: hourPill.slotData ? (hourPill.slotData.icon || (window.dayData ? window.dayData.icon : "")) : ""
-                                                        font.family: ThemeBackend.fontFamily
+                                                        font.family: ThemeBackend.iconFont
                                                         font.pixelSize: window.s(16)
                                                         color: (hourPill.isHighlighted && !hourPill.glassActive) ? (Festive.decorations ? Festive.cream : ThemeBackend.base) : (hourPill.slotData ? (hourPill.slotData.hex || ThemeBackend.text) : ThemeBackend.text)
                                                     }
@@ -1414,7 +1414,7 @@ Item {
                                             Text {
                                                 Layout.fillWidth: true
                                                 text: modelData.icon || ""
-                                                font.family: ThemeBackend.fontFamily
+                                                font.family: ThemeBackend.iconFont
                                                 font.pixelSize: window.s(15)
                                                 color: modelData.hex || ThemeBackend.text
                                                 horizontalAlignment: Text.AlignHCenter

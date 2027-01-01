@@ -42,7 +42,7 @@ Notification {
             Text {
                 anchors.centerIn: parent
                 text: "󰚰"
-                font.family: ThemeBackend.fontFamily
+                font.family: ThemeBackend.iconFont
                 font.pixelSize: s(22)
                 color: ThemeBackend.green
             }

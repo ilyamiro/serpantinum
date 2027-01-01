@@ -270,6 +270,7 @@ Item {
                         Text {
                             anchors.centerIn: parent
                             text: "󰝚"
+                            font.family: ThemeBackend.iconFont
                             font.pixelSize: parent.width * 0.26
                             color: ThemeBackend.overlay1
                         }

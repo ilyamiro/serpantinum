@@ -545,7 +545,7 @@ BarFaceBase {
                     Text {
                         anchors.centerIn: parent
                         text: "󰎈"
-                        font.family: ThemeBackend.fontFamily
+                        font.family: ThemeBackend.iconFont
                         font.pixelSize: root.s(root.isCompact ? 12 : 13)
                         color: root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0
                         visible: !isMediaActive || root.activeArtUrl === ""

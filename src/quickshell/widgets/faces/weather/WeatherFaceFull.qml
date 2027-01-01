@@ -216,7 +216,7 @@ Item {
 
                 Text {
                     text: Weather.currentIcon
-                    font.family: ThemeBackend.fontFamily
+                    font.family: ThemeBackend.iconFont
                     font.pixelSize: root.iconTop
                     color: root.accentColor
                     Layout.alignment: Qt.AlignTop | Qt.AlignLeft
@@ -315,7 +315,7 @@ Item {
                             Text {
                                 text: entry ? (entry.icon || "") : ""
                                 color: entry && entry.hex && entry.hex.length === 7 ? entry.hex : root.accentColor
-                                font.family: ThemeBackend.fontFamily
+                                font.family: ThemeBackend.iconFont
                                 font.pixelSize: root.forecastIcon
                                 Layout.alignment: Qt.AlignHCenter
                                 horizontalAlignment: Text.AlignHCenter

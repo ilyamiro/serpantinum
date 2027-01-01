@@ -201,7 +201,7 @@ Item {
                     Text {
                         text: Weather.currentIcon
                         color: ThemeBackend.subtext1
-                        font.family: ThemeBackend.fontFamily
+                        font.family: ThemeBackend.iconFont
                         font.pixelSize: root.u(13)
                     }
 

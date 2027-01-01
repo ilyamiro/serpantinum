@@ -81,7 +81,7 @@ Item {
             anchors.top: parent.top
             anchors.topMargin: parent.height * 0.18
             text: "󰎈"
-            font.family: ThemeBackend.fontFamily
+            font.family: ThemeBackend.iconFont
             font.pixelSize: root.u(64)
             color: ThemeBackend.surface2
             visible: artImg.opacity < 1

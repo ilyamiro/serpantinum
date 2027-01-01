@@ -239,7 +239,7 @@ GuideModal {
                             anchors.centerIn: parent
                             visible: !rowIconImg.visible
                             text: row.itemIconGlyph !== "" ? row.itemIconGlyph : (row.itemTitle !== "" ? row.itemTitle.charAt(0).toUpperCase() : picker.fallbackIcon)
-                            font.family: ThemeBackend.fontFamily
+                            font.family: row.itemIconGlyph !== "" || row.itemTitle === "" ? ThemeBackend.iconFont : ThemeBackend.fontFamily
                             font.pixelSize: row.itemIconGlyph !== "" ? picker.s(14) : picker.s(12)
                             font.bold: row.itemIconGlyph === ""
                             color: row.isSelected ? (rowGlass.active ? ThemeBackend.text : ThemeBackend.mauve) : ThemeBackend.text

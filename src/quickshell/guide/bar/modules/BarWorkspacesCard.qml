@@ -77,7 +77,7 @@ BarModuleCard {
                             anchors.centerIn: parent
                             visible: variantId === "pacman"
                             text: isActive ? "󰮯" : "•"
-                            font.family: ThemeBackend.fontFamily
+                            font.family: isActive ? ThemeBackend.iconFont : ThemeBackend.fontFamily
                             font.pixelSize: rootObj.s(14)
                             font.bold: false
                             color: isActive ? ThemeBackend.yellow : ThemeBackend.subtext0
@@ -125,7 +125,7 @@ BarModuleCard {
                             anchors.centerIn: parent
                             visible: variantId === "pacman"
                             text: isActive ? "󰮯" : "•"
-                            font.family: ThemeBackend.fontFamily
+                            font.family: isActive ? ThemeBackend.iconFont : ThemeBackend.fontFamily
                             font.pixelSize: rootObj.s(14)
                             font.bold: false
                             color: isActive ? ThemeBackend.yellow : ThemeBackend.subtext0
