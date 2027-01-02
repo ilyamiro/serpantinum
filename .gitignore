@@ -3,6 +3,7 @@ changelog.py
 .agents/
 AGENTS.md
 .claude/
+.openidea/
 
 __pycache__/
 
