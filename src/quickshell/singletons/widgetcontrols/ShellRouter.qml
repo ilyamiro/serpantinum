@@ -9,6 +9,19 @@ QtObject {
 
     property var masterWindow: null
     property var idleService: null
+    property bool settingsWindowOpen: false
+    property string settingsWindowTab: ""
+    readonly property bool settingsOpen: settingsWindowOpen || (masterWindow !== null && masterWindow.targetActive === "guide")
+
+    readonly property bool settingsSeparateWindow: Config.getSetting("general.settingsSeparateWindow", false) === true
+
+    signal settingsWindowRequested()
+
+    onSettingsSeparateWindowChanged: {
+        if (!settingsOpen) return;
+        close("guide");
+        embeddedSettings("open", "general");
+    }
 
     function registerMaster(win) {
         if (win) router.masterWindow = win;
@@ -87,6 +100,7 @@ QtObject {
     function closeAll() {
         closeGroup("popover", "");
         closeGroup("modal", "");
+        settingsWindowOpen = false;
         if (router.masterWindow && router.masterWindow.targetActive !== "hidden") {
             router.masterWindow.switchWidget("hidden", "");
         }
@@ -100,6 +114,11 @@ QtObject {
             return raw === "bluetooth" ? "bt" : (raw === "ethernet" ? "eth" : raw);
         }
         return "";
+    }
+
+    function _isOnOtherScreen(screen) {
+        if (screen === undefined || screen === null) return false;
+        return router.masterWindow.screen !== Compositor.resolveTargetScreen(screen);
     }
 
     function open(id, arg, screen) {
@@ -150,6 +169,7 @@ QtObject {
         }
         let surface = Registry.getSurface(id);
         if (!surface) return;
+        if (surface.id === "guide") settingsWindowOpen = false;
         if (surface.host === "standalone") {
             _hideStandalone(surface.id);
         } else if (surface.host === "master" && router.masterWindow) {
@@ -197,7 +217,7 @@ QtObject {
 
         if (surface.host === "master" && router.masterWindow) {
             let mw = router.masterWindow;
-            if (mw.targetActive === surface.id) {
+            if (mw.targetActive === surface.id && !_isOnOtherScreen(scr)) {
                 if (effectiveArg !== "" && effectiveArg !== mw.activeArg) {
                     mw.activateCurrent(effectiveArg);
                 } else {
@@ -215,6 +235,10 @@ QtObject {
     function embeddedSettings(action, tab, screen) {
         let act = action || "toggle";
         let t = (tab !== undefined && tab !== null) ? String(tab) : "";
+        if (settingsWindowOpen || (!settingsOpen && settingsSeparateWindow)) {
+            windowSettings(act, t);
+            return;
+        }
         let mw = router.masterWindow;
         if (!mw) return;
 
@@ -224,7 +248,7 @@ QtObject {
             return;
         }
 
-        if (!isOpen) {
+        if (!isOpen || _isOnOtherScreen(screen)) {
             let meta = Registry.getSurface("guide");
             if (meta && meta.exclusiveGroup && meta.exclusiveGroup !== "none") {
                 closeGroup(meta.exclusiveGroup, "guide");
@@ -240,8 +264,27 @@ QtObject {
         }
     }
 
+    function windowSettings(act, tab) {
+        if (act === "close" || (act === "toggle" && settingsWindowOpen && (tab === "" || tab === settingsWindowTab))) {
+            settingsWindowOpen = false;
+            return;
+        }
+        if (!settingsWindowOpen) closeGroup("popover", "");
+        settingsWindowTab = tab;
+        settingsWindowOpen = true;
+        settingsWindowRequested();
+    }
+
+    property bool sessionLocked: false
+    property bool reloadPending: false
+
+    onSessionLockedChanged: {
+        if (!sessionLocked && reloadPending) Qt.callLater(reload);
+    }
+
     function reload() {
-        Quickshell.reload(true);
+        reloadPending = sessionLocked;
+        if (!sessionLocked) Quickshell.reload(true);
     }
 
     function clearNotifications() {

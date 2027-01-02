@@ -8,10 +8,7 @@ import "../reusables"
 GuideTab {
     id: welcomeTabRoot
 
-    revealed: true
-
     function activateTab() {
-        revealed = true;
         logoFillLevel = 0.0;
         logoFillAnim.restart();
     }
@@ -191,7 +188,111 @@ GuideTab {
                 accentColor: ThemeBackend.surface0
                 textColor: ThemeBackend.text
 
-                onTriggered: rootObj.gotoTab("About")
+                onTriggered: rootObj.gotoTab("about")
+            }
+        }
+    }
+
+    Rectangle {
+        id: pluginsCard
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: rootObj.s(24)
+        width: Math.min(parent.width - rootObj.s(48), pluginsRow.implicitWidth + rootObj.s(32))
+        height: pluginsRow.implicitHeight + rootObj.s(24)
+        radius: Math.min(ThemeBackend.borderRadius, height / 2)
+        color: Qt.alpha(ThemeBackend.mauve, 0.08)
+
+        RowLayout {
+            id: pluginsRow
+            anchors.fill: parent
+            anchors.leftMargin: rootObj.s(16)
+            anchors.rightMargin: rootObj.s(16)
+            spacing: rootObj.s(12)
+            layoutDirection: I18n.layoutDirection
+
+            Item {
+                Layout.preferredWidth: rootObj.s(40)
+                Layout.preferredHeight: rootObj.s(40)
+
+                LoaderIcon {
+                    anchors.centerIn: parent
+                    width: parent.width / 0.72
+                    height: width
+                    accentColor: ThemeBackend.mauve
+                    running: welcomeTabRoot.visible
+                    morphSpeed: 0.3
+                }
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "󰏗"
+                    color: ThemeBackend.crust
+                    font.family: ThemeBackend.iconFont
+                    font.pixelSize: rootObj.s(18)
+                }
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: rootObj.s(2)
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: rootObj.s(8)
+                    layoutDirection: I18n.layoutDirection
+
+                    Rectangle {
+                        implicitWidth: pluginsNewLabel.implicitWidth + rootObj.s(14)
+                        implicitHeight: pluginsNewLabel.implicitHeight + rootObj.s(4)
+                        radius: height / 2
+                        color: Qt.alpha(ThemeBackend.mauve, 0.22)
+
+                        Text {
+                            id: pluginsNewLabel
+                            anchors.centerIn: parent
+                            text: I18n.t("guide.theme.community_banner.new", "New")
+                            color: ThemeBackend.mauve
+                            font.family: ThemeBackend.fontFamily
+                            font.pixelSize: rootObj.s(10)
+                            font.weight: Font.DemiBold
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: I18n.t("guide.welcome.plugins.title", "Try community plugins")
+                        color: ThemeBackend.text
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: rootObj.s(15)
+                        font.bold: true
+                        horizontalAlignment: I18n.textAlignment
+                        elide: Text.ElideRight
+                    }
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: I18n.t("guide.welcome.plugins.desc", "Add bar modules, widgets and more made by other people")
+                    color: ThemeBackend.subtext0
+                    font.family: ThemeBackend.fontFamily
+                    font.pixelSize: rootObj.s(12)
+                    horizontalAlignment: I18n.textAlignment
+                    elide: Text.ElideRight
+                }
+            }
+
+            ClickButton {
+                implicitHeight: rootObj.s(32)
+                buttonText: I18n.t("guide.theme.community_banner.website", "Visit website")
+                buttonIcon: "󰏌"
+                accentColor: ThemeBackend.mauve
+                textColor: ThemeBackend.crust
+                cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(8))
+                horizontalPadding: rootObj.s(14)
+                iconFontSize: rootObj.s(13)
+                textFontSize: rootObj.s(12)
+                onTriggered: Qt.openUrlExternally(CommunityPresets.siteBase + "/marketplace")
             }
         }
     }

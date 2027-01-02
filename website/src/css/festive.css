@@ -11,6 +11,7 @@
 html[data-festive] .navbar__item.navbar-github-link::after,
 html[data-festive] .navbar__item.navbar-reddit-link::after,
 html[data-festive] .navbar__item.navbar-telegram-link::after,
+html[data-festive] .navbar__item.navbar-discord-link::after,
 html[data-festive] .navbar__item.navbar-kofi-link::after {
   content: '';
   position: absolute;
@@ -28,6 +29,7 @@ html[data-festive] .navbar__item.navbar-kofi-link::after {
 html[data-festive][data-theme='light'] .navbar__item.navbar-github-link::after,
 html[data-festive][data-theme='light'] .navbar__item.navbar-reddit-link::after,
 html[data-festive][data-theme='light'] .navbar__item.navbar-telegram-link::after,
+html[data-festive][data-theme='light'] .navbar__item.navbar-discord-link::after,
 html[data-festive][data-theme='light'] .navbar__item.navbar-kofi-link::after {
   background: var(--festive-snow-fill-light);
 }
@@ -40,6 +42,11 @@ html[data-festive] .navbar__item.navbar-reddit-link::after {
 html[data-festive] .navbar__item.navbar-telegram-link::after {
   -webkit-mask-position: -33px 0;
   mask-position: -33px 0;
+}
+
+html[data-festive] .navbar__item.navbar-discord-link::after {
+  -webkit-mask-position: -25px 0;
+  mask-position: -25px 0;
 }
 
 html[data-festive] .navbar__item.navbar-kofi-link {

@@ -57,7 +57,7 @@ FocusScope {
 
     property string wallpaperSource: {
         if (customBackgroundActive && !isVideoPath(customBackgroundPath)) {
-            return "file://" + customBackgroundPath;
+            return Caching.fileUrl(customBackgroundPath);
         }
         let cacheDir = Caching.getCacheDir("wallpaper");
         if (safeScreenName !== "" && safeScreenName !== "default") {
@@ -90,7 +90,7 @@ FocusScope {
     }
 
     property string currentUser: SystemInfo.username !== "" ? SystemInfo.username : I18n.t("lock.default_user")
-    property string faceIconPath: SystemInfo.avatarPath !== "" ? (SystemInfo.avatarPath.startsWith("file://") ? SystemInfo.avatarPath : "file://" + SystemInfo.avatarPath) : ""
+    property string faceIconPath: Caching.fileUrl(SystemInfo.avatarPath)
     property string weatherIcon: Weather.currentIcon
     property string weatherTemp: Weather.currentTempFormatted
 
@@ -246,11 +246,22 @@ FocusScope {
         }
     }
 
+    function backgroundClicked() {
+        if (lockScreenRoot.isPlayingIntro || lockScreenRoot.isUnlocking) return;
+        if (lockScreenRoot.powerMenuOpen) lockScreenRoot.powerMenuOpen = false;
+        if (!lockScreenRoot.inputActive) {
+            lockScreenRoot.inputActive = true;
+        }
+        lockScreenRoot.restoreFocus();
+    }
+
     onActiveFocusChanged: {
         if (!activeFocus && rootLock.locked && !isUnlocking) {
             Qt.callLater(lockScreenRoot.restoreFocus);
         }
     }
+
+    Keys.onShortcutOverride: event => event.accepted = true
 
     Keys.onPressed: (event) => {
         // A stalled compositor can hold back the key release (e.g. on resume from suspend),
@@ -276,8 +287,8 @@ FocusScope {
                         lockScreenRoot.powerMenuOpen = false;
                     } else {
                         lockScreenRoot.inputActive = false;
+                        passwordInput.clear();
                     }
-                    passwordInput.clear();
                     event.accepted = true;
                 } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                     lockUI.submitPassword(passwordInput.text);
@@ -562,6 +573,7 @@ FocusScope {
     }
 
     readonly property bool backdropSettled: backdrop.wallpaperSettled
+    readonly property bool pluginsReady: surface.framesSwapped > 1 && !root.recovered
 
     LockBackdrop {
         id: backdrop
@@ -603,13 +615,7 @@ FocusScope {
             onPressed: {
                 lockScreenRoot.restoreFocus();
             }
-            onClicked: {
-                if (lockScreenRoot.powerMenuOpen) lockScreenRoot.powerMenuOpen = false;
-                if (!lockScreenRoot.inputActive) {
-                    lockScreenRoot.inputActive = true;
-                }
-                lockScreenRoot.restoreFocus();
-            }
+            onClicked: lockScreenRoot.backgroundClicked()
         }
 
         Item {

@@ -23,7 +23,8 @@ Rectangle {
     Layout.fillWidth: true
     Layout.preferredWidth: 1
     implicitHeight: innerCol.implicitHeight + rootObj.s(16)
-    radius: ThemeBackend.borderRadius
+    radius: ThemeBackend.borderRadius + (selected ? 0.8 * Math.min(8, ThemeBackend.borderRadius) : 0)
+    Behavior on radius { NumberAnimation { duration: 400; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.42, 1.67, 0.21, 0.9, 1, 1] } }
     clip: true
 
     color: ThemeBackend.liquidGlass ? "transparent" : (mouse.pressed
@@ -97,6 +98,7 @@ Rectangle {
 
         BarModulePreview {
             tab: styleCard.tab
+            moduleId: styleCard.moduleId
             source: BarModuleRegistry.variantFaceFile(styleCard.moduleId, styleCard.variant.id)
             widgetComponent: styleCard.widgetComponent
             fallback: styleCard.fallback
@@ -110,6 +112,7 @@ Rectangle {
             Layout.rightMargin: rootObj.s(2)
             Layout.bottomMargin: rootObj.s(2)
             text: styleCard.variant.name
+            textFormat: Text.PlainText
             font.family: ThemeBackend.fontFamily
             font.pixelSize: rootObj.s(13)
             font.weight: Font.Bold

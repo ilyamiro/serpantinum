@@ -3,23 +3,13 @@ import QtQuick.Layouts
 import "../../../"
 import "../../../reusables"
 
-Rectangle {
+Item {
     id: editor
     required property var tab
     readonly property var rootObj: tab.rootObj
 
     Layout.fillWidth: true
     implicitHeight: barConfigCol.implicitHeight + rootObj.s(24)
-    radius: ThemeBackend.borderRadius
-    color: gf1.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.4)
-
-    GlassFill {
-        id: gf1
-        anchors.fill: parent
-        radius: parent.radius
-        tintColor: Qt.alpha(ThemeBackend.surface0, 0.4)
-        tintAmount: 0.25
-    }
 
     ColumnLayout {
         id: barConfigCol

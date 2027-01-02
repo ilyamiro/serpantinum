@@ -22,7 +22,7 @@ Notification {
         let p = getImagePath();
         if (!p || p === "") return "";
         if (p.startsWith("file://") || p.startsWith("http://") || p.startsWith("https://") || p.startsWith("image://")) return p;
-        if (p.startsWith("/")) return "file://" + p;
+        if (p.startsWith("/")) return Caching.fileUrl(p);
         return "image://icon/" + p;
     }
 
@@ -133,6 +133,7 @@ Notification {
             Layout.fillWidth: true
             horizontalAlignment: I18n.textAlignment
             text: model ? (model.displayName || model.appName || I18n.t("notifications.types.screenshot.badge")) : I18n.t("notifications.types.screenshot.badge")
+            textFormat: Text.PlainText
             font.family: ThemeBackend.fontFamily
             font.weight: Font.Bold
             font.pixelSize: s(11)

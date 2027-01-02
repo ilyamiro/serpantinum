@@ -231,7 +231,7 @@ GuideModal {
                                 let sz = Math.max(1, Math.ceil(picker.s(28) * (Screen.devicePixelRatio || 1)));
                                 return Qt.size(sz, sz);
                             }
-                            visible: row.itemIconSource !== "" && status === Image.Ready && !AppMatcher.iconMissing(source)
+                            visible: row.itemIconSource !== "" && status === Image.Ready && !AppMatcher.iconMissing(rowIconImg)
                             source: row.itemIconSource
                         }
 
@@ -239,7 +239,7 @@ GuideModal {
                             anchors.centerIn: parent
                             visible: !rowIconImg.visible
                             text: row.itemIconGlyph !== "" ? row.itemIconGlyph : (row.itemTitle !== "" ? row.itemTitle.charAt(0).toUpperCase() : picker.fallbackIcon)
-                            font.family: ThemeBackend.fontFamily
+                            font.family: row.itemIconGlyph !== "" || row.itemTitle === "" ? ThemeBackend.iconFont : ThemeBackend.fontFamily
                             font.pixelSize: row.itemIconGlyph !== "" ? picker.s(14) : picker.s(12)
                             font.bold: row.itemIconGlyph === ""
                             color: row.isSelected ? (rowGlass.active ? ThemeBackend.text : ThemeBackend.mauve) : ThemeBackend.text

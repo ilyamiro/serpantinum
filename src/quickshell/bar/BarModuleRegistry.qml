@@ -19,7 +19,12 @@ QtObject {
         return s;
     }
 
-    property var types: ({
+    property var pluginTypes: ({})
+    property var pluginIds: []
+    readonly property var builtinIds: Object.keys(builtinTypes)
+    readonly property var types: pluginIds.length === 0 ? builtinTypes : Object.assign({}, builtinTypes, pluginTypes)
+
+    property var builtinTypes: ({
         "left": {
             name: I18n.t("guide.bar.modules.actions", "Menu"),
             icon: "󰍜",
@@ -628,6 +633,42 @@ QtObject {
                 }
             }
         },
+        "privacy": {
+            name: I18n.t("guide.bar.modules.privacy", "Privacy indicator"),
+            icon: "󰕧",
+            defaultVariant: "icon",
+            styleKey: "privacyStyle",
+            accent: "green",
+            z: 1,
+            aliases: [],
+            groupable: true,
+            defaultZone: "right",
+            expandGroupCross: true,
+            face: "faces/privacy/PrivacyFace.qml",
+            variants: {
+                "icon": {
+                    id: "icon",
+                    name: I18n.t("guide.bar.privacy.style.name.icon", "Icon"),
+                    desc: I18n.t("guide.bar.privacy.style.icon", "Plain icons without background"),
+                    icon: "󰕧",
+                    face: "faces/privacy/PrivacyFace.qml"
+                },
+                "button": {
+                    id: "button",
+                    name: I18n.t("guide.bar.privacy.style.name.button", "Button"),
+                    desc: I18n.t("guide.bar.privacy.style.button", "Separate filled button for each device"),
+                    icon: "󰍬",
+                    face: "faces/privacy/PrivacyFace.qml"
+                },
+                "pill": {
+                    id: "pill",
+                    name: I18n.t("guide.bar.privacy.style.name.pill", "Pill"),
+                    desc: I18n.t("guide.bar.privacy.style.pill", "Both icons in one filled pill"),
+                    icon: "󰔟",
+                    face: "faces/privacy/PrivacyFace.qml"
+                }
+            }
+        },
         "bat": {
             name: I18n.t("guide.bar.modules.battery", "Battery"),
             icon: "󰁹",
@@ -697,6 +738,10 @@ QtObject {
         let sk = styleKeyFor(norm);
         let bs = (Config.rawSettings && Config.rawSettings.bar) ? Config.rawSettings.bar : {};
         if (sk && bs[sk]) return bs[sk];
+        if (t && t.pluginId) {
+            let saved = bs.moduleStyles ? bs.moduleStyles[norm] : "";
+            if (saved && t.variants && t.variants[saved]) return saved;
+        }
         return t ? (t.defaultVariant || "default") : "default";
     }
 
@@ -708,7 +753,7 @@ QtObject {
         let vKey = (variant !== undefined && variant !== null && variant !== "") ? variant : getModuleVariant(norm);
         let v = (t.variants && t.variants[vKey]) ? t.variants[vKey] : null;
 
-        let file = t.face || (v ? v.face : "");
+        let file = t.pluginId ? ((v && v.face) || t.face) : (t.face || (v ? v.face : ""));
         return file ? Qt.resolvedUrl(file) : "";
     }
 
@@ -751,21 +796,61 @@ QtObject {
 
     function registerModule(moduleId, def) {
         if (!moduleId || !def) return;
-        let updated = Object.assign({}, types);
+        let updated = Object.assign({}, pluginTypes);
         updated[moduleId] = def;
-        types = updated;
+        pluginTypes = updated;
+        if (pluginIds.indexOf(moduleId) === -1) pluginIds = pluginIds.concat([moduleId]);
     }
 
     function unregisterModule(moduleId) {
-        if (!types[moduleId]) return;
-        let updated = Object.assign({}, types);
+        if (!pluginTypes[moduleId]) return;
+        pluginIds = pluginIds.filter(id => id !== moduleId);
+        let updated = Object.assign({}, pluginTypes);
         delete updated[moduleId];
-        types = updated;
+        pluginTypes = updated;
+    }
+
+    function isPluginModule(moduleId) {
+        return String(moduleId).indexOf("p:") === 0;
+    }
+
+    function applyFace(loader, moduleId, url, props) {
+        let pluginProps = PluginManager.faceProps(moduleId);
+        if (!pluginProps || String(url) === "") {
+            loader.source = "";
+            return;
+        }
+        loader.setSource(url, Object.assign(pluginProps, props));
     }
 
     readonly property var menuItemIds: ["settings", "launcher", "nightlight", "caffeine", "shuffle", "colorpicker", "clipboard"]
 
+    property var pluginMenuItems: ({})
+
+    function registerMenuItem(key, def) {
+        if (!key || !def) return;
+        let updated = Object.assign({}, pluginMenuItems);
+        updated[key] = def;
+        pluginMenuItems = updated;
+    }
+
+    function unregisterMenuItem(key) {
+        if (!pluginMenuItems[key]) return;
+        let updated = Object.assign({}, pluginMenuItems);
+        delete updated[key];
+        pluginMenuItems = updated;
+    }
+
+    function pluginMenuItemList() {
+        return Object.keys(pluginMenuItems).map(key => ({
+            id: key,
+            icon: pluginMenuItems[key].icon,
+            label: pluginMenuItems[key].name + " (" + pluginMenuItems[key].pluginName + ")"
+        }));
+    }
+
     function menuItemIcon(id) {
+        if (pluginMenuItems[id]) return pluginMenuItems[id].icon;
         if (id === "settings") return "󰒓";
         if (id === "launcher") return "󰍉";
         if (id === "nightlight") return "󰖔";
@@ -779,7 +864,7 @@ QtObject {
     function menuItemsFromSettings(bs) {
         let res = [];
         if (bs && Array.isArray(bs.menuItems)) {
-            res = bs.menuItems.filter((id, i, arr) => menuItemIds.indexOf(id) !== -1 && arr.indexOf(id) === i);
+            res = bs.menuItems.filter((id, i, arr) => (menuItemIds.indexOf(id) !== -1 || pluginMenuItems[id] !== undefined) && arr.indexOf(id) === i);
         } else {
             if (!bs || bs.menuShowSettings !== false) res.push("settings");
             if (!bs || bs.menuShowLauncher !== false) res.push("launcher");

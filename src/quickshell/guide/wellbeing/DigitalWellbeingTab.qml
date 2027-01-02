@@ -42,6 +42,8 @@ WellbeingState {
 
         WellbeingHeader { tab: tabRoot }
 
+        WellbeingUndoBar { tab: tabRoot }
+
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true

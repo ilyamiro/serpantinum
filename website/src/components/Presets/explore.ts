@@ -44,21 +44,23 @@ export function useExplorePicks(
   return enabled ? picks : [];
 }
 
-export function useExploreGaps(gaps: MutableRefObject<number[]>): (slot: number) => number {
-  return useCallback((slot: number) => {
-    while (gaps.current.length <= slot) gaps.current.push(MIN_GAP + Math.floor(Math.random() * (MAX_GAP - MIN_GAP + 1)));
-    return gaps.current[slot];
-  }, [gaps]);
+export function exploreGap(gaps: number[], slot: number): number {
+  while (gaps.length <= slot) gaps.push(MIN_GAP + Math.floor(Math.random() * (MAX_GAP - MIN_GAP + 1)));
+  return gaps[slot];
 }
 
-export function withExplorePicks(
-  items: PresetSummary[],
-  picks: PresetSummary[],
+export function useExploreGaps(gaps: MutableRefObject<number[]>): (slot: number) => number {
+  return useCallback((slot: number) => exploreGap(gaps.current, slot), [gaps]);
+}
+
+export function withExplorePicks<T extends {id: string}>(
+  items: T[],
+  picks: T[],
   taken: Set<string>,
   gap: (slot: number) => number,
 ) {
   const queue = picks.filter((preset) => !taken.has(preset.id));
-  const out: {preset: PresetSummary; isNew: boolean}[] = [];
+  const out: {preset: T; isNew: boolean}[] = [];
   let slot = 0;
   let next = gap(0);
   items.forEach((preset, index) => {

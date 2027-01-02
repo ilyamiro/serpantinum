@@ -23,7 +23,9 @@ if (exec 3<>"/dev/tcp/127.0.0.1/${PORT}") 2>/dev/null; then
 fi
 
 SERVER_PID=""
+REGISTRY_PID=""
 cleanup() {
+  [ -n "$REGISTRY_PID" ] && kill "$REGISTRY_PID" 2>/dev/null
   if [ -n "$SERVER_PID" ] && kill -0 "$SERVER_PID" 2>/dev/null; then
     kill -TERM -- "-$SERVER_PID" 2>/dev/null || kill -TERM "$SERVER_PID" 2>/dev/null
     for _ in 1 2 3 4 5 6 7 8 9 10; do
@@ -51,9 +53,14 @@ echo "applying local migrations"
 npx wrangler d1 migrations apply presets_db --env dev --local --persist-to "$STATE" >"$WORK/migrate.log" 2>&1 \
   || { cat "$WORK/migrate.log"; exit 1; }
 
+mkdir -p "$WORK/registry"
+echo '{"plugins":[{"id":"a.cat","name":"Cat","repo":"Alice/cat"}],"revoked":[]}' >"$WORK/registry/registry.json"
+python3 -m http.server "$((PORT + 1))" --bind 127.0.0.1 --directory "$WORK/registry" >/dev/null 2>&1 &
+REGISTRY_PID=$!
+
 echo "starting wrangler dev on port ${PORT}"
 setsid npx wrangler dev --env dev --local --port "$PORT" --ip 127.0.0.1 --persist-to "$STATE" --test-scheduled \
-  --var SESSION_SECRET:e2e-session-secret IP_SALT:e2e-ip-salt >"$LOG" 2>&1 &
+  --var SESSION_SECRET:e2e-session-secret IP_SALT:e2e-ip-salt "PLUGIN_REGISTRY:http://127.0.0.1:$((PORT + 1))/registry.json" >"$LOG" 2>&1 &
 SERVER_PID=$!
 
 for _ in $(seq 1 120); do
@@ -102,6 +109,10 @@ preset = {
   "snapshot": {"width": 1920, "height": 1080},
   "wallpaper": "wallpaper.jpg"
 }
+if os.environ.get("WITH_PLUGINS"):
+    preset["plugins"] = [{"id": "a.cat", "name": "Not its name"}, {"id": "b.dog", "name": "Dog"}]
+    preset["settings"]["bar"]["modules"] = {"left": ["left", "p:a.cat/whiskas", "p:b.dog/paw"]}
+    preset["widgets"] += [{"type": "p:a.cat/bed", "x": 1}, {"type": "p:b.dog/bed", "x": 1}]
 json.dump(preset, open(sys.argv[2], "w"))
 PY
 }
@@ -288,6 +299,31 @@ req GET "/v1/presets/$ID_BOB" '' >/dev/null
 expect_eq "download counter" "$(jq .downloads "$BODY")" 3
 expect_eq "download unknown preset" "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/v1/presets/zzzzzzzzzz/download")" 404
 
+echo "plugin downloads"
+pdl() { curl -s -o /dev/null -w '%{http_code}' -X POST -H "CF-Connecting-IP: $2" "$BASE/v1/plugins/$1/download"; }
+expect_eq "plugin download" "$(pdl a.cat 203.0.113.5)" 204
+expect_eq "plugin download same ip deduped" "$(pdl a.cat 203.0.113.5)" 204
+expect_eq "plugin download other ip" "$(pdl a.cat 203.0.113.6)" 204
+expect_eq "unlisted plugin is not counted" "$(pdl b.dog 203.0.113.5)" 404
+expect_eq "plugin counts" "$(req GET /v1/plugins '')/$(jq -c .downloads "$BODY")" '200/{"a.cat":2}'
+
+echo "plugin bookmarks"
+plugin_bookmark() { req "$1" "/v1/plugins/$2/bookmark" "$3"; }
+expect_eq "bookmark needs auth" "$(plugin_bookmark PUT a.cat '')" 401
+expect_eq "bookmark on unlisted plugin" "$(plugin_bookmark PUT b.dog "$TOKEN_BOB")" 404
+expect_eq "bookmark" "$(plugin_bookmark PUT a.cat "$TOKEN_BOB")/$(jq .bookmarks "$BODY")" "200/1"
+expect_eq "bookmark twice is idempotent" "$(plugin_bookmark PUT a.cat "$TOKEN_BOB")/$(jq .bookmarks "$BODY")" "200/1"
+expect_eq "owner bookmarks own plugin" "$(plugin_bookmark PUT a.cat "$TOKEN_ALICE")/$(jq .bookmarks "$BODY")" "200/2"
+expect_eq "bookmark counts" "$(req GET /v1/plugins '')/$(jq -c .bookmarks "$BODY")" '200/{"a.cat":2}'
+expect_eq "own bookmark is marked" "$(npx wrangler d1 execute presets_db --env dev --local --persist-to "$STATE" --json --command "SELECT SUM(own) AS n FROM plugin_bookmarks" 2>/dev/null | jq '.[0].results[0].n')" 1
+req GET /v1/me "$TOKEN_BOB" >/dev/null
+expect_eq "bookmarks in /v1/me" "$(jq -c '[.bookmarks, .liked]' "$BODY")" '[["a.cat"],[]]'
+expect_eq "remove bookmark" "$(plugin_bookmark DELETE a.cat "$TOKEN_BOB")/$(jq .bookmarks "$BODY")" "200/1"
+expect_eq "remove bookmark twice is idempotent" "$(plugin_bookmark DELETE a.cat "$TOKEN_BOB")/$(jq .bookmarks "$BODY")" "200/1"
+req GET /v1/me "$TOKEN_BOB" >/dev/null
+expect_eq "removed bookmark leaves /v1/me" "$(jq -c .bookmarks "$BODY")" '[]'
+expect_eq "plugin has a trending score" "$(req GET /v1/plugins '')/$(jq '.trending["a.cat"] > 0' "$BODY")" "200/true"
+
 echo "likes"
 expect_eq "like needs auth" "$(req PUT "/v1/presets/$ID1/like" '')" 401
 expect_eq "like" "$(req PUT "/v1/presets/$ID1/like" "$TOKEN_BOB")/$(jq .likes "$BODY")" "200/1"
@@ -331,10 +367,42 @@ expect_eq "cached detail with comments" "$(detail_comments "$ID1")" "love it,nic
 expect_eq "plain detail has no comment page" "$(req GET "/v1/presets/$ID1" '')/$(jq 'has("commentPage")' "$BODY")" "200/false"
 expect_eq "signed-in detail ignores comments=1" "$(detail_comments "$ID1" "$TOKEN_ALICE")/$(jq .mine "$BODY")" "none/true"
 expect_eq "detail with comments on unknown preset" "$(req GET "/v1/presets/zzzzzzzzzz?comments=1" '')" 404
+expect_eq "alice replies to bob" "$(comment "$ID1" "$TOKEN_ALICE" "{\"body\":\"thanks\",\"parent\":$BOB_COMMENT}")/$(jq -r .body "$BODY")" "201/thanks"
+ALICE_REPLY=$(jq -r .id "$BODY")
+expect_eq "reply cooldown" "$(comment "$ID1" "$TOKEN_ALICE" "{\"body\":\"again\",\"parent\":$BOB_COMMENT}")/$(jq -r .error "$BODY")" "429/comment_cooldown"
+expect_eq "comment cooldown does not block a reply" "$(comment "$ID1" "$TOKEN_BOB" "{\"body\":\"welcome\",\"parent\":$ALICE_REPLY}")" 201
+expect_eq "reply to a comment of another preset" "$(comment "$ID3" "$TOKEN_DAVE" "{\"body\":\"hi\",\"parent\":$BOB_COMMENT}")/$(jq -r .error "$BODY")" "404/comment_gone"
+threads() { req GET "/v1/presets/$ID1/comments" '' >/dev/null; jq -r '[.comments[] | .body + "(" + ([.replies[].body] | join(",")) + ")"] | join(",")' "$BODY"; }
+expect_eq "replies share one thread" "$(threads)" "love it(),nice(),cool preset(thanks,welcome)"
+expect_eq "replies are counted" "$(req GET "/v1/presets/$ID1" '')/$(jq .comments "$BODY")" "200/5"
 expect_eq "other users cannot delete a comment" "$(req DELETE "/v1/presets/$ID1/comments/$BOB_COMMENT" "$TOKEN_DAVE")" 403
 expect_eq "author deletes own comment" "$(req DELETE "/v1/presets/$ID1/comments/$BOB_COMMENT" "$TOKEN_BOB")" 204
+expect_eq "deleting a comment deletes its replies" "$(threads)/$(req GET "/v1/presets/$ID1" '')/$(jq .comments "$BODY")" "love it(),nice()/200/2"
 expect_eq "preset owner deletes a comment" "$(req DELETE "/v1/presets/$ID1/comments/$DAVE_COMMENT" "$TOKEN_ALICE")" 204
 expect_eq "deleted comment is gone" "$(req DELETE "/v1/presets/$ID1/comments/$DAVE_COMMENT" "$TOKEN_ADMIN")" 404
+plugin_comment() { req POST "/v1/plugins/$1/comments" "$2" -H 'Content-Type: application/json' -d "$3"; }
+plugin_comments() { req GET "/v1/plugins/a.cat/comments" '' >/dev/null; jq -r '([.comments[].body] | join(",")) + "/" + (.total | tostring)' "$BODY"; }
+TOKEN_PIA=$(login_as pia)
+TOKEN_PETE=$(login_as pete)
+TOKEN_PAM=$(login_as pam)
+expect_eq "plugin without comments" "$(plugin_comments)" "/0"
+expect_eq "plugin comment needs auth" "$(plugin_comment a.cat '' '{"body":"cool"}')" 401
+expect_eq "comment on unlisted plugin" "$(plugin_comment b.dog "$TOKEN_PAM" '{"body":"cool"}')" 404
+expect_eq "pia comments on a plugin" "$(plugin_comment a.cat "$TOKEN_PIA" '{"body":"cute"}')" 201
+PIA_COMMENT=$(jq -r .id "$BODY")
+expect_eq "cooldown is shared with presets" "$(comment "$ID1" "$TOKEN_PIA" '{"body":"again"}')/$(jq -r .error "$BODY")" "429/comment_cooldown"
+expect_eq "pete comments on a plugin" "$(plugin_comment a.cat "$TOKEN_PETE" '{"body":"meow"}')" 201
+PETE_COMMENT=$(jq -r .id "$BODY")
+expect_eq "plugin comments newest first" "$(plugin_comments)" "meow,cute/2"
+plugin_counts() { req GET /v1/plugins '' >/dev/null; jq -c .comments "$BODY"; }
+expect_eq "plugin comment counts" "$(plugin_counts)" '{"a.cat":2}'
+req POST /v1/admin/users/pete/ban "$TOKEN_ADMIN" >/dev/null
+expect_eq "banned user leaves the plugin comment count" "$(plugin_counts)" '{"a.cat":1}'
+req POST /v1/admin/users/pete/unban "$TOKEN_ADMIN" >/dev/null
+expect_eq "others cannot delete a plugin comment" "$(req DELETE "/v1/plugins/a.cat/comments/$PIA_COMMENT" "$TOKEN_PETE")" 403
+expect_eq "author deletes own plugin comment" "$(req DELETE "/v1/plugins/a.cat/comments/$PETE_COMMENT" "$TOKEN_PETE")" 204
+expect_eq "plugin owner deletes a comment" "$(req DELETE "/v1/plugins/a.cat/comments/$PIA_COMMENT" "$TOKEN_ALICE")" 204
+expect_eq "plugin comments are gone" "$(plugin_comments)" "/0"
 expect_eq "comment on another preset's path" "$(req DELETE "/v1/presets/$ID3/comments/$CAROL_COMMENT" "$TOKEN_ADMIN")" 404
 req GET "/v1/presets/$ID1/comments" '' >/dev/null
 expect_eq "remaining comments" "$(jq -r '[.comments[].body] | join(",")' "$BODY")" "nice"
@@ -528,6 +596,16 @@ expect_eq "daily video widget quota" "$status/$(jq -r .error "$BODY")" "429/quot
 expect_eq "me reports clip bytes" "$(req GET /v1/me "$TOKEN_CLARA" >/dev/null; jq -c '[.quota.clipToday, .quota.maxClipPerDay, .quota.videoToday]' "$BODY")" "[$((4112 + 10 * (9 * 1024 * 1024 + 16))),$((100 * 1024 * 1024)),0]"
 expect_eq "delete preset with clip" "$(req DELETE "/v1/presets/$CLIPPED" "$TOKEN_CLARA")" 204
 expect_eq "clip gone" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/dev-files/releases/p-$CLIPPED/clip-0.mp4")" 404
+
+echo "plugins"
+TOKEN_PAULA=$(login_as paula)
+expect_eq "upload with plugins" "$(WITH_PLUGINS=1 upload "$TOKEN_PAULA" "With plugins" 70 70)" 201
+expect_eq "detail names listed plugins" "$(jq -c .plugins "$BODY")" '[{"id":"a.cat","name":"Cat"}]'
+curl -s -o "$WORK/stored.json" "$(jq -r .presetUrl "$BODY")"
+expect_eq "stored preset keeps only listed plugins" "$(jq -c '[.plugins, .settings.bar.modules.left, [.widgets[].type]]' "$WORK/stored.json")" '[[{"id":"a.cat","name":"Cat"}],["left","p:a.cat/whiskas"],["clock","notes","p:a.cat/bed"]]'
+kill "$REGISTRY_PID"; wait "$REGISTRY_PID" 2>/dev/null; REGISTRY_PID=""
+expect_eq "unreachable registry stops an upload with plugins" "$(WITH_PLUGINS=1 upload "$TOKEN_PAULA" "No registry" 71 71)/$(jq -r .error "$BODY")" "502/registry_failed"
+expect_eq "upload without plugins needs no registry" "$(upload "$TOKEN_PAULA" "Plain" 72 72)/$(jq -c .plugins "$BODY")" "201/[]"
 
 echo
 echo "passed: $PASS  failed: $FAIL"

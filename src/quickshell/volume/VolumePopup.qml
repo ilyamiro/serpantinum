@@ -14,6 +14,7 @@ HostedPanel {
 
     function gotoTab(tabName) {
         if (!tabName) return;
+        window.pluginTab = "";
         let t = tabName.toLowerCase();
         if (t === "output" || t === "outputs" || t === "sink" || t === "sinks") window.activeTab = "outputs";
         else if (t === "input" || t === "inputs" || t === "source" || t === "sources") window.activeTab = "inputs";
@@ -69,22 +70,44 @@ HostedPanel {
     Shortcut {
         sequence: "Tab"
         enabled: window.visible
-        onActivated: {
-            if (window.activeTab === "outputs") window.activeTab = "inputs";
-            else if (window.activeTab === "inputs") window.activeTab = "apps";
-            else window.activeTab = "outputs";
-        }
+        onActivated: window.selectTab((window.activeTabIndex + 1) % (3 + window.pluginTabs.length))
     }
 
     property string activeTab: "outputs"
-    readonly property int activeTabIndex: tabIndexOf(activeTab)
+    property string pluginTab: ""
+    readonly property var pluginTabs: PluginManager.additionsFor("volume.tab")
+    onPluginTabsChanged: if (!pluginTabs.some(tab => tab.key === pluginTab)) pluginTab = ""
+    readonly property int activeTabIndex: pluginTab === "" ? tabIndexOf(activeTab) : 3 + pluginTabs.findIndex(tab => tab.key === pluginTab)
+    readonly property string activeKind: kindOf(activeTab)
 
     function tabIndexOf(tab) {
         return tab === "outputs" ? 0 : (tab === "inputs" ? 1 : 2);
     }
 
-    onActiveTabChanged: {
-        let newIndex = window.tabIndexOf(window.activeTab);
+    function selectTab(index) {
+        window.pluginTab = index < 3 ? "" : window.pluginTabs[index - 3].key;
+        if (index < 3) window.activeTab = ["outputs", "inputs", "apps"][index];
+    }
+
+    function kindOf(tab) {
+        return tab === "outputs" ? "output" : (tab === "inputs" ? "input" : "app");
+    }
+
+    function nodeInfo(node, kind) {
+        return {
+            "kind": kind,
+            "id": node.id,
+            "name": node.name || "",
+            "label": kind === "app" ? Audio.getNodeAppName(node) : Audio.getNodeName(node),
+            "detail": Audio.getNodeSubDesc(node),
+            "volume": node.audio ? Math.round(node.audio.volume * 100) : 0,
+            "muted": node.audio ? node.audio.muted : false,
+            "isDefault": kind === "output" ? node.name === window.activeOutputName : (kind === "input" && node.name === window.activeInputName)
+        };
+    }
+
+    onActiveTabIndexChanged: {
+        let newIndex = window.activeTabIndex;
         if (bodyLoader.item) {
             bodyLoader.item.syncTabIndex(newIndex);
             bodyLoader.item.pokeGlass();
@@ -518,19 +541,40 @@ HostedPanel {
                             Layout.fillWidth: true
                             spacing: window.s(10)
 
-                            ColumnLayout {
-                                spacing: window.s(2)
-                                Text {
-                                    Layout.fillWidth: true; elide: Text.ElideRight
-                                    font.family: ThemeBackend.fontFamily; font.weight: Font.Black; font.pixelSize: window.s(17)
-                                    color: ThemeBackend.text
-                                    text: window.activeName
+                            RowLayout {
+                                spacing: window.s(6)
+
+                                ColumnLayout {
+                                    spacing: window.s(2)
+                                    Text {
+                                        Layout.fillWidth: true; elide: Text.ElideRight
+                                        font.family: ThemeBackend.fontFamily; font.weight: Font.Black; font.pixelSize: window.s(17)
+                                        color: ThemeBackend.text
+                                        text: window.activeName
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true; elide: Text.ElideRight
+                                        font.family: ThemeBackend.fontFamily; font.pixelSize: window.s(12)
+                                        color: ThemeBackend.subtext0
+                                        text: window.activeDesc
+                                    }
                                 }
-                                Text {
-                                    Layout.fillWidth: true; elide: Text.ElideRight
-                                    font.family: ThemeBackend.fontFamily; font.pixelSize: window.s(12)
-                                    color: ThemeBackend.subtext0
-                                    text: window.activeDesc
+
+                                Repeater {
+                                    model: window.activeNode ? PluginManager.additionsFor("volume.header", window.activeKind).slice(0, 3) : []
+
+                                    IconButton {
+                                        required property var modelData
+
+                                        Layout.alignment: Qt.AlignVCenter
+                                        size: window.s(32)
+                                        cornerRadius: window.s(8)
+                                        buttonIcon: modelData.icon
+                                        iconFontSize: window.s(15)
+                                        accentColor: ThemeBackend.surface1
+                                        textColor: ThemeBackend.text
+                                        onClicked: PluginManager.runAddition(modelData, window.nodeInfo(window.activeNode, window.activeKind))
+                                    }
                                 }
                             }
 
@@ -676,7 +720,7 @@ HostedPanel {
                         Switch {
                             id: tabSwitch
                             anchors.fill: parent
-                            options: [I18n.t("volumepopup.tabs.outputs"), I18n.t("volumepopup.tabs.inputs"), I18n.t("volumepopup.tabs.streams")]
+                            options: [I18n.t("volumepopup.tabs.outputs"), I18n.t("volumepopup.tabs.inputs"), I18n.t("volumepopup.tabs.streams")].concat(pluginTabsView.labels(1))
                             currentIndex: window.activeTabIndex
                             cornerRadius: ThemeBackend.borderRadius
                             baseColor: Festive.decorations
@@ -689,9 +733,7 @@ HostedPanel {
 
                             onValueChanged: function(index, value) {
                                 window._lastTabIndex = index;
-                                if (index === 0) window.activeTab = "outputs";
-                                else if (index === 1) window.activeTab = "inputs";
-                                else window.activeTab = "apps";
+                                window.selectTab(index);
                             }
                         }
 
@@ -726,8 +768,20 @@ HostedPanel {
                         opacity: window.introContent
                         transform: Translate { y: window.s(15) * (1.0 - window.introContent) }
 
+                        PluginTabs {
+                            id: pluginTabsView
+                            anchors.fill: parent
+                            place: "volume.tab"
+                            current: window.pluginTab
+                            shown: window.visible
+                        }
+
                         ListView {
                             id: contentList
+                            enabled: window.pluginTab === ""
+                            opacity: enabled ? 1.0 : 0.0
+                            visible: opacity > 0.001
+                            Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                             readonly property string tab: window.activeTab
                             readonly property string outputName: window.activeOutputName
                             readonly property string inputName: window.activeInputName
@@ -951,6 +1005,23 @@ HostedPanel {
                                                 font.family: ThemeBackend.fontFamily; font.pixelSize: window.s(10.5)
                                                 color: isActiveNode && !delegateGlass.active ? (Festive.decorations ? Qt.alpha(window.festiveTabInk, 0.82) : Qt.darker(ThemeBackend.crust, 1.5)) : ThemeBackend.subtext0
                                                 text: isActiveNode ? I18n.t("volumepopup.active_default") : delegateRoot.nodeNameStr
+                                            }
+                                        }
+
+                                        Repeater {
+                                            model: PluginManager.additionsFor("volume.item", window.activeKind).slice(0, 3)
+
+                                            IconButton {
+                                                required property var modelData
+
+                                                Layout.alignment: Qt.AlignVCenter
+                                                size: window.s(28)
+                                                cornerRadius: window.s(8)
+                                                buttonIcon: modelData.icon
+                                                iconFontSize: window.s(14)
+                                                accentColor: delegateRoot.isActiveNode ? Qt.alpha(ThemeBackend.crust, 0.15) : ThemeBackend.surface1
+                                                textColor: delegateRoot.isActiveNode && !delegateGlass.active ? (Festive.decorations ? window.festiveTabInk : ThemeBackend.crust) : ThemeBackend.text
+                                                onClicked: PluginManager.runAddition(modelData, window.nodeInfo(delegateRoot.node, window.activeKind))
                                             }
                                         }
                                     }

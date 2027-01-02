@@ -216,7 +216,17 @@ ShellOverlayWindow {
             return { item: null, error: true };
         }
 
-        let item = comp.createObject(preloaderContainer);
+        let pluginProps = null;
+        if (name.indexOf("p:") === 0) {
+            pluginProps = PluginManager.faceProps(name);
+            if (!pluginProps) return { item: null, error: true };
+            pluginProps.popupId = name.substring(name.indexOf("/") + 1);
+        }
+
+        let item = pluginProps ? comp.createObject(preloaderContainer, pluginProps) : comp.createObject(preloaderContainer);
+        if (item && pluginProps && item.shown !== undefined) {
+            item.shown = Qt.binding(() => masterWindow.currentActive === name && masterWindow.isVisible);
+        }
         if (item) {
             item.visible = false;
             if (item.dismissRequested && typeof item.dismissRequested.connect === "function") {
@@ -232,13 +242,37 @@ ShellOverlayWindow {
         return { item: null, error: true };
     }
 
+    property var pluginAnchor: null
+    property string pluginAnchorName: ""
+
+    function dropPluginPopups(pluginId) {
+        let prefix = "p:" + pluginId + "/";
+        let doomed = [];
+        for (let name of Object.keys(widgetCache)) {
+            if (name.indexOf(prefix) !== 0) continue;
+            doomed.push(widgetCache[name]);
+            delete widgetCache[name];
+        }
+        if (doomed.indexOf(widgetStack.currentItem) >= 0) widgetStack.clear(StackView.Immediate);
+        if (targetActive.indexOf(prefix) === 0 || currentActive.indexOf(prefix) === 0) switchWidget("hidden", "");
+        for (let item of doomed) {
+            item.visible = false;
+            item.destroy();
+        }
+        for (let name of Object.keys(componentCache)) {
+            if (name.indexOf(prefix) === 0) delete componentCache[name];
+        }
+    }
+
     Component.onCompleted: {
+        PluginManager.popupHost = masterWindow;
         ShellRouter.registerMaster(masterWindow);
         applyConfigSettings();
         reportWidgetState();
     }
 
     Component.onDestruction: {
+        if (PluginManager.popupHost === masterWindow) PluginManager.popupHost = null;
         ShellRouter.unregisterMaster(masterWindow);
         if (Caching.runDir) {
             currentWidgetFile.setText("{\"widget\":\"hidden\",\"screen\":\"\"}\n");
@@ -318,6 +352,7 @@ ShellOverlayWindow {
         if (!result) return null;
 
         let scale = masterWindow.globalUiScale || 1.0;
+        let anchor = name === masterWindow.pluginAnchorName ? masterWindow.pluginAnchor : null;
 
         if (result.id === "wallpaper" && Wallpaper.pickerStyle !== "classic") {
             let barSpace = effHidden ? 0 : SurfaceRegistry.barThickness;
@@ -340,10 +375,21 @@ ShellOverlayWindow {
                 adjusted.rx = Math.min(masterWindow.width - result.w - Math.round(6 * scale), result.rx + offsetAdjustment);
             }
 
-            return adjusted;
+            return anchor ? anchorLayout(adjusted, anchor, scrW, scrH) : adjusted;
         }
 
-        return result;
+        return anchor && result.barRelative ? anchorLayout(result, anchor, scrW, scrH) : result;
+    }
+
+    function anchorLayout(layout, anchor, scrW, scrH) {
+        let gap = Math.round(4 * (masterWindow.globalUiScale || 1.0));
+        let out = Object.assign({}, layout);
+        if (masterWindow.barPosition === "left" || masterWindow.barPosition === "right") {
+            out.ry = Math.round(Math.max(gap, Math.min(anchor.y - layout.h / 2, scrH - layout.h - gap)));
+        } else {
+            out.rx = Math.round(Math.max(gap, Math.min(anchor.x - layout.w / 2, scrW - layout.w - gap)));
+        }
+        return out;
     }
 
     readonly property var targetLayout: {
@@ -361,11 +407,18 @@ ShellOverlayWindow {
         return { x: t.rx, y: t.ry, w: t.w, h: t.h };
     }
 
+    function keepOnScreen(pos, size, space) {
+        return Math.max(Math.min(0, space - size), Math.min(Math.max(0, space - size), pos));
+    }
+
     onTargetLayoutChanged: {
         if (!targetLayout || masterWindow.currentActive === "hidden" || !masterWindow.isVisible) return;
         if (!masterWindow.userMoved || !masterWindow.isCurrentDraggable) {
             masterWindow._animX = targetLayout.x;
             masterWindow._animY = targetLayout.y;
+        } else {
+            masterWindow._animX = keepOnScreen(masterWindow._animX, targetLayout.w, masterWindow.width);
+            masterWindow._animY = keepOnScreen(masterWindow._animY, targetLayout.h, masterWindow.height);
         }
         masterWindow._animW = targetLayout.w;
         masterWindow._animH = targetLayout.h;
@@ -442,8 +495,8 @@ ShellOverlayWindow {
             onTranslationChanged: {
                 if (active) {
                     masterWindow.userMoved = true;
-                    masterWindow._animX = startX + translation.x;
-                    masterWindow._animY = startY + translation.y;
+                    masterWindow._animX = masterWindow.keepOnScreen(startX + translation.x, masterWindow._animW, masterWindow.width);
+                    masterWindow._animY = masterWindow.keepOnScreen(startY + translation.y, masterWindow._animH, masterWindow.height);
                 }
             }
         }
@@ -518,6 +571,12 @@ ShellOverlayWindow {
         let gen = masterWindow.switchGeneration;
         masterWindow.targetActive = newWidget;
 
+        if (newWidget.indexOf("p:") === 0) {
+            masterWindow.pluginAnchorName = newWidget;
+            masterWindow.pluginAnchor = PluginManager.popupAnchor;
+            PluginManager.popupAnchor = null;
+        }
+
         let nextMeta = Registry.getSurface(newWidget);
         if (!nextMeta || !nextMeta.preservePosition) {
             masterWindow.userMoved = false;
@@ -562,9 +621,12 @@ ShellOverlayWindow {
             }
         } else {
             evictCacheTimer.stop();
+            if (masterWindow.isClosing && masterWindow.activeWidgetItem) {
+                masterWindow.activeWidgetItem.visible = false;
+            }
             masterWindow.isClosing = false;
             let targetScreen = Compositor.resolveTargetScreen(masterWindow.preferredScreen);
-            if (targetScreen && masterWindow.screen !== targetScreen) {
+            if (targetScreen) {
                 masterWindow.screen = targetScreen;
             }
             executeSwitch(newWidget, arg, gen, 0);
@@ -580,7 +642,7 @@ ShellOverlayWindow {
         }
 
         let targetScreen = Compositor.resolveTargetScreen(masterWindow.preferredScreen);
-        if (targetScreen && masterWindow.screen !== targetScreen) {
+        if (targetScreen) {
             masterWindow.screen = targetScreen;
         }
 

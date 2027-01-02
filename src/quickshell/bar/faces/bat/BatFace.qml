@@ -226,7 +226,7 @@ BarPillFaceBase {
                     id: dummyIconMetrics
                     visible: false
                     text: (!root.isDesktop && root.batStyle === "minimal" && root.isCharging) ? "󱐋" : (root.batIcon ? root.batIcon : "󰁹")
-                    font.family: ThemeBackend.fontFamily
+                    font.family: ThemeBackend.iconFont
                     font.pixelSize: root.isDesktop ? s(root.isCompact ? 15 : 16) : s(root.isCompact ? 12 : 13.5)
                 }
 
@@ -309,7 +309,7 @@ BarPillFaceBase {
                         id: batIconText
                         visible: root.effectiveShowIcon
                         text: (!root.isDesktop && root.batStyle === "minimal" && root.isCharging) ? "󱐋" : root.batIcon
-                        font.family: ThemeBackend.fontFamily
+                        font.family: ThemeBackend.iconFont
                         font.pixelSize: root.isDesktop ? s(root.isCompact ? 15 : 16) : s(root.isCompact ? 12 : 13.5)
                         color: contentRow.festive ? root.festiveInk : (root.isDesktop ? ThemeBackend.red : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0))
                         style: contentRow.festive ? Text.Outline : Text.Normal
@@ -543,7 +543,7 @@ BarPillFaceBase {
                         id: sideBatIconText
                         anchors.centerIn: parent
                         text: (!root.isDesktop && root.batStyle === "minimal" && root.isCharging) ? "󱐋" : root.batIcon
-                        font.family: ThemeBackend.fontFamily
+                        font.family: ThemeBackend.iconFont
                         font.pixelSize: root.isDesktop ? s(root.isCompact ? 15 : 16) : s(root.isCompact ? 12 : 13)
                         readonly property bool festive: root.isChristmasStyle && !root.isDesktop && !batBtnGlass.active
                         color: festive ? root.festiveInk : (root.isDesktop ? ThemeBackend.red : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0))

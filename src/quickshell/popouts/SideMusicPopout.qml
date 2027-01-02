@@ -96,8 +96,7 @@ PanelWindow {
     }
 
     readonly property string artUrl: {
-        if (!targetPlayer) return "";
-        let url = (targetPlayer === MprisController.activePlayer) ? MprisController.artUrl : (targetPlayer.trackArtUrl || "");
+        let url = MprisController.targetArtUrl;
         if (!url) return "";
         return (url.startsWith("file://") || url.startsWith("http")) ? url : "file://" + url;
     }
@@ -452,7 +451,8 @@ PanelWindow {
                     Layout.preferredHeight: sideMusicPopout.s(26)
                     Layout.alignment: Qt.AlignVCenter
                     from: 0.0
-                    to: (targetPlayer && typeof targetPlayer.length === "number" && !isNaN(targetPlayer.length)) ? targetPlayer.length : 100.0
+                    to: targetPlayer ? MprisController.trackLength(targetPlayer) : 100.0
+                    enabled: !MprisController.isLengthUnknown(targetPlayer)
                     value: sideMusicPopout.currentLivePosition
                     playing: sideMusicPopout.isPlaying
                     waveColor: ThemeBackend.mauve
@@ -502,7 +502,7 @@ PanelWindow {
                         Layout.fillWidth: true
                     }
                     Text {
-                        text: sideMusicPopout.formatTime(targetPlayer ? targetPlayer.length : 0)
+                        text: MprisController.formatLength(targetPlayer)
                         color: ThemeBackend.subtext1
                         font.family: ThemeBackend.fontFamily
                         font.bold: true

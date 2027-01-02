@@ -1,6 +1,6 @@
 import { adminLogins, authenticate, bearerToken, requireActive, requireAdmin, requireUser } from "./auth";
 import type { User } from "./auth";
-import { commentPage } from "./comments";
+import { commentPage, RECOUNT_COMMENTS_SQL } from "./comments";
 import type { Env } from "./env";
 import { ApiError, GitHubError } from "./errors";
 import type { Ctx } from "./http";
@@ -45,6 +45,7 @@ export interface PresetRow {
   video_sha256: string | null;
   overlay_url: string | null;
   lock_preview_urls: string | null;
+  plugins: string | null;
   shell_version: string;
   downloads: number;
   likes: number;
@@ -91,6 +92,7 @@ function formatDetail(row: PresetRow, user: User | null, likedByMe: boolean) {
     videoSha256: row.video_sha256 ?? null,
     overlayUrl: row.overlay_url ?? null,
     lockPreviewUrls: row.lock_preview_urls ? (JSON.parse(row.lock_preview_urls) as string[]) : [],
+    plugins: row.plugins ? JSON.parse(row.plugins) : [],
     shellVersion: row.shell_version,
     hidden: !!row.hidden,
     likedByMe,
@@ -494,7 +496,7 @@ export async function setBanned(ctx: Ctx, banned: boolean): Promise<Response> {
     await ctx.env.DB.batch([
       ctx.env.DB.prepare("UPDATE users SET banned = 0 WHERE id = ?").bind(target.id),
       ctx.env.DB.prepare(
-        "UPDATE presets SET comment_version = comment_version + 1, comments = (SELECT COUNT(*) FROM comments c JOIN users u ON u.id = c.user_id WHERE c.preset_id = presets.id AND u.banned = 0) WHERE id IN (SELECT DISTINCT preset_id FROM comments WHERE user_id = ?)",
+        `${RECOUNT_COMMENTS_SQL} WHERE id IN (SELECT DISTINCT preset_id FROM comments WHERE user_id = ?)`,
       ).bind(target.id),
       bumpCountsVersionStatement(ctx.env),
     ]);
@@ -504,7 +506,7 @@ export async function setBanned(ctx: Ctx, banned: boolean): Promise<Response> {
     ctx.env.DB.prepare("UPDATE users SET banned = 1 WHERE id = ?").bind(target.id),
     ctx.env.DB.prepare("UPDATE presets SET hidden = 1 WHERE author_id = ?").bind(target.id),
     ctx.env.DB.prepare(
-      "UPDATE presets SET comment_version = comment_version + 1, comments = (SELECT COUNT(*) FROM comments c JOIN users u ON u.id = c.user_id WHERE c.preset_id = presets.id AND u.banned = 0) WHERE id IN (SELECT DISTINCT preset_id FROM comments WHERE user_id = ?)",
+      `${RECOUNT_COMMENTS_SQL} WHERE id IN (SELECT DISTINCT preset_id FROM comments WHERE user_id = ?)`,
     ).bind(target.id),
     bumpListVersionStatement(ctx.env),
     bumpCountsVersionStatement(ctx.env),

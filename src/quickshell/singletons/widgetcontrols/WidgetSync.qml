@@ -4,6 +4,8 @@ import QtQuick
 QtObject {
     id: root
 
+    property var placed: ({})
+
     signal geometryChanged(string monitor, string widgetId, real x, real y, real w, real h, real opacity, real rotation)
     signal positionChanged(string monitor, string widgetId, real x, real y)
     signal opacityChanged(string monitor, string widgetId, real opacity)

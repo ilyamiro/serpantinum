@@ -237,5 +237,25 @@ Rectangle {
                 }
             }
         }
+
+        Repeater {
+            model: pluginSliders.ready
+
+            SystemPanelPluginSlider {
+                required property var modelData
+                required property int index
+
+                panel: slidersBox.panel
+                entry: modelData.entry
+                source: modelData.item
+                seed: index
+            }
+        }
+    }
+
+    PluginParts {
+        id: pluginSliders
+        place: "system.slider"
+        shown: slidersBox.panel.visible
     }
 }

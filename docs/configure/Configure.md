@@ -52,6 +52,8 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `general.language` | `string` | `"en"` | Interface language code (`en`, `fr`, `ua`, `ru`, `de`, `es`, `it`, `hy`, `vi`, `ko`, `pt`, `az`, `ar`, `ja`, `zh`, `zh_tw`, `pl`, `tr`, `id`, `nl`, `fa`, `hi`, `bg`). |
 | `general.avatarPath` | `string` | `""` | Absolute path to custom profile picture. |
 | `general.quickactions` | `boolean` | `true` | Enables the floating quick-actions overlay. |
+| `general.quickactionsFreeFullscreenEdges` | `boolean` | `false` | Turns off the quick-actions edge triggers on a screen while a window is fullscreen there. |
+| `general.settingsSeparateWindow` | `boolean` | `false` | Opens settings as a regular resizable window instead of a panel inside the shell. |
 | `general.muteSfx` | `boolean` | `false` | Mutes all sound effects. |
 | `general.autoUpdate` | `boolean` | `true` | Downloads new releases in the background and installs them on shell restart (script installs only). When off, the shell only notifies you, and `serpantinum update` installs the release. |
 | `general.sfxVolume` | `number` | `100` | UI sound effects volume level (`0` to `100`). |
@@ -73,6 +75,7 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `theme.apps` | `string[]` | `["cava", "gtk", "kitty", "qt"]` | Apps recolored with the shell palette. See [App theming](./AppTheming.md). |
 | `theme.colors` | `object` | `{}` | Custom hex color overrides for palette roles (`base`, `surface0`, `surface1`, `surface2`, `text`, `mauve`, `blue`, `sapphire`, `green`, `peach`, `red`, `crust`, `mantle`). |
 | `wallpaperDir` | `string` | `"~/Pictures/Wallpapers"` | Directory scanned for desktop wallpapers in the wallpaper selector. |
+| `screenshotSubfolder` | `string` | `""` | `date` pattern (e.g. `"%Y-%m"`) for dated folders inside the screenshot directory. Empty turns it off. |
 
 ### Display
 
@@ -89,6 +92,7 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `widgets.hideBarInRedactor` | `boolean` | `true` | Automatically hides the status bar while the desktop widget redactor is open. |
+| `widgets.editorStyle` | `string` | `"sidebar"` | Look of the desktop widget redactor: `"sidebar"` or `"classic"` (toolbar at the bottom). |
 
 ### Bar
 
@@ -146,6 +150,7 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `bar.micShowIcon` | `boolean` | `true` | Displays microphone icon. |
 | `bar.micShowPercent` | `boolean` | `true` | Displays numeric microphone volume percentage. |
 | `bar.micLineThickness` | `number` | `2` | Ring line thickness for the `"circle"` and `"wave"` styles (`1` to `5`). |
+| `bar.privacyStyle` | `string` | `"icon"` | Privacy indicator (camera and microphone in use) visual style: `"icon"`, `"button"`, or `"pill"`. |
 | `bar.kbStyle` | `string` | `"button"` | Keyboard layout module visual style: `"button"`, `"text"`, or `"christmas"`. |
 | `bar.kbShowIcon` | `boolean` | `true` | Displays keyboard glyph. |
 | `bar.mediaInfoMode` | `string` | `"duration"` | Secondary line of the media module: `"duration"` or `"author"` (top and bottom bars). |

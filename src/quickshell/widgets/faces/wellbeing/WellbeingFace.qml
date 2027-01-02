@@ -114,7 +114,7 @@ Item {
 
     function openWellbeing() {
         if (root.previewMode) return;
-        ShellRouter.toggle("settings", "wellbeing");
+        ShellRouter.toggle("settings", "wellbeing", root.QsWindow.window.screen);
     }
 
     Rectangle {
@@ -525,7 +525,7 @@ Item {
                                             let s = Math.max(16, Math.ceil((root.u(26) * (Screen.devicePixelRatio || 1)) / 16) * 16);
                                             return Qt.size(s, s);
                                         }
-                                        visible: !!(appChip.entry && appChip.entry.icon !== "") && status === Image.Ready && !AppMatcher.iconMissing(source)
+                                        visible: !!(appChip.entry && appChip.entry.icon !== "") && status === Image.Ready && !AppMatcher.iconMissing(chipIcon)
                                         source: AppMatcher.iconSource((appChip.entry && appChip.entry.icon) ? appChip.entry.icon : "")
                                     }
 

@@ -179,6 +179,7 @@ BarPillFaceBase {
 
     Text {
         visible: root.showName
+        textFormat: Text.PlainText
         text: root.isVertical ? (root.btDevice.length > 6 ? (root.btDevice.substring(0, 5) + "…") : root.btDevice) : root.btDevice
         font.family: ThemeBackend.fontFamily
         font.pixelSize: root.isVertical ? s(root.isCompact ? 9 : 10) : s(root.isCompact ? 11 : 12)

@@ -89,6 +89,11 @@ Item {
         return true;
     }
 
+    function loadingFaces(item) {
+        if (item.sourceComponent !== undefined && item.status === Loader.Loading) return true;
+        return Array.from(item.children).some(stage.loadingFaces);
+    }
+
     function capture(dir, id, width, height, onDone) {
         if (width <= 0 || height <= 0) {
             if (onDone) onDone([], false);
@@ -194,7 +199,7 @@ Item {
                 && stage.subtreeReady(panelContent);
             if (ready) stage.settledFrames++;
             else stage.settledFrames = 0;
-            if (stage.settledFrames >= 3 || stage.waitedMs >= 1500) {
+            if (stage.settledFrames >= 3 || (stage.waitedMs >= 1500 && !stage.loadingFaces(screenContent) && !stage.loadingFaces(panelContent))) {
                 stage.beginGrabs();
             }
         }

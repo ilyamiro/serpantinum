@@ -7,6 +7,7 @@ CompositorStateBase {
     id: root
 
     property var windows: []
+    property string focusedOutput: ""
     signal windowsUpdated()
 
     property string keyboardLayout: ""
@@ -21,7 +22,10 @@ CompositorStateBase {
 
     onCoreState: json => {
         let state = JSON.parse(json);
-        root.applyWorkspaces(state.workspaces);
+        let ws = state.workspaces || {};
+        root.applyWorkspaces(ws);
+        let focused = ws.focusedOutput || "";
+        if (root.focusedOutput !== focused) root.focusedOutput = focused;
         if (root.assign("windows", Array.isArray(state.windows) ? state.windows : [])) root.windowsUpdated();
         if (state.keyboard) {
             if (root.keyboardLayout !== state.keyboard.layout) root.keyboardLayout = state.keyboard.layout;

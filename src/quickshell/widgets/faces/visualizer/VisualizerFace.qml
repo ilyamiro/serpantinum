@@ -10,6 +10,7 @@ Item {
     anchors.fill: parent
 
     property bool previewMode: false
+    property bool previewDemo: false
 
     readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
@@ -37,7 +38,8 @@ Item {
     Visualizer {
         id: vis
         anchors.fill: parent
-        active: spectrumGate.active
+        active: spectrumGate.active || root.previewDemo
+        previewDemo: root.previewDemo
         count: root.activeBars
         spacing: root.barSpacing
         maxLength: height * 0.96

@@ -40,14 +40,13 @@ SettingsRow {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
                 implicitHeight: tileCol.implicitHeight + row.rootObj.s(16)
-                radius: ThemeBackend.borderRadius
+                radius: ThemeBackend.borderRadius + (tile.selected ? 0.8 * Math.min(8, ThemeBackend.borderRadius) : 0)
+                Behavior on radius { NumberAnimation { duration: 400; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.42, 1.67, 0.21, 0.9, 1, 1] } }
                 color: tileMouse.pressed
                     ? Qt.darker(ThemeBackend.surface0, 1.15)
                     : (tile.selected
                         ? (tile.hovered ? Qt.lighter(ThemeBackend.surface0, 1.30) : Qt.lighter(ThemeBackend.surface0, 1.24))
                         : (tile.hovered ? Qt.lighter(ThemeBackend.surface0, 1.10) : ThemeBackend.surface0))
-                border.width: tile.selected ? row.rootObj.s(2) : 0
-                border.color: ThemeBackend.mauve
                 Behavior on color { ColorAnimation { duration: 150 } }
                 scale: tileMouse.pressed ? 0.985 : (tile.hovered ? 1.015 : 1.0)
                 Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }

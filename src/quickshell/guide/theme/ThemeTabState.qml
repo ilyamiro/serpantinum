@@ -449,7 +449,7 @@ GuideTab {
             }
 
             if (targetPath !== "") {
-                themeTabRoot.currentPreviewLoader = dynamicFontLoaderComp.createObject(themeTabRoot, { source: "file://" + targetPath });
+                themeTabRoot.currentPreviewLoader = dynamicFontLoaderComp.createObject(themeTabRoot, { source: Caching.fileUrl(targetPath) });
             }
 
             if (fontPickerLoader.item) fontPickerLoader.item.close();

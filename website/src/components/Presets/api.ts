@@ -35,6 +35,12 @@ export function rememberLike(id: string, liked: boolean): void {
   else likedIds.delete(id);
 }
 
+export function rememberBookmark(id: string, bookmarked: boolean): void {
+  if (!cachedSession) return;
+  const others = (cachedSession.me.bookmarks ?? []).filter((entry) => entry !== id);
+  cachedSession.me = {...cachedSession.me, bookmarks: bookmarked ? [...others, id] : others};
+}
+
 export function personalizeDetail(detail: PresetDetail, me: Me | null): PresetDetail {
   if (!me || !likedIds) return detail;
   const likedByMe = likedIds.has(detail.id);
@@ -140,6 +146,7 @@ export interface PresetDetail extends PresetSummary {
   videoUrl?: string | null;
   overlayUrl?: string | null;
   lockPreviewUrls?: string[];
+  plugins?: {id: string; name: string}[];
   shellVersion: string;
   hidden?: boolean;
   likedByMe: boolean;
@@ -152,6 +159,7 @@ export interface Me {
   isAdmin: boolean;
   banned: boolean;
   liked?: string[];
+  bookmarks?: string[];
   quota: {
     live: number;
     maxLive: number;
@@ -198,8 +206,9 @@ const ERROR_TEXT: Record<string, string> = {
   not_found: 'This preset was not found. It may have been removed.',
   rate_limited: 'Too many requests. Wait a moment and try again.',
   invalid_comment: 'Comments must be 1 to 200 characters long.',
-  comment_cooldown: 'You are commenting too often. Wait a minute and try again.',
-  comment_limit: 'You have reached the comment limit for this preset or for today.',
+  comment_cooldown: 'You are commenting too often. Wait a moment and try again.',
+  comment_gone: 'The comment you are replying to was deleted.',
+  comment_limit: 'You have reached the comment limit for this page or for today.',
   github_failed: 'Storing the preset failed. Try again in a few minutes.',
   network: 'Could not reach the preset server. Check your connection and try again.',
 };

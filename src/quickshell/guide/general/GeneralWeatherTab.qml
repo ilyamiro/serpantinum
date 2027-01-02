@@ -4,6 +4,7 @@ import "../"
 import "../../"
 import "../../reusables"
 import "../../reusables/guide"
+import "../plugins"
 
 GuideTab {
     id: weatherTabRoot
@@ -354,5 +355,7 @@ GuideTab {
                     }
                 }
             }
+
+            PluginCards { page: "weather"; tab: weatherTabRoot }
         }
     }

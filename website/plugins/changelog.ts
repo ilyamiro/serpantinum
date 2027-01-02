@@ -146,7 +146,7 @@ interface LoadedPackage {
   releases: ChangelogRelease[];
 }
 
-export default function changelogPlugin(context: LoadContext): Plugin<LoadedPackage[]> {
+export default function changelogPlugin(context: LoadContext): Plugin {
   const repoDir = path.resolve(context.siteDir, '..');
   const changelogPath = path.join(repoDir, 'CHANGELOG.md');
   const cacheDir = path.join(context.siteDir, 'node_modules', '.cache', 'serpantinum-changelog');
@@ -165,9 +165,10 @@ export default function changelogPlugin(context: LoadContext): Plugin<LoadedPack
       return loaded.filter((entry): entry is LoadedPackage => entry !== null);
     },
     async contentLoaded({content, actions}) {
-      const packages = content.map((entry) => entry.source);
+      const loaded = content as LoadedPackage[];
+      const packages = loaded.map((entry) => entry.source);
       const packagesData = await actions.createData('changelog-packages.json', JSON.stringify(packages));
-      for (const {source, releases} of content) {
+      for (const {source, releases} of loaded) {
         const releasesData = await actions.createData(`changelog-${source.id}.json`, JSON.stringify(releases));
         const packageData = await actions.createData(`changelog-${source.id}-package.json`, JSON.stringify(source));
         actions.addRoute({

@@ -67,7 +67,7 @@ Item {
             visible: opacity > 0 && source !== ""
             opacity: preview.tab.customBackgroundActive ? 0.0 : 1.0
             Behavior on opacity { NumberAnimation { duration: 250 } }
-            source: (opacity > 0 || !preview.tab.customBackgroundActive) && preview.wallpaperPath !== "" && !preview.wallpaperIsVideo ? "file://" + preview.wallpaperPath : ""
+            source: (opacity > 0 || !preview.tab.customBackgroundActive) && preview.wallpaperPath !== "" && !preview.wallpaperIsVideo ? Caching.fileUrl(preview.wallpaperPath) : ""
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             smooth: true
@@ -79,7 +79,7 @@ Item {
             visible: opacity > 0 && source !== ""
             opacity: preview.tab.customBackgroundActive && !preview.customVideo ? 1.0 : 0.0
             Behavior on opacity { NumberAnimation { duration: 250 } }
-            source: (opacity > 0 || (preview.tab.customBackgroundActive && !preview.customVideo)) && preview.customPath !== "" && !preview.tab.isVideoPath(preview.customPath) ? "file://" + preview.customPath : ""
+            source: (opacity > 0 || (preview.tab.customBackgroundActive && !preview.customVideo)) && preview.customPath !== "" && !preview.tab.isVideoPath(preview.customPath) ? Caching.fileUrl(preview.customPath) : ""
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             smooth: true

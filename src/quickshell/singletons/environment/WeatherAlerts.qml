@@ -66,7 +66,7 @@ Item {
         let fb = (root.fallbacks[kind] && root.fallbacks[kind][leaf]) ? root.fallbacks[kind][leaf] : key;
         let text = I18n.t(key, fb);
         for (let k in args) {
-            text = text.replace(new RegExp("\\{" + k + "\\}", "g"), args[k]);
+            text = text.replace(new RegExp("\\{" + k + "\\}", "g"), () => args[k]);
         }
         return text;
     }

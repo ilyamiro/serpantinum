@@ -1,7 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../reusables"
+import "../../"
 import "general"
+import "../plugins"
 
 BarGeneralState {
     id: barTabRoot
@@ -22,12 +24,26 @@ BarGeneralState {
         onMovementStarted: barTabRoot.clearPendingGroup()
         onBackgroundClicked: barTabRoot.clearPendingGroup()
 
-        BarPlacementSection { id: placementSection; tab: barTabRoot }
+        SettingsSection {
+            title: I18n.t("guide.sections.placement", "Size and position")
 
-        BarStyleSection { tab: barTabRoot }
+            BarPlacementSection { id: placementSection; tab: barTabRoot }
+        }
 
-        BarAutohideSection { tab: barTabRoot }
+        SettingsSection {
+            title: I18n.t("guide.sections.style", "Style")
 
-        BarLayoutEditor { tab: barTabRoot }
+            BarStyleSection { tab: barTabRoot }
+
+            BarAutohideSection { tab: barTabRoot }
+        }
+
+        SettingsSection {
+            title: I18n.t("guide.sections.modules", "Modules on the bar")
+
+            BarLayoutEditor { tab: barTabRoot }
+        }
+
+        PluginCards { page: "bar"; tab: barTabRoot }
     }
 }

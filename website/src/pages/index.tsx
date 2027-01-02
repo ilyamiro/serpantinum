@@ -139,6 +139,30 @@ function HomepageHeader() {
             Get started
           </Link>
         </div>
+        <Link className={styles.pluginsBanner} to="/marketplace">
+          <span className={styles.pluginsCat} aria-hidden="true">
+            <img src="/img/bongo-cat/left.svg" alt="" />
+            <img src="/img/bongo-cat/right.svg" alt="" />
+          </span>
+          <span className={styles.pluginsBadge}>NEW</span>
+          Plugins are here
+          <span className={styles.pluginsSummary}>Games, widgets and more, made by the community</span>
+          <span className={styles.pluginsAction}>
+            Browse
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
+        </Link>
         <p className={styles.heroNote}>
           Stuck or have a question? Read the <Link to="/faq">FAQ</Link>.
         </p>

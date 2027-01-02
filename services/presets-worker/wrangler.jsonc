@@ -10,13 +10,15 @@
   ],
   "ratelimits": [
     { "name": "COMMENT_LIMITER", "namespace_id": "1001", "simple": { "limit": 1, "period": 60 } },
-    { "name": "EXPLORE_LIMITER", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
+    { "name": "EXPLORE_LIMITER", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } },
+    { "name": "REPLY_LIMITER", "namespace_id": "1003", "simple": { "limit": 1, "period": 10 } }
   ],
   "triggers": { "crons": ["0 * * * *"] },
   "vars": {
     "ENVIRONMENT": "production",
     "GITHUB_REPO": "ilyamiro/serpantinum-presets",
     "GITHUB_BRANCH": "main",
+    "PLUGIN_REGISTRY": "https://raw.githubusercontent.com/ilyamiro/serpantinum-plugins/HEAD/registry.json",
     "ADMIN_LOGINS": "ilyamiro",
     "ALLOWED_ORIGINS": "https://serpantinum.dev"
   },
@@ -27,6 +29,7 @@
         "ENVIRONMENT": "dev",
         "GITHUB_REPO": "ilyamiro/serpantinum-presets",
         "GITHUB_BRANCH": "main",
+        "PLUGIN_REGISTRY": "https://raw.githubusercontent.com/ilyamiro/serpantinum-plugins/HEAD/registry.json",
         "ADMIN_LOGINS": "admin",
         "ALLOWED_ORIGINS": "https://serpantinum.dev,http://localhost:3000"
       },
@@ -35,7 +38,8 @@
       ],
       "ratelimits": [
         { "name": "COMMENT_LIMITER", "namespace_id": "1001", "simple": { "limit": 1, "period": 60 } },
-        { "name": "EXPLORE_LIMITER", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
+        { "name": "EXPLORE_LIMITER", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } },
+        { "name": "REPLY_LIMITER", "namespace_id": "1003", "simple": { "limit": 1, "period": 10 } }
       ],
       "kv_namespaces": [
         { "binding": "DEV_FILES", "id": "local-dev-files" }

@@ -68,6 +68,7 @@ Loader {
         if (loader.controlType === "segmented") return segmentedEditor;
         if (loader.controlType === "toggle") return toggleEditor;
         if (loader.controlType === "dropdown") return dropdownEditor;
+        if (loader.controlType === "swatches") return swatchesEditor;
         if (loader.controlType === "text") return textEditor;
         if (loader.controlType === "font") return fontEditor;
         return actionButtonEditor;
@@ -102,6 +103,17 @@ Loader {
     onSettingChanged: syncControl()
     onRevisionChanged: syncControl()
 
+    component SettingLabel: Text {
+        anchors.verticalCenter: parent.verticalCenter
+        rightPadding: text !== "" ? Scaler.s(8) : 0
+        text: (loader.setting && loader.setting.label) ? loader.setting.label : ""
+        textFormat: Text.PlainText
+        font.family: ThemeBackend.fontFamily
+        font.pixelSize: Scaler.s(11)
+        font.bold: true
+        color: ThemeBackend.text
+    }
+
     Component {
         id: actionButtonEditor
         IconButton {
@@ -123,8 +135,10 @@ Loader {
         id: numberEditor
         Item {
             id: numRoot
-            implicitWidth: numSel.implicitWidth
+            implicitWidth: numLabel.width + numSel.implicitWidth
             implicitHeight: numSel.implicitHeight
+
+            SettingLabel { id: numLabel }
 
             function syncFromTarget() {
                 let raw = loader.readValue();
@@ -136,7 +150,8 @@ Loader {
 
             NumberSelector {
                 id: numSel
-                anchors.centerIn: parent
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
                 implicitWidth: Scaler.s((loader.setting && loader.setting.width) ? loader.setting.width : 120)
                 implicitHeight: Scaler.s((loader.setting && loader.setting.height) ? loader.setting.height : 32)
                 from: (loader.setting && loader.setting.min !== undefined) ? loader.setting.min : 0
@@ -256,6 +271,7 @@ Loader {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: (loader.setting && loader.setting.label) ? loader.setting.label : ""
+                    textFormat: Text.PlainText
                     font.family: ThemeBackend.fontFamily
                     font.pixelSize: Scaler.s(11)
                     font.bold: true
@@ -287,7 +303,7 @@ Loader {
             readonly property string suffix: (loader.setting && loader.setting.suffix) ? loader.setting.suffix : ""
             readonly property bool matchNearest: !!(loader.setting && loader.setting.matchNearest)
 
-            implicitWidth: Scaler.s((loader.setting && loader.setting.width) ? loader.setting.width : 120)
+            implicitWidth: ddLabel.width + Scaler.s((loader.setting && loader.setting.width) ? loader.setting.width : 120)
             implicitHeight: Scaler.s((loader.setting && loader.setting.height) ? loader.setting.height : 34)
 
             function optionValue(opt) {
@@ -327,9 +343,12 @@ Loader {
 
             Component.onCompleted: syncFromTarget()
 
+            SettingLabel { id: ddLabel }
+
             Dropdown {
                 id: ddCtrl
                 anchors.fill: parent
+                anchors.leftMargin: ddLabel.width
                 options: ddRoot.entries.map(o => ddRoot.optionLabel(o))
                 fuzzySearch: false
                 accentColor: ThemeBackend.mauve
@@ -346,6 +365,48 @@ Loader {
                     let val = ddRoot.optionValue(ddRoot.entries[index]);
                     if (loader.readValue() === val) return;
                     loader.writeValue(val);
+                }
+            }
+        }
+    }
+
+    Component {
+        id: swatchesEditor
+        Item {
+            id: swatchesRoot
+            implicitWidth: swatchesCtrl.width + Scaler.s(12)
+            implicitHeight: Scaler.s(34)
+
+            function syncFromTarget() {
+                swatchesCtrl.value = String(loader.readValue() ?? "");
+            }
+
+            Component.onCompleted: syncFromTarget()
+
+            Rectangle {
+                anchors.fill: parent
+                radius: ThemeBackend.borderRadius
+                color: swatchesGlass.active ? "transparent" : ThemeBackend.surface0
+
+                GlassFill {
+                    id: swatchesGlass
+                    anchors.fill: parent
+                    radius: parent.radius
+                    tintColor: ThemeBackend.surface0
+                    tintAmount: 0.3
+                }
+            }
+
+            AccentSelector {
+                id: swatchesCtrl
+                anchors.centerIn: parent
+                width: singleRowWidth
+                scaleFunc: (v) => Scaler.s(v * 0.85)
+                cornerRadius: ThemeBackend.borderRadius * 0.85
+                names: loader.setting ? loader.toList(loader.setting.options).map(o => o.value) : []
+                onSelected: (v) => {
+                    loader.writeValue(v);
+                    swatchesCtrl.value = v;
                 }
             }
         }

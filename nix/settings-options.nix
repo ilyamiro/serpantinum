@@ -25,6 +25,8 @@ let
     weatherInterval = mkOpt types.ints.positive "Minutes between weather refreshes.";
     weatherUnit = mkOpt (types.enum [ "metric" "imperial" "standard" ]) "Units for weather display.";
     quickactions = mkOpt types.bool "Show the quick actions panel.";
+    quickactionsFreeFullscreenEdges = mkOpt types.bool "Turn off the quick actions edge triggers while a window is fullscreen.";
+    settingsSeparateWindow = mkOpt types.bool "Open settings as a regular window instead of a panel inside the shell.";
     autoUpdate = mkOpt types.bool "Download updates in the background and install them when the shell restarts.";
     location = mkOption {
       type = freeform {
@@ -78,6 +80,7 @@ let
     micShowIcon = mkOpt types.bool "Show the microphone icon.";
     micShowPercent = mkOpt types.bool "Show the microphone volume percentage.";
     micLineThickness = mkOpt (types.numbers.between 1 5) "Line thickness of the microphone ring (circle and wave styles).";
+    privacyStyle = mkOpt (types.enum [ "icon" "button" "pill" ]) "Privacy indicator module display style.";
     kbStyle = mkOpt (types.enum [ "button" "text" "christmas" ]) "Keyboard layout module display style.";
     kbShowIcon = mkOpt types.bool "Show the keyboard layout icon.";
     mediaInfoMode = mkOpt (types.enum [ "duration" "author" ]) "Secondary line of the media module: song duration or author.";
@@ -167,6 +170,7 @@ let
 
   widgetsSubmodule = freeform {
     hideBarInRedactor = mkOpt types.bool "Automatically hide the bar when editing widgets in redactor mode.";
+    editorStyle = mkOpt (types.enum [ "sidebar" "classic" ]) "Look of the desktop widget redactor.";
   };
 
   themeSubmodule = freeform {
@@ -264,6 +268,9 @@ in
     inputs = mkOption { type = inputsSubmodule; default = { }; };
     notifications = mkOption { type = notificationsSubmodule; default = { }; };
     display = mkOption { type = displaySubmodule; default = { }; };
+    screenshotSubfolder = mkOpt types.str ''
+      date(1) pattern, e.g. "%Y-%m", for dated folders inside the screenshot directory.
+    '';
     wallpaperDir = mkOpt types.str ''
       Directory Serpantinum reads wallpapers from.
     '';

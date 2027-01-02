@@ -104,6 +104,7 @@ HostedPanel {
             (t === "bt" && popupWindowRoot.btPresent) ||
             (t === "eth" && popupWindowRoot.ethPresent);
         if (!present) return;
+        popupWindowRoot.pluginTab = "";
         popupWindowRoot.tabRequested = true;
         if (popupWindowRoot.activeMode === t) popupWindowRoot.writeModeFile(t);
         else popupWindowRoot.activeMode = t;
@@ -529,10 +530,12 @@ HostedPanel {
             if (popupWindowRoot.ethPresent) modes.push("eth");
             if (popupWindowRoot.wifiPresent) modes.push("wifi");
             if (popupWindowRoot.btPresent) modes.push("bt");
-            if (modes.length > 1) {
-                let idx = modes.indexOf(popupWindowRoot.activeMode);
-                let nextMode = modes[(idx + 1) % modes.length];
-                if (nextMode && popupWindowRoot.activeMode !== nextMode) {
+            let tabs = modes.concat(popupWindowRoot.pluginTabs.map(tab => tab.key));
+            if (tabs.length > 0) {
+                let idx = tabs.indexOf(popupWindowRoot.pluginTab || popupWindowRoot.activeMode);
+                let nextMode = tabs[(idx + 1) % tabs.length];
+                popupWindowRoot.pluginTab = modes.indexOf(nextMode) < 0 ? nextMode : "";
+                if (popupWindowRoot.pluginTab === "" && popupWindowRoot.activeMode !== nextMode) {
                     popupWindowRoot.powerAnimAllowed = false;
                     powerAnimBlocker.restart();
                     popupWindowRoot.activeMode = nextMode;
@@ -569,6 +572,69 @@ HostedPanel {
                 popupWindowRoot.validateActiveMode();
             }
         }
+    }
+
+    property string pluginTab: ""
+    readonly property var pluginTabs: PluginManager.additionsFor("network.tab")
+    onPluginTabsChanged: if (!pluginTabs.some(tab => tab.key === pluginTab)) pluginTab = ""
+
+    PluginParts {
+        id: pluginInfo
+        place: "network.info"
+        shown: popupWindowRoot.visible && popupWindowRoot.pluginTab === "" && popupWindowRoot.currentConn && popupWindowRoot.showInfoView
+        onReadyChanged: Qt.callLater(popupWindowRoot.refreshPluginNodes)
+    }
+
+    Instantiator {
+        model: pluginInfo.ready
+
+        Connections {
+            required property var modelData
+            target: modelData.item
+            function onNodesChanged() { Qt.callLater(popupWindowRoot.refreshPluginNodes); }
+        }
+    }
+
+    function refreshPluginNodes() {
+        if (popupWindowRoot.currentConn) popupWindowRoot.updateInfoNodes();
+    }
+
+    function pluginNodes(list) {
+        let mode = popupWindowRoot.activeMode === "eth" ? "ethernet" : (popupWindowRoot.activeMode === "bt" ? "bluetooth" : "wifi");
+        let connections = list.map(c => ({
+            "name": c.name || c.ssid || c.id || "",
+            "mac": c.mac || "",
+            "ip": c.ip || "",
+            "security": c.security || "",
+            "signal": Number(c.signal) || 0,
+            "frequency": c.freq || "",
+            "battery": Number(c.battery) || 0
+        }));
+        let nodes = [];
+        let shown = {};
+        for (let part of pluginInfo.ready) {
+            let info = part.item;
+            info.mode = mode;
+            if (!popupWindowRoot.deepEqual(info.connections, connections)) info.connections = connections;
+            for (let node of Array.from(info.nodes || []).filter(n => n && n.id && n.text)) {
+                let id = part.entry.key + "|" + node.id;
+                if (nodes.some(n => n.id === id)) continue;
+                let target = node.connection || 0;
+                shown[target] = (shown[target] || 0) + 1;
+                if (!list[target] || shown[target] > 3) continue;
+                let command = node.copy ? "COPY:" + node.copy : (node.open ? "OPEN:" + node.open : (node.clickable ? "PLUGIN:" + id : ""));
+                let owner = list[target];
+                let core = popupWindowRoot.currentCores.findIndex(c => c && owner.mac && c.mac === owner.mac);
+                nodes.push({ id: id, name: String(node.text), icon: node.icon || part.entry.icon, action: "", isInfoNode: true, isActionable: command !== "", cmdStr: command, parentIndex: Math.max(0, core) });
+            }
+        }
+        return nodes;
+    }
+
+    function pluginNodeClicked(id) {
+        let split = id.indexOf("|");
+        let part = pluginInfo.ready.find(p => p.entry.key === id.substring(0, split));
+        if (part) part.item.clicked(id.substring(split + 1));
     }
 
     property bool isValidatingMode: false
@@ -747,9 +813,22 @@ HostedPanel {
         case WifiSecurityType.WpaEap: return "WPA Enterprise";
         case WifiSecurityType.Wpa2Eap: return "WPA2 Enterprise";
         case WifiSecurityType.Wpa3SuiteB192: return "WPA3 Enterprise";
-        case WifiSecurityType.Leap: return "Enterprise";
+        case WifiSecurityType.Leap: return "LEAP";
         default: return "Secure";
         }
+    }
+
+    function wifiSecurityText(label) {
+        if (!label || label === "Open") return I18n.t("network.status.open", "Open");
+        if (label === "Secure") return I18n.t("network.status.secured", "Secured");
+        if (label.endsWith(" Enterprise")) return I18n.t("network.status.enterprise", { protocol: label.split(" ")[0] });
+        return label;
+    }
+
+    function btProfileText(profile) {
+        if (profile === "Connected") return I18n.t("network.status.connected", "Connected");
+        if (profile === "Headset (HFP)") return I18n.t("network.status.headset", "Headset (HFP)");
+        return profile;
     }
 
     property int activeConnectId: 0
@@ -922,6 +1001,12 @@ HostedPanel {
             for (let i = 0; i < src.count; i++) arr.push(src.get(i));
         }
         popupWindowRoot.syncModel(orbitDisplayModel, arr);
+    }
+
+    function keepBest(list, savedAction) {
+        if (list.length < 30) return list;
+        let best = list.slice().sort((a, b) => (b.action === savedAction) - (a.action === savedAction) || (b.signal || 0) - (a.signal || 0)).slice(0, 29);
+        return list.filter(node => best.includes(node));
     }
 
     function syncModel(listModel, dataArray) {
@@ -1101,19 +1186,20 @@ HostedPanel {
                 } else if (popupWindowRoot.activeMode === "wifi") {
                     let sigValue = obj.signal !== undefined ? obj.signal + "%" : (I18n.t("network.status.calculating") || "Calculating...");
                     nodes.push({ id: "sig_" + i, name: sigValue, icon: obj.icon || "󰤨", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
-                    nodes.push({ id: "sec_" + i, name: obj.security || I18n.t("network.status.open") || "Open", icon: "󰦝", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
+                    nodes.push({ id: "sec_" + i, name: popupWindowRoot.wifiSecurityText(obj.security), icon: "󰦝", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
                     if (obj.ip) nodes.push({ id: "ip_" + i, name: obj.ip, icon: "󰩟", action: "", isInfoNode: true, isActionable: true, cmdStr: "COPY:" + obj.ip, parentIndex: cIndex });
                     if (obj.freq) nodes.push({ id: "freq_" + i, name: obj.freq, icon: "󰖧", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
                     if (popupWindowRoot.connectivityState === "portal") nodes.push({ id: "action_portal", name: I18n.t("network.actions.sign_in") || "Sign in", icon: "󰖟", action: "", isInfoNode: true, isActionable: true, cmdStr: "OPEN:" + popupWindowRoot.portalProbeUrl, parentIndex: cIndex });
                 } else if (obj.mac) {
-                    nodes.push({ id: "bat_" + obj.mac, name: (obj.battery || "0") + "%", icon: "󰥉", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
+                    if (obj.battery) nodes.push({ id: "bat_" + obj.mac, name: obj.battery + "%", icon: "󰥉", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
                     if (obj.profile) {
-                        nodes.push({ id: "prof_" + obj.mac, name: obj.profile, icon: (obj.profile === "Hi-Fi (A2DP)" ? "󰓃" : "󰋎"), action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
+                        nodes.push({ id: "prof_" + obj.mac, name: popupWindowRoot.btProfileText(obj.profile), icon: (obj.profile === "Hi-Fi (A2DP)" ? "󰓃" : "󰋎"), action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
                     }
                     nodes.push({ id: "mac_" + obj.mac, name: obj.mac || I18n.t("network.status.unknown") || "Unknown", icon: "󰒋", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
                     nodes.push({ id: "forget_" + obj.mac, name: I18n.t("network.actions.unpair") || "Unpair", icon: "󰆴", action: "", isInfoNode: true, isActionable: true, cmdStr: "BT_FORGET_" + obj.mac, parentIndex: cIndex });
                 }
             }
+            nodes = nodes.concat(popupWindowRoot.pluginNodes(cList));
             if (popupWindowRoot.activeMode !== "eth") {
                 nodes.push({ id: "action_scan", name: I18n.t("network.actions.scan") || "Scan", icon: "󰍉", action: "", isInfoNode: true, isActionable: true, cmdStr: "TOGGLE_VIEW", parentIndex: -1 });
             }
@@ -1251,6 +1337,7 @@ HostedPanel {
 
         newNetworks.sort((a, b) => (a && b && a.id && b.id) ? a.id.localeCompare(b.id) : 0);
 
+        newNetworks = popupWindowRoot.keepBest(newNetworks, "");
         if (isNowWifiConn && popupWindowRoot.activeMode === "wifi") {
             newNetworks.push({ id: "action_settings", ssid: I18n.t("network.status.current_device") || "Current Device", mac: "", name: I18n.t("network.status.current_device") || "Current Device", icon: "󰒓", action: "", isInfoNode: false, isActionable: true, cmdStr: "TOGGLE_VIEW", parentIndex: -1 });
         }
@@ -1351,7 +1438,7 @@ HostedPanel {
             let name = hasName ? deviceName : (alias !== "" ? alias : mac);
 
             let connected = d.connected;
-            let battery = d.batteryAvailable ? Math.round(d.battery * 100) : 0;
+            let battery = d.batteryAvailable ? String(Math.round(d.battery * 100)) : "";
             let iconType = d.icon || "";
 
             let icon = "";
@@ -1370,7 +1457,7 @@ HostedPanel {
                     name: name,
                     mac: mac,
                     icon: icon,
-                    battery: battery.toString(),
+                    battery: battery,
                     profile: popupWindowRoot.btAudioProfiles[mac.toLowerCase()] || "Connected"
                 });
             } else {
@@ -1396,6 +1483,7 @@ HostedPanel {
 
         newDevices.sort((a, b) => (a && b && a.id && b.id) ? a.id.localeCompare(b.id) : 0);
 
+        newDevices = popupWindowRoot.keepBest(newDevices, "Connect");
         if (isNowBtConn && popupWindowRoot.activeMode === "bt") {
             newDevices.push({ id: "action_settings", ssid: "", mac: "action_settings", name: I18n.t("network.status.current_device") || "Current Device", icon: "󰒓", action: "", isInfoNode: false, isActionable: true, cmdStr: "TOGGLE_VIEW", parentIndex: -1 });
         }
@@ -1494,7 +1582,7 @@ HostedPanel {
         id: orbitTickTimer
         interval: 50
         repeat: true
-        running: popupWindowRoot.visible && popupWindowRoot.currentPower
+        running: popupWindowRoot.visible && popupWindowRoot.currentPower && popupWindowRoot.pluginTab === ""
         property real lastMs: 0
         property real haloPhase: 0
         onRunningChanged: {
@@ -1586,188 +1674,205 @@ HostedPanel {
                 layer.effect: introBlurActive ? introBlurComp : null
 
                 Item {
-                    id: beamHost
                     anchors.fill: parent
-                    anchors.bottomMargin: popupWindowRoot.s(65)
-                    z: 0
-                    property real beamOpacity: (popupWindowRoot.currentConn && popupWindowRoot.showInfoView && popupWindowRoot.currentPower && popupWindowRoot.lightningStrikeProg > 0.01) ? 1.0 : 0.0
-                    Behavior on beamOpacity { enabled: popupWindowRoot.visible; NumberAnimation { duration: 400 } }
+                    enabled: popupWindowRoot.pluginTab === ""
+                    opacity: enabled ? 1.0 : 0.0
+                    visible: opacity > 0.001
+                    Behavior on opacity { enabled: popupWindowRoot.visible; NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
-                    Loader {
+                    Item {
+                        id: beamHost
                         anchors.fill: parent
-                        active: popupWindowRoot.visible && beamHost.beamOpacity > 0.01
-                        sourceComponent: Component {
-                            ShaderEffect {
-                                id: nodeLinesCanvas
-                                anchors.fill: parent
-                                opacity: beamHost.beamOpacity
+                        anchors.bottomMargin: popupWindowRoot.s(65)
+                        z: 0
+                        property real beamOpacity: (popupWindowRoot.currentConn && popupWindowRoot.showInfoView && popupWindowRoot.currentPower && popupWindowRoot.lightningStrikeProg > 0.01) ? 1.0 : 0.0
+                        Behavior on beamOpacity { enabled: popupWindowRoot.visible; NumberAnimation { duration: 400 } }
 
-                                property real animTime: 0.0
-                                Timer {
-                                    id: beamAnimTimer
-                                    interval: 33
-                                    repeat: true
-                                    running: popupWindowRoot.visible && beamHost.beamOpacity > 0.01 && popupWindowRoot.currentPower
-                                    property real lastMs: 0
-                                    onRunningChanged: {
-                                        if (running) lastMs = Date.now();
-                                    }
-                                    onTriggered: {
-                                        let now = Date.now();
-                                        let dt = lastMs > 0 ? Math.min(100, Math.max(1, now - lastMs)) : interval;
-                                        lastMs = now;
-                                        nodeLinesCanvas.animTime = (nodeLinesCanvas.animTime + dt / 1000.0) % 1000.0;
-                                    }
-                                }
+                        Loader {
+                            anchors.fill: parent
+                            active: popupWindowRoot.visible && beamHost.beamOpacity > 0.01
+                            sourceComponent: Component {
+                                ShaderEffect {
+                                    id: nodeLinesCanvas
+                                    anchors.fill: parent
+                                    opacity: beamHost.beamOpacity
 
-                                property vector2d itemSize: Qt.vector2d(width, height)
-                                property real time: animTime
-                                property real strikeProg: popupWindowRoot.lightningStrikeProg
-                                property real scale: popupWindowRoot.s(1.0)
-                                property color activeColor: popupWindowRoot.activeColor
-
-                                readonly property vector4d emptyBeam: Qt.vector4d(-1, -1, -1, -1)
-                                property int prevBeamCount: 0
-                                property real beamCount: 0
-                                property real coreRadius: 0
-                                property vector4d beam0: emptyBeam
-                                property vector4d beam1: emptyBeam
-                                property vector4d beam2: emptyBeam
-                                property vector4d beam3: emptyBeam
-                                property vector4d beam4: emptyBeam
-                                property vector4d beam5: emptyBeam
-                                property vector4d beam6: emptyBeam
-                                property vector4d beam7: emptyBeam
-                                property vector4d beam8: emptyBeam
-                                property vector4d beam9: emptyBeam
-                                property vector4d beam10: emptyBeam
-                                property vector4d beam11: emptyBeam
-                                property vector4d beam12: emptyBeam
-                                property vector4d beam13: emptyBeam
-                                property vector4d beam14: emptyBeam
-                                property vector4d beam15: emptyBeam
-
-                                function setBeam(idx, val) {
-                                    switch (idx) {
-                                    case 0: beam0 = val; break;
-                                    case 1: beam1 = val; break;
-                                    case 2: beam2 = val; break;
-                                    case 3: beam3 = val; break;
-                                    case 4: beam4 = val; break;
-                                    case 5: beam5 = val; break;
-                                    case 6: beam6 = val; break;
-                                    case 7: beam7 = val; break;
-                                    case 8: beam8 = val; break;
-                                    case 9: beam9 = val; break;
-                                    case 10: beam10 = val; break;
-                                    case 11: beam11 = val; break;
-                                    case 12: beam12 = val; break;
-                                    case 13: beam13 = val; break;
-                                    case 14: beam14 = val; break;
-                                    case 15: beam15 = val; break;
-                                    }
-                                }
-
-                                function updateBeams() {
-                                    let count = 0;
-                                    if (popupWindowRoot.currentConn && popupWindowRoot.showInfoView && popupWindowRoot.currentPower && popupWindowRoot.lightningStrikeProg > 0.001) {
-                                        let cardRep = cardLayer.repeater;
-                                        let coreRep = coreLayer.repeater;
-                                        let cardCount = cardRep.count;
-                                        let coreCount = coreRep.count;
-                                        for (let i = 0; i < cardCount && count < 16; i++) {
-                                            let item = cardRep.itemAt(i);
-                                            if (!item || !item.isLoaded) continue;
-                                            let targetX = item.x + item.width * 0.5;
-                                            let targetY = item.y + item.height * 0.5;
-                                            let pIdx = item.myParentIdx;
-                                            if (pIdx === -1) {
-                                                for (let c = 0; c < coreCount && count < 16; c++) {
-                                                    let cItem = coreRep.itemAt(c);
-                                                    if (cItem && cItem.activeTransition > 0.01) {
-                                                        setBeam(count++, Qt.vector4d(cItem.x + cItem.width * 0.5, cItem.y + cItem.height * 0.5, targetX, targetY));
-                                                    }
-                                                }
-                                            } else if (pIdx >= 0 && pIdx < coreCount) {
-                                                let pItem = coreRep.itemAt(pIdx);
-                                                if (pItem && pItem.activeTransition > 0.01) {
-                                                    setBeam(count++, Qt.vector4d(pItem.x + pItem.width * 0.5, pItem.y + pItem.height * 0.5, targetX, targetY));
-                                                }
-                                            }
+                                    property real animTime: 0.0
+                                    Timer {
+                                        id: beamAnimTimer
+                                        interval: 33
+                                        repeat: true
+                                        running: popupWindowRoot.visible && beamHost.beamOpacity > 0.01 && popupWindowRoot.currentPower
+                                        property real lastMs: 0
+                                        onRunningChanged: {
+                                            if (running) lastMs = Date.now();
+                                        }
+                                        onTriggered: {
+                                            let now = Date.now();
+                                            let dt = lastMs > 0 ? Math.min(100, Math.max(1, now - lastMs)) : interval;
+                                            lastMs = now;
+                                            nodeLinesCanvas.animTime = (nodeLinesCanvas.animTime + dt / 1000.0) % 1000.0;
                                         }
                                     }
 
-                                    for (let i = count; i < prevBeamCount; i++) {
-                                        setBeam(i, emptyBeam);
+                                    property vector2d itemSize: Qt.vector2d(width, height)
+                                    property real time: animTime
+                                    property real strikeProg: popupWindowRoot.lightningStrikeProg
+                                    property real scale: popupWindowRoot.s(1.0)
+                                    property color activeColor: popupWindowRoot.activeColor
+
+                                    readonly property vector4d emptyBeam: Qt.vector4d(-1, -1, -1, -1)
+                                    property int prevBeamCount: 0
+                                    property real beamCount: 0
+                                    property real coreRadius: 0
+                                    property vector4d beam0: emptyBeam
+                                    property vector4d beam1: emptyBeam
+                                    property vector4d beam2: emptyBeam
+                                    property vector4d beam3: emptyBeam
+                                    property vector4d beam4: emptyBeam
+                                    property vector4d beam5: emptyBeam
+                                    property vector4d beam6: emptyBeam
+                                    property vector4d beam7: emptyBeam
+                                    property vector4d beam8: emptyBeam
+                                    property vector4d beam9: emptyBeam
+                                    property vector4d beam10: emptyBeam
+                                    property vector4d beam11: emptyBeam
+                                    property vector4d beam12: emptyBeam
+                                    property vector4d beam13: emptyBeam
+                                    property vector4d beam14: emptyBeam
+                                    property vector4d beam15: emptyBeam
+
+                                    function setBeam(idx, val) {
+                                        switch (idx) {
+                                        case 0: beam0 = val; break;
+                                        case 1: beam1 = val; break;
+                                        case 2: beam2 = val; break;
+                                        case 3: beam3 = val; break;
+                                        case 4: beam4 = val; break;
+                                        case 5: beam5 = val; break;
+                                        case 6: beam6 = val; break;
+                                        case 7: beam7 = val; break;
+                                        case 8: beam8 = val; break;
+                                        case 9: beam9 = val; break;
+                                        case 10: beam10 = val; break;
+                                        case 11: beam11 = val; break;
+                                        case 12: beam12 = val; break;
+                                        case 13: beam13 = val; break;
+                                        case 14: beam14 = val; break;
+                                        case 15: beam15 = val; break;
+                                        }
                                     }
-                                    prevBeamCount = count;
-                                    beamCount = count;
 
-                                    let r = 0;
-                                    let coreRep = coreLayer.repeater;
-                                    for (let c = 0; c < coreRep.count; c++) {
-                                        let cItem = coreRep.itemAt(c);
-                                        if (cItem && cItem.activeTransition > 0.01) r = Math.max(r, cItem.width * cItem.scale * 0.5);
+                                    function updateBeams() {
+                                        let count = 0;
+                                        if (popupWindowRoot.currentConn && popupWindowRoot.showInfoView && popupWindowRoot.currentPower && popupWindowRoot.lightningStrikeProg > 0.001) {
+                                            let cardRep = cardLayer.repeater;
+                                            let coreRep = coreLayer.repeater;
+                                            let cardCount = cardRep.count;
+                                            let coreCount = coreRep.count;
+                                            for (let i = 0; i < cardCount && count < 16; i++) {
+                                                let item = cardRep.itemAt(i);
+                                                if (!item || !item.isLoaded) continue;
+                                                let targetX = item.x + item.width * 0.5;
+                                                let targetY = item.y + item.height * 0.5;
+                                                let pIdx = item.myParentIdx;
+                                                if (pIdx === -1) {
+                                                    for (let c = 0; c < coreCount && count < 16; c++) {
+                                                        let cItem = coreRep.itemAt(c);
+                                                        if (cItem && cItem.activeTransition > 0.01) {
+                                                            setBeam(count++, Qt.vector4d(cItem.x + cItem.width * 0.5, cItem.y + cItem.height * 0.5, targetX, targetY));
+                                                        }
+                                                    }
+                                                } else if (pIdx >= 0 && pIdx < coreCount) {
+                                                    let pItem = coreRep.itemAt(pIdx);
+                                                    if (pItem && pItem.activeTransition > 0.01) {
+                                                        setBeam(count++, Qt.vector4d(pItem.x + pItem.width * 0.5, pItem.y + pItem.height * 0.5, targetX, targetY));
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        for (let i = count; i < prevBeamCount; i++) {
+                                            setBeam(i, emptyBeam);
+                                        }
+                                        prevBeamCount = count;
+                                        beamCount = count;
+
+                                        let r = 0;
+                                        let coreRep = coreLayer.repeater;
+                                        for (let c = 0; c < coreRep.count; c++) {
+                                            let cItem = coreRep.itemAt(c);
+                                            if (cItem && cItem.activeTransition > 0.01) r = Math.max(r, cItem.width * cItem.scale * 0.5);
+                                        }
+                                        coreRadius = r;
                                     }
-                                    coreRadius = r;
-                                }
 
-                                property bool beamSettling: true
-                                function pokeBeamTrack() {
-                                    beamSettling = true;
-                                    beamSettleTimer.restart();
-                                    updateBeams();
-                                }
-
-                                Timer {
-                                    id: beamSettleTimer
-                                    interval: 1200
-                                    repeat: false
-                                    running: true
-                                    onTriggered: {
-                                        nodeLinesCanvas.beamSettling = false;
-                                        nodeLinesCanvas.updateBeams();
+                                    property bool beamSettling: true
+                                    function pokeBeamTrack() {
+                                        beamSettling = true;
+                                        beamSettleTimer.restart();
+                                        updateBeams();
                                     }
-                                }
 
-                                Connections {
-                                    target: popupWindowRoot
-                                    function onGlobalOrbitAngleChanged() {
-                                        if (!nodeLinesCanvas.beamSettling) nodeLinesCanvas.updateBeams();
+                                    Timer {
+                                        id: beamSettleTimer
+                                        interval: 1200
+                                        repeat: false
+                                        running: true
+                                        onTriggered: {
+                                            nodeLinesCanvas.beamSettling = false;
+                                            nodeLinesCanvas.updateBeams();
+                                        }
                                     }
-                                    function onActiveModeChanged() { nodeLinesCanvas.pokeBeamTrack(); }
-                                    function onActiveCoreCountChanged() { nodeLinesCanvas.pokeBeamTrack(); }
-                                    function onShowInfoViewChanged() { nodeLinesCanvas.pokeBeamTrack(); }
+
+                                    Connections {
+                                        target: popupWindowRoot
+                                        function onGlobalOrbitAngleChanged() {
+                                            if (!nodeLinesCanvas.beamSettling) nodeLinesCanvas.updateBeams();
+                                        }
+                                        function onActiveModeChanged() { nodeLinesCanvas.pokeBeamTrack(); }
+                                        function onActiveCoreCountChanged() { nodeLinesCanvas.pokeBeamTrack(); }
+                                        function onShowInfoViewChanged() { nodeLinesCanvas.pokeBeamTrack(); }
+                                    }
+
+                                    Connections {
+                                        target: popupWindowRoot.orbitModel
+                                        function onCountChanged() { nodeLinesCanvas.pokeBeamTrack(); }
+                                    }
+
+                                    Component.onCompleted: pokeBeamTrack()
+
+                                    FrameAnimation {
+                                        running: popupWindowRoot.visible && beamHost.beamOpacity > 0.01 && (nodeLinesCanvas.beamSettling || popupWindowRoot.introState < 0.999 || (popupWindowRoot.multiTransitionState > 0.001 && popupWindowRoot.multiTransitionState < 0.999))
+                                        onTriggered: nodeLinesCanvas.updateBeams()
+                                    }
+
+                                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/vfx/node_beams_clipped.frag.qsb"
                                 }
-
-                                Connections {
-                                    target: popupWindowRoot.orbitModel
-                                    function onCountChanged() { nodeLinesCanvas.pokeBeamTrack(); }
-                                }
-
-                                Component.onCompleted: pokeBeamTrack()
-
-                                FrameAnimation {
-                                    running: popupWindowRoot.visible && beamHost.beamOpacity > 0.01 && (nodeLinesCanvas.beamSettling || popupWindowRoot.introState < 0.999 || (popupWindowRoot.multiTransitionState > 0.001 && popupWindowRoot.multiTransitionState < 0.999))
-                                    onTriggered: nodeLinesCanvas.updateBeams()
-                                }
-
-                                fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/vfx/node_beams_clipped.frag.qsb"
                             }
                         }
                     }
+
+                    NetworkCoreLayer {
+                        id: coreLayer
+                        window: popupWindowRoot
+                    }
+
+                    NetworkCardLayer {
+                        id: cardLayer
+                        window: popupWindowRoot
+                        orbitContainer: coreLayer
+                        coreRepeater: coreLayer.repeater
+                    }
                 }
 
-                NetworkCoreLayer {
-                    id: coreLayer
-                    window: popupWindowRoot
-                }
-
-                NetworkCardLayer {
-                    id: cardLayer
-                    window: popupWindowRoot
-                    orbitContainer: coreLayer
-                    coreRepeater: coreLayer.repeater
+                PluginTabs {
+                    anchors.fill: parent
+                    anchors.margins: popupWindowRoot.s(18)
+                    anchors.bottomMargin: popupWindowRoot.s(74)
+                    place: "network.tab"
+                    current: popupWindowRoot.pluginTab
+                    shown: popupWindowRoot.visible
                 }
 
                 NetworkControls {

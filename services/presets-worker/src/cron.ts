@@ -44,6 +44,7 @@ export async function runCron(env: Env, now = Date.now()): Promise<void> {
     env.DB.prepare("DELETE FROM download_seen WHERE day < ?").bind(today),
     env.DB.prepare("DELETE FROM sessions WHERE expires < ?").bind(now),
     env.DB.prepare("DELETE FROM downloads_daily WHERE day < ?").bind(utcDay(now - (TRENDING_DAYS + 15) * DAY_MS)),
+    env.DB.prepare("DELETE FROM plugin_downloads_daily WHERE day < ?").bind(utcDay(now - (TRENDING_DAYS + 15) * DAY_MS)),
     env.DB.prepare("DELETE FROM uploads WHERE created < ?").bind(now - 2 * DAY_MS),
   ]);
 }

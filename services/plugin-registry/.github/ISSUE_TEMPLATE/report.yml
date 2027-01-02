@@ -1,0 +1,19 @@
+name: Report a plugin
+description: A listed plugin is harmful, broken or copied from someone else
+title: "Report: "
+labels: ["report"]
+body:
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin id
+      placeholder: someone.pomodoro
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong with it?
+    validations:
+      required: true

@@ -23,6 +23,13 @@ export QS_STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/serpantinum"
 export QS_RUN_DIR="${QS_RUN_DIR:-${XDG_RUNTIME_DIR:-/tmp}/serpantinum}"
 export QS_LOG_DIR="${QS_LOG_DIR:-$QS_RUN_DIR/logs}"
 export QS_SETTINGS="${XDG_CONFIG_HOME:-$HOME/.config}/serpantinum/settings.json"
+export SERPANTINUM_PLUGINS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/serpantinum/plugins"
+export SERPANTINUM_PLUGINS_LOCK="${XDG_STATE_HOME:-$HOME/.local/state}/serpantinum/plugins.lock.json"
+export SERPANTINUM_PLUGINS_NIX_LOCK="${XDG_CONFIG_HOME:-$HOME/.config}/serpantinum/plugins.nix.json"
+export SERPANTINUM_PLUGINS_STAGING="${XDG_CACHE_HOME:-$HOME/.cache}/serpantinum/plugin-staging"
+export SERPANTINUM_PLUGIN_DATA="${XDG_DATA_HOME:-$HOME/.local/share}/serpantinum/plugin-data"
+export SERPANTINUM_PLUGIN_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/serpantinum/plugins"
+export SERPANTINUM_CORE="${SERPANTINUM_CORE:-serpantinum-core}"
 
 [[ -d "$QS_LOG_DIR" && -d "$QS_CACHE_DIR" && -d "$QS_STATE_DIR" ]] || mkdir -p "$QS_CACHE_DIR" "$QS_STATE_DIR" "$QS_RUN_DIR" "$QS_LOG_DIR"
 
@@ -55,7 +62,12 @@ fi
 
 qs_ensure_cache "focustime"
 
-if [ -z "${SERPANTINUM_INSTALLER:-}" ]; then
+_versions_dir="${SERPANTINUM_DIR%/*/*}"
+if [ -z "${SERPANTINUM_INSTALLER:-}" ] && {
+    [[ "$_versions_dir" != */versions ]] ||
+    [ ! -e "${_versions_dir%/*}/current" ] ||
+    [ "$SERPANTINUM_DIR" -ef "${_versions_dir%/*}/current/src" ]
+}; then
     ver=""
     if [ -f "$SERPANTINUM_DIR/version.txt" ]; then
         read -r ver < "$SERPANTINUM_DIR/version.txt" 2>/dev/null
@@ -97,5 +109,6 @@ if [ -z "${SERPANTINUM_INSTALLER:-}" ]; then
         unset _ver_match _prev_ver _target_line _line
     fi
 fi
+unset _versions_dir
 
 [ -f "$QS_STATE_DIR/quickactions/palettes.json" ] || printf '[]\n' > "$QS_STATE_DIR/quickactions/palettes.json"

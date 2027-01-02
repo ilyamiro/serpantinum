@@ -80,9 +80,14 @@ Item {
                     width: face.isVertical ? rotator.width : Math.min(implicitWidth, face.maxTextLength)
 
                     property string targetText: face.displayText
+                    property real lastChange: 0
                     onTargetTextChanged: {
-                        if (face.isVertical) return;
-                        if (titleTextMain.text === "" || targetText === "") {
+                        let now = Date.now();
+                        let rapid = now - lastChange < 1500;
+                        lastChange = now;
+                        if (face.isVertical || !face.visible || rapid || titleTextMain.text === "" || targetText === "") {
+                            if (titleFadeAnim.running) titleFadeAnim.stop();
+                            titleTextMain.opacity = 1.0;
                             titleTextMain.text = targetText;
                             return;
                         }

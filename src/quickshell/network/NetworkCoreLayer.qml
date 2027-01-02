@@ -59,8 +59,10 @@ Item {
 
             property real coreOrbitAngle: (visible && multiShift > 0.001) ? (window.globalOrbitAngle * 1.5 + animatedBaseAngle) : animatedBaseAngle
 
-            property real myOrbitRadiusX: window.s(150) + (window.activeCoreCount > 2 ? window.s(15) : 0)
-            property real myOrbitRadiusY: window.s(90) + (window.activeCoreCount > 2 ? window.s(12) : 0)
+            property real myOrbitRadiusX: window.s(window.showInfoView ? 170 : 150) + (window.activeCoreCount > 2 ? window.s(17) : 0)
+            Behavior on myOrbitRadiusX { enabled: window.visible; NumberAnimation { duration: 600; easing.type: Easing.OutQuint } }
+            property real myOrbitRadiusY: window.s(window.showInfoView ? 102 : 90) + (window.activeCoreCount > 2 ? window.s(14) : 0)
+            Behavior on myOrbitRadiusY { enabled: window.visible; NumberAnimation { duration: 600; easing.type: Easing.OutQuint } }
 
             x: (window.activeMode === "eth" || multiShift <= 0.001 || !visible) ? (orbitContainer.width / 2 - width / 2) : ((orbitContainer.width / 2 - width / 2) + (Math.cos(coreOrbitAngle) * myOrbitRadiusX * multiShift * activeTransition))
             y: (window.activeMode === "eth" || multiShift <= 0.001 || !visible) ? (orbitContainer.height / 2 - height / 2) : ((orbitContainer.height / 2 - height / 2) + (Math.sin(coreOrbitAngle) * myOrbitRadiusY * multiShift * activeTransition))
@@ -238,13 +240,13 @@ Item {
 
                         Rectangle {
                             anchors.centerIn: parent
-                            width: parent.width + window.s(30)
+                            width: parent.width + window.s(24)
                             height: width
                             radius: width / 2
                             color: centralCore.isDangerState && window.currentConn && !coreContainer.showPassword ? ThemeBackend.red : window.activeColor
                             opacity: coreGlass.active ? 0.0 : ((window.currentConn || coreContainer.showPassword) && !coreContainer.isMyDisconnecting ? (centralCore.isDangerState && !coreContainer.showPassword ? 0.45 : 0.15) : 0.0)
                             visible: !coreGlass.active && opacity > 0.001
-                            scale: visible ? window.haloBreathScale : 1.0
+                            scale: visible ? 1.0 + (window.haloBreathScale - 1.0) * 0.8 : 1.0
                             z: -1
                             Behavior on color { enabled: window.visible; ColorAnimation { duration: 250 } }
                             Behavior on opacity { enabled: window.visible; NumberAnimation { duration: 250 } }
@@ -284,7 +286,7 @@ Item {
                                         }
                                         Text {
                                             anchors.centerIn: parent
-                                            font.family: ThemeBackend.fontFamily
+                                            font.family: ThemeBackend.iconFont
                                             font.pixelSize: window.s(40) - (window.s(12) * coreContainer.multiShift)
                                             color: window.activeColor
                                             text: window.activeMode === "wifi" ? "󰤨" : (window.activeMode === "eth" ? "󰈀" : "󰂯")
@@ -305,7 +307,7 @@ Item {
                             sourceComponent: Component {
                                 ColumnLayout {
                                     spacing: window.s(8)
-                                    Text { Layout.alignment: Qt.AlignHCenter; font.family: ThemeBackend.fontFamily; font.pixelSize: window.s(40); color: ThemeBackend.overlay0; text: "󰈂" }
+                                    Text { Layout.alignment: Qt.AlignHCenter; font.family: ThemeBackend.iconFont; font.pixelSize: window.s(40); color: ThemeBackend.overlay0; text: "󰈂" }
                                     Text { Layout.alignment: Qt.AlignHCenter; font.family: ThemeBackend.fontFamily; font.weight: Font.Bold; font.pixelSize: window.s(13); color: ThemeBackend.overlay0; text: window.currentPowerPending ? (window.expectedEthPower === "on" ? (I18n.t("network.status.powering_on") || "Powering on...") : (I18n.t("network.status.powering_off") || "Powering off...")) : (I18n.t("network.status.disconnected") || "Disconnected") }
                                 }
                             }
@@ -331,12 +333,12 @@ Item {
                                             anchors.centerIn: parent
                                             spacing: window.s(6)
 
-                                            Text { Layout.alignment: Qt.AlignHCenter; font.family: ThemeBackend.fontFamily; font.pixelSize: window.s(28); color: coreGlass.active ? ThemeBackend.text : ThemeBackend.crust; text: "󰤨" }
+                                            Text { Layout.alignment: Qt.AlignHCenter; font.family: ThemeBackend.iconFont; font.pixelSize: window.s(28); color: coreGlass.active ? ThemeBackend.text : ThemeBackend.crust; text: "󰤨" }
 
                                             Text {
                                                 Layout.alignment: Qt.AlignHCenter; Layout.maximumWidth: pwdLayer.width - window.s(30)
                                                 font.family: ThemeBackend.fontFamily; font.weight: Font.Bold; font.pixelSize: window.s(12)
-                                                color: coreGlass.active ? ThemeBackend.text : ThemeBackend.crust; text: window.pendingWifiSsid; elide: Text.ElideRight
+                                                color: coreGlass.active ? ThemeBackend.text : ThemeBackend.crust; text: window.pendingWifiSsid; textFormat: Text.PlainText; elide: Text.ElideRight
                                             }
 
                                             Rectangle {
@@ -420,7 +422,7 @@ Item {
                                             Text {
                                                 id: coreIconText
                                                 Layout.alignment: Qt.AlignHCenter
-                                                font.family: ThemeBackend.fontFamily
+                                                font.family: ThemeBackend.iconFont
                                                 font.pixelSize: window.s(40) - (window.s(12) * coreContainer.multiShift)
                                                 color: coreContainer.isMyDisconnecting ? ThemeBackend.overlay1 : (coreGlass.active ? ThemeBackend.text : ThemeBackend.crust)
                                                 text: coreContainer.isMyDisconnecting ? "" : (coreMa.containsMouse ? (window.activeMode === "wifi" ? "󰖪" : (window.activeMode === "eth" ? "󰈂" : "󰂲")) : (coreContainer.myDevice ? (coreContainer.myDevice.icon || (window.activeMode === "wifi" ? "󰤨" : (window.activeMode === "eth" ? "󰈀" : "󰂯"))) : ""))
@@ -442,6 +444,7 @@ Item {
                                                 font.family: ThemeBackend.fontFamily; font.weight: Font.Black
                                                 font.pixelSize: window.s(14) - (window.s(3) * coreContainer.multiShift)
                                                 color: coreContainer.isMyDisconnecting ? ThemeBackend.overlay1 : (coreGlass.active ? ThemeBackend.text : ThemeBackend.crust)
+                                                textFormat: Text.PlainText
                                                 text: coreContainer.myDevice ? (window.activeMode === "wifi" ? (coreContainer.myDevice.ssid || "") : (coreContainer.myDevice.name || "")) : ""
                                                 elide: Text.ElideRight
                                                 Behavior on color { enabled: window.visible; ColorAnimation { duration: 250 } }
@@ -476,7 +479,7 @@ Item {
 
                                                         Text {
                                                             Layout.alignment: Qt.AlignHCenter
-                                                            font.family: ThemeBackend.fontFamily
+                                                            font.family: ThemeBackend.iconFont
                                                             font.pixelSize: window.s(40) - (window.s(12) * coreContainer.multiShift)
                                                             color: ThemeBackend.text
                                                             text: coreContainer.isMyDisconnecting ? "" : (coreMa.containsMouse ? (window.activeMode === "wifi" ? "󰖪" : (window.activeMode === "eth" ? "󰈂" : "󰂲")) : (coreContainer.myDevice ? (coreContainer.myDevice.icon || (window.activeMode === "wifi" ? "󰤨" : (window.activeMode === "eth" ? "󰈀" : "󰂯"))) : ""))
@@ -496,6 +499,7 @@ Item {
                                                             font.family: ThemeBackend.fontFamily; font.weight: Font.Black
                                                             font.pixelSize: window.s(14) - (window.s(3) * coreContainer.multiShift)
                                                             color: ThemeBackend.text
+                                                            textFormat: Text.PlainText
                                                             text: coreContainer.myDevice ? (window.activeMode === "wifi" ? (coreContainer.myDevice.ssid || "") : (coreContainer.myDevice.name || "")) : ""
                                                             elide: Text.ElideRight
                                                         }

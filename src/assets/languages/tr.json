@@ -23,7 +23,6 @@
       "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
-      "welcome": "Hoş Geldiniz",
       "general": "Genel",
       "display": "Ekran",
       "bar": "Çubuk",
@@ -34,9 +33,7 @@
       "wellbeing": "Dijital Denge",
       "tutorial": "Tanıtım",
       "update": "Güncelleme",
-      "about": "Hakkında",
       "display_widgets": "Widget'lar",
-      "display_general": "Genel",
       "osd": "Ekran Üstü Gösterge",
       "dock": "Dock",
       "bar_general": "Genel",
@@ -46,13 +43,18 @@
       "theme_appearance": "Görünüm",
       "theme_apps": "Uygulama temaları",
       "theme_wallpapers": "Duvar kâğıtları",
-      "general_main": "Genel",
       "general_presets": "Ön ayarlar",
       "general_presets_personal": "Kişisel",
       "general_presets_community": "Topluluk",
       "general_weather": "Hava durumu",
+      "notifications_styles": "Stiller",
+      "plugins": "Eklentiler",
+      "plugins_installed": "Yüklü",
+      "home": "Ana sayfa",
+      "general_main": "Genel",
+      "display_general": "Genel",
       "notifications_main": "Bildirimler",
-      "notifications_styles": "Stiller"
+      "about": "Hakkında"
     },
     "launcher": {
       "position": {
@@ -266,9 +268,13 @@
       }
     },
     "welcome": {
+      "start_tutorial": "Tanıtımı başlat",
+      "plugins": {
+        "title": "Topluluk eklentilerini deneyin",
+        "desc": "Başkalarının hazırladığı çubuk modüllerini, widget'ları ve daha fazlasını ekleyin"
+      },
       "by_author": "@{author} tarafından",
-      "about": "Hakkında",
-      "start_tutorial": "Tanıtımı başlat"
+      "about": "Hakkında"
     },
     "tutorial": {
       "start": "Başlat"
@@ -299,6 +305,14 @@
         "title": "Hızlı işlemler",
         "desc": "Kayan hızlı işlemler katmanını etkinleştirin"
       },
+      "quickactions_fullscreen": {
+        "title": "Tam ekranda kenarları serbest bırak",
+        "desc": "Bir pencere tam ekrandayken hızlı işlemleri ekran kenarlarından açma"
+      },
+      "separatewindow": {
+        "title": "Ayarları ayrı pencerede aç",
+        "desc": "Ayarları kabuk içindeki bir panel yerine yeniden boyutlandırılabilir normal bir uygulama penceresi olarak aç"
+      },
       "daily_ping": {
         "title": "Günlük ping",
         "desc": "Aktif kullanıcıları saymak için günde bir boş istek gönderir. Hiçbir veri eklenmez"
@@ -309,7 +323,8 @@
         "popup_title": "Konum ayrıntıları",
         "latitude": "Enlem",
         "longitude": "Boylam",
-        "apply": "Uygula"
+        "apply": "Uygula",
+        "auto_detect": "Otomatik algıla"
       },
       "weatherinterval": {
         "title": "Hava durumu yoklama aralığı",
@@ -338,6 +353,11 @@
           "button": "Ön ayarı kaydet"
         },
         "empty": "Henüz ön ayar yok. Oluşturmak için mevcut kurulumunu kaydet",
+        "missing_plugins": {
+          "title": "Bazı eklentiler eksik",
+          "body": "Yüklü değil veya kapalı: {names}. Tam görünüm için bunları yükleyin veya açın ve bu ön ayarı yeniden uygulayın",
+          "before": "Burada yüklü olmayan veya kapalı eklentilerle yapıldı: {names}. Önce bunları edinin, yoksa bu ön ayarın bazı kısımları eksik olur"
+        },
         "confirm": {
           "title": "Ön ayar uygulansın mı?",
           "desc": "Kendi ayarlarını önce kaydetmeden bu ön ayarı uygulamak istediğine emin misin? Mevcut ayarlarının üzerine yazılacak ve onları geri alamayacaksın.",
@@ -362,6 +382,10 @@
         "share": {
           "done": "Hazır ayar dışa aktarıldı",
           "saved": "{path} konumuna kaydedildi",
+          "left_out": {
+            "title": "Bazı eklentiler dışarıda bırakıldı",
+            "body": "{names}: mağazada yok. Görselde hâlâ görünebilirler"
+          },
           "failed": "Hazır ayar dışa aktarılamadı",
           "button": "Paylaş",
           "too_many_images": "Paylaşılan ön ayarlar en fazla {max} görsel içerebilir. Bunda {count} var"
@@ -432,6 +456,12 @@
         "show_distances": {
           "title": "Mesafeleri göster",
           "desc": "Düzenleyicide widget'ları taşırken veya yeniden boyutlandırırken aralarındaki mesafeleri göster"
+        },
+        "editor_style": {
+          "title": "Düzenleyici görünümü",
+          "desc": "Widget düzenleyicisinin nasıl görüneceğini seçin",
+          "sidebar": "Kenar çubuğu",
+          "classic": "Klasik"
         },
         "hide_presets": "Ön ayarları gizle",
         "choose_preset": "Bir ön ayar seçin",
@@ -581,7 +611,8 @@
         "notifications": "Bildirimler",
         "usage": "Sistem kullanımı",
         "microphone": "Mikrofon",
-        "dock": "Dock"
+        "dock": "Dock",
+        "privacy": "Gizlilik göstergesi"
       },
       "position": {
         "title": "Çubuk konumu",
@@ -851,14 +882,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "İkincil bilgi",
+          "desc": "Şarkının süresinin mi yoksa sanatçısının mı gösterileceğini seçin",
+          "duration": "Süre",
+          "author": "Sanatçı"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Genişlik",
+          "desc": "Şarkı başlığı alanının genişliği"
         },
         "show_icon": {
           "title": "Simgeyi göster",
@@ -874,7 +905,7 @@
         },
         "preview": {
           "title": "Şarkı adı",
-          "author": "Song author"
+          "author": "Şarkının sanatçısı"
         },
         "style": {
           "title": "Medya stili",
@@ -1012,6 +1043,26 @@
       "height": {
         "title": "Çubuk yüksekliği",
         "desc": "Çubuğun yüksekliğini yüzde olarak ayarlayın"
+      },
+      "privacy": {
+        "style": {
+          "title": "Stil",
+          "desc": "Gizlilik göstergesinin görünümünü seçin",
+          "name": {
+            "icon": "Simge",
+            "button": "Düğme",
+            "pill": "Hap"
+          },
+          "icon": "Arka plansız sade simgeler",
+          "button": "Her aygıt için ayrı dolgulu düğme",
+          "pill": "Tek bir dolgulu hapta iki simge"
+        }
+      },
+      "plugin": {
+        "style": {
+          "title": "Stil",
+          "desc": "Bu modülün görünümünü seçin"
+        }
       }
     },
     "theme": {
@@ -1319,7 +1370,7 @@
         "overall_limit": "Genel günlük sınır",
         "off": "Kapalı",
         "app_limits": "Uygulama kullanım sınırları",
-        "app_limits_desc": "Uygulama başına günlük maksimum kullanım süresi belirleyin",
+        "app_limits_desc": "Bir uygulamanın günlük kullanımı sınırına ulaştığında duraklatma ekranı göster",
         "excluded_apps": "Hariç tutulan uygulamalar",
         "excluded_apps_desc": "Bundan sonra uygulamaları genel takipten hariç tutun",
         "overall_limit_desc": "Toplam ekran süresi bu değere ulaştığında bildir",
@@ -1328,7 +1379,12 @@
         "picker_search": "Uygulama ara...",
         "picker_empty": "Eşleşen uygulama yok",
         "picker_apply": "Uygula",
-        "picker_cancel": "İptal"
+        "picker_cancel": "İptal",
+        "picker_limit_title": "Uygulama sınırı ekle",
+        "picker_exclude_title": "Uygulamayı hariç tut",
+        "removed_limit": "{app} için sınır kaldırıldı",
+        "removed_excluded": "{app} için izleme geri yüklendi",
+        "undo": "Geri al"
       },
       "notify": {
         "title": "Dijital refah"
@@ -1339,15 +1395,20 @@
       },
       "day": "Gün",
       "less": "Daha az",
-      "less_than_prev": "Önceki günden {time} az",
       "limit_progress": "{limit} günlük sınırın {used} kadarı",
       "limit_reached": "{limit} günlük sınıra ulaşıldı",
       "more": "Daha fazla",
-      "more_than_prev": "Önceki günden {time} fazla",
       "peak_hour": "Yoğun saat",
-      "same_as_prev": "Önceki günle aynı",
       "week": "Hafta",
-      "week_total": "Hafta toplamı"
+      "week_total": "Hafta toplamı",
+      "unit_min": " dk",
+      "load_error": "Ekran süresi verileri yüklenemedi",
+      "retry": "Yeniden dene",
+      "empty_day_hint": "Bu gün için ekran süresi kaydedildiğinde etkinlik burada görünür",
+      "empty_week_hint": "Bu hafta için kayıtlı ekran süresi yok",
+      "app_limit": "Günlük sınır",
+      "app_limit_desc": "Bu uygulamanın günlük kullanımı sınıra ulaştığında duraklatma ekranı göster",
+      "app_excluded_note": "İzlemeden hariç tutuldu"
     },
     "update_available": "Güncelleme mevcut",
     "osd": {
@@ -1386,8 +1447,7 @@
       }
     },
     "common": {
-      "show_bar": "Çubuğu göster",
-      "unavailable": "Kullanılamıyor"
+      "show_bar": "Çubuğu göster"
     },
     "position": {
       "custom": "Özel"
@@ -1497,7 +1557,7 @@
         "workspace": "Yalnızca etkin çalışma alanı"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Adsız",
         "new_window": "Yeni pencere",
         "pin": "Dock'a sabitle",
         "unpin": "Dock'tan kaldır"
@@ -1541,6 +1601,10 @@
         "title": "Ekran görüntüsü klasörü",
         "desc": "Ekran görüntülerinin kaydedildiği klasör",
         "select_dir": "Dizin seçin..."
+      },
+      "subfolder": {
+        "title": "Tarihli alt klasörler",
+        "desc": "%Y-%m veya %Y/%m-%d gibi bir tarih deseni. Kapatmak için boş bırakın"
       }
     },
     "weather": {
@@ -1633,13 +1697,137 @@
           "desc": "Kötü hava kalitesi tahmin ediliyor"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "button": "Yükle",
+        "cancel": "İptal",
+        "permissions": "Bu eklenti şunlara erişim istiyor",
+        "no_permissions": "Bu eklenti izin istemiyor",
+        "failed": "Eklenti okunamadı",
+        "installing": "Eklenti kuruluyor...",
+        "updating": "Eklenti güncelleniyor..."
+      },
+      "installed": {
+        "title": "Yüklü eklentiler",
+        "count": "{count} yüklü",
+        "empty": "Henüz eklenti yüklenmedi",
+        "empty_marketplace": "Mağazada eklenti bulun",
+        "browse": "Eklentilere göz at",
+        "filter": "Kurulu eklentileri filtrele",
+        "no_results": "Aramanızla eşleşen eklenti yok"
+      },
+      "update": {
+        "check": "Güncellemeleri denetle",
+        "none": "Tüm eklentiler güncel",
+        "available": "{count} güncelleme var",
+        "button": "Güncelle",
+        "all": "Tümünü güncelle",
+        "new_permissions": "Bazı güncellemeler yeni izinler istiyor",
+        "others": "Diğerlerini güncelle"
+      },
+      "source": {
+        "bundled": "Dahili",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} sorun",
+      "safe": {
+        "title": "Tüm eklentileri devre dışı bırak",
+        "desc": "Hiçbir eklentiyi yüklemez, kabuk düzgün çalışmadığında işe yarar",
+        "env_notice": "Güvenli mod SERPANTINUM_NO_PLUGINS=1 ile etkin",
+        "paused_notice": "Tüm eklentiler duraklatıldı",
+        "reenable": "Yeniden etkinleştir",
+        "crash_notice": "Kabuk art arda iki kez çöktü, bu yüzden eklentiler siz açana veya kabuğu yeniden başlatana kadar kapalı"
+      },
+      "problems": "Sorunlar",
+      "revoked_notice": "Yüklenmedi, bu eklenti geri çekildi",
+      "unchecked_notice": "Serpantinum tarafından denetlenmedi. Yalnızca terminalden güncellenebilir",
+      "permissions": "İzinler",
+      "unknown_permission": "Bilinmeyen izin",
+      "reload": "Yeniden yükle",
+      "open_folder": "Klasörü aç",
+      "open_log": "Günlüğü aç",
+      "remove": "Kaldır",
+      "remove_data": "Verilerle birlikte kaldır",
+      "confirm_click": "Onaylamak için tekrar tıklayın",
+      "settings": "Eklenti ayarları",
+      "settings_unavailable": "Ayarlarını görmek için eklentiyi etkinleştirin",
+      "contributions": "Sağladıkları",
+      "contrib": {
+        "barModules": "Çubuk modülleri",
+        "widgets": "Widget'lar",
+        "windows": "Pencereler",
+        "popups": "Açılır pencereler",
+        "launcher": "Başlatıcı sağlayıcıları",
+        "quickActions": "Hızlı eylemler",
+        "settingsTabs": "Ayar sekmeleri",
+        "settingsCards": "Ayar kartları",
+        "menuItems": "Menü öğeleri",
+        "additions": "Pencerelere eklenenler",
+        "ipc": "IPC yöntemleri"
+      },
+      "additions": {
+        "title": "Kabuğun pencerelerinde",
+        "desc": "Görmek istemediklerinizi kapatın",
+        "desktop_menu": "Masaüstü menüsü"
+      },
+      "managed_nix": "Nix tarafından yönetiliyor",
+      "live_reload": "Canlı yenileme",
+      "badge": {
+        "checked": "Denetlendi",
+        "local": "Yerel",
+        "unchecked": "Denetlenmedi",
+        "revoked": "Geri çekildi",
+        "disabled": "Devre dışı"
+      },
+      "popup": {
+        "title": "Bu eklenti yüklensin mi?",
+        "update_title": "Bu eklenti güncellensin mi?",
+        "already": "Bu eklenti zaten yüklü",
+        "done": "Eklenti yüklendi",
+        "checked": "Serpantinum tarafından denetlendi",
+        "adds": "Neler ekliyor",
+        "new": "Yeni",
+        "no_sandbox": "Eklentiler korumalı alanda çalışmaz. Sizin tüm erişiminizle çalışırlar; bir izni kapatmak yalnızca kabuğun buna karşılık gelen yardımcısını kapatır.",
+        "open_settings": "Ayarları aç",
+        "close": "Kapat",
+        "failed": "Eklenti yüklenemedi",
+        "not_approved": "Buradan yalnızca mağazadaki eklentiler yüklenebilir",
+        "revoked": "Bu eklenti mağazadan geri çekildi",
+        "updated": "Eklenti güncellendi",
+        "updated_many": "Eklentiler güncellendi",
+        "reloading": "Kabuk yeniden yükleniyor..."
+      },
+      "programs": {
+        "title": "Kullandığı programlar",
+        "missing": "yüklü değil",
+        "optional": "isteğe bağlı"
+      }
+    },
+    "sections": {
+      "placement": "Boyut ve konum",
+      "search": "Arama ve açma",
+      "shown_for": "Şunlar için de göster",
+      "behavior": "Davranış",
+      "timeouts": "Ekranda kalma süresi",
+      "sounds": "Sesler",
+      "style": "Stil",
+      "modules": "Çubuktaki modüller",
+      "profile": "Profil",
+      "region": "Saat ve konum",
+      "privacy": "Gizlilik",
+      "wallpaper_picker": "Klasör ve seçici",
+      "wallpaper_change": "Duvar kâğıdı değiştirme",
+      "dock_hover": "Üzerine gelme efekti",
+      "hiding": "Gizleme",
+      "running": "Çalışan uygulamalar"
     }
   },
   "sysnotif": {
     "battery": {
       "app_name": "Sistem",
       "full_title": "Pil dolu",
-      "full_body": "Pil tamamen şarj oldu (%100).",
+      "full_body": "Pil tamamen şarj oldu (%{pct}).",
       "low_title": "Pil zayıf",
       "low_body": "Pil seviyesi %{pct}. Lütfen şarj cihazınızı bağlayın.",
       "critical_title": "Pil kritik seviyede",
@@ -1721,7 +1909,8 @@
     "calc_result": "Hesaplama sonucu (Kopyalamak için Enter)",
     "command_hint": "Çalıştırmak için bir komut yazın",
     "command_run": "Komutu çalıştır: {cmd}",
-    "no_emojis_found": "Emoji bulunamadı"
+    "no_emojis_found": "Emoji bulunamadı",
+    "placeholder_plugin": "{name} içinde ara..."
   },
   "calendar": {
     "loading": "Yükleniyor...",
@@ -1771,7 +1960,6 @@
     "default_user": "Kullanıcı",
     "unknown": "Bilinmiyor",
     "redactor": {
-      "done": "Bitti",
       "element": {
         "avatar": "Avatar",
         "user": "Kullanıcı",
@@ -1814,10 +2002,15 @@
         }
       },
       "setting": {
-        "show_text": "Metni göster"
+        "show_text": "Metni göster",
+        "clicks": "Tıklamalara izin ver"
       },
       "category": {
         "lockscreen": "Kilit ekranı"
+      },
+      "page": {
+        "screen": "Ekran",
+        "panel": "Panel"
       }
     }
   },
@@ -1870,7 +2063,10 @@
       "off": "Kapalı",
       "balanced": "Dengeli",
       "night": "Gece"
-    }
+    },
+    "unknown_track": "Bilinmeyen parça",
+    "bluetooth_audio": "Bluetooth ses",
+    "usb_audio": "USB ses"
   },
   "network": {
     "tabs": {
@@ -1889,7 +2085,10 @@
       "disconnected": "Bağlantı kesildi",
       "disconnecting": "Bağlantı kesiliyor...",
       "hold": "Bekleyin...",
-      "connected": "Bağlandı"
+      "connected": "Bağlandı",
+      "secured": "Güvenli",
+      "enterprise": "{protocol} Kurumsal",
+      "headset": "Kulaklık seti (HFP)"
     },
     "actions": {
       "unpair": "Eşleşmeyi kaldır",
@@ -2060,6 +2259,14 @@
     "no_microphones": "Mikrofon yok (pulseaudio yükleyin)",
     "qr_timeout": "Tarama zaman aşımına uğradı veya başarısız oldu.",
     "qr_not_found": "QR kodu bulunamadı.",
+    "recording": {
+      "quality": "Kalite",
+      "medium": "Orta",
+      "high": "Yüksek",
+      "very_high": "Çok yüksek",
+      "ultra": "Ultra",
+      "frame_rate": "Kare hızı"
+    },
     "notifications": {
       "screenshot_app_name": "Ekran görüntüsü",
       "recorder_app_name": "Ekran kaydedici",
@@ -2122,7 +2329,8 @@
       "discharging": "Deşarj oluyor",
       "left_time": "{hours} sa {mins} dk kaldı",
       "until_full": "dolana kadar",
-      "remaining": "kaldı"
+      "remaining": "kaldı",
+      "not_found": "Pil bulunamadı"
     },
     "actions": {
       "system_name": "Sistem",
@@ -2140,7 +2348,10 @@
       "outputs": "Çıkışlar",
       "inputs": "Girişler",
       "streams": "Akışlar"
-    }
+    },
+    "unknown_device": "Bilinmeyen cihaz",
+    "unknown_app": "Bilinmeyen uygulama",
+    "audio_stream": "Ses akışı"
   },
   "wallpaper": {
     "notifications": {
@@ -2250,7 +2461,8 @@
     },
     "redactor": {
       "no_widgets_active": "Etkin widget yok",
-      "click_to_add": "Widget eklemek için alt araç çubuğundan bir kategori seçin veya arama yapın",
+      "click_to_add": "Eklemek için kenar çubuğundan bir widget seçin",
+      "click_to_add_toolbar": "Widget eklemek için alt araç çubuğundan bir kategori seçin",
       "done": "Tamam",
       "widget_singular": "widget",
       "widgets_plural": "widget",
@@ -2259,11 +2471,11 @@
         "media": "Medya",
         "system": "Sistem",
         "info": "Bilgi",
-        "other": "Diğer"
+        "other": "Diğer",
+        "plugins": "Eklentiler"
       },
       "search": "Widget ara",
-      "results": "Sonuçlar",
-      "no_results": "Hiçbir şey bulunamadı"
+      "results": "Sonuçlar"
     },
     "types": {
       "snake": "Yılan",
@@ -2299,7 +2511,7 @@
       "material": "Material",
       "materialAnalog": "Material Analog",
       "lockscreen": "Kilit ekranı",
-      "stretched": "Stretched",
+      "stretched": "Uzatılmış",
       "lumen": "Lumen",
       "lyrics": "Şarkı Sözleri",
       "simpleLyrics": "Basit Şarkı Sözleri",
@@ -2655,13 +2867,15 @@
       },
       "screenshot": {
         "full": "Odaktaki monitörü hemen yakala",
-        "edit": "Yakalamayı Satty düzenleyicisinde aç",
+        "edit": "Seçim ekranını çizim araçları hazır şekilde aç",
         "record": "Ekran kaydını başlat veya durdur",
         "scan_qr": "Seçili alanda QR kodu ara",
         "ocr": "Seçili alandaki metni kopyala",
         "color_picker": "Renk seçiciyi aç",
         "geometry": "Yakalanacak alan",
         "backend": "Kayıt arka ucu",
+        "fps": "Kayıt kare hızı",
+        "quality": "Kayıt kalitesi",
         "desk_vol": "Kayıtlarda masaüstü sesinin düzeyi",
         "desk_mute": "Kayıtlarda masaüstü sesini kapat",
         "mic_vol": "Kayıtlarda mikrofon düzeyi",
@@ -2685,6 +2899,103 @@
         "note_output": "Çıkış verilmezse tüm çıkışlar değişir.",
         "note_schedule": "Koordinat olmadan veya 0 0 ile program 19:00'da geceye, 06:30'da gündüze geçer."
       }
+    },
+    "plugin": {
+      "desc": "Eklentileri yükleyin, yönetin ve geliştirin",
+      "help": {
+        "description": "Kabuk eklentilerini yükleyin, yönetin ve geliştirin.",
+        "list": "Yüklü ve dahili eklentileri listele",
+        "info": "Bir eklentinin ayrıntılarını göster",
+        "install": "Mağaza kimliği, owner/repo[@ref] veya GitHub URL'si ile eklenti yükle",
+        "update": "Eklentileri güncelle veya güncellemeleri denetle",
+        "remove": "Bir eklentiyi kaldır (--purge verilerini de siler)",
+        "enable": "Bir eklentiyi etkinleştir",
+        "disable": "Bir eklentiyi devre dışı bırak",
+        "permissions": "İzinleri göster, ver veya geri al",
+        "ipc": "Bir eklentinin IPC yöntemlerini listele veya çağır",
+        "window": "Bir eklenti penceresini aç, kapat veya değiştir",
+        "link": "Yerel bir eklenti klasörünü yerinde yükle",
+        "unlink": "Bağlı bir eklentiyi yüklemeyi bırak",
+        "validate": "Bir eklenti klasöründe sorun olup olmadığını denetle",
+        "new": "Şablondan eklenti oluştur",
+        "logs": "Bir eklentinin günlüğünü göster",
+        "search": "Eklenti mağazasında ara",
+        "unchecked_note": "Mağaza dışındaki eklentiler Serpantinum tarafından denetlenmez ve iki kez onay ister.",
+        "popup": "Bir eklenti açılır penceresini aç, kapat veya değiştir"
+      },
+      "core_missing": "serpantinum-core bulunamadı.",
+      "none": "Yüklü eklenti yok.",
+      "col_id": "ID",
+      "col_version": "Sürüm",
+      "col_source": "Kaynak",
+      "col_enabled": "Etkin",
+      "col_status": "Durum",
+      "yes": "evet",
+      "no": "hayır",
+      "label_name": "Ad",
+      "label_description": "Açıklama",
+      "label_authors": "Yazarlar",
+      "label_homepage": "Ana sayfa",
+      "label_repo": "Depo",
+      "label_ref": "Ref",
+      "label_commit": "Commit",
+      "label_current_commit": "Mevcut commit",
+      "label_new_commit": "Yeni commit",
+      "label_dir": "Dizin",
+      "label_permissions": "İzinler:",
+      "label_new_permissions": "Yeni izinler:",
+      "label_problems": "Sorunlar:",
+      "label_errors": "Hatalar:",
+      "label_warnings": "Uyarılar:",
+      "granted": "verildi",
+      "revoked": "geri alındı",
+      "status_checked": "denetlendi",
+      "status_unchecked": "denetlenmedi",
+      "status_local": "yerel",
+      "status_revoked": "geri çekildi: {REASON}",
+      "not_found": "'{ID}' eklentisi bulunamadı.",
+      "validation_failed": "Eklenti doğrulamayı geçemedi:",
+      "permissions_none": "Bu eklenti izin istemiyor.",
+      "confirm": "Bu eklenti yüklensin mi?",
+      "confirm_update": "Bu eklenti güncellensin mi?",
+      "checked_notice": "Serpantinum tarafından bu commit'te denetlendi.",
+      "checked_available": "Serpantinum tarafından denetlenmiş bir sürüm var ({REPO}). Yüklemek için: serpantinum plugin install {ID}",
+      "unchecked_title": "UYARI: bu üçüncü taraf bir eklentidir ve Serpantinum tarafından denetlenmemiştir.",
+      "unchecked_review": "Serpantinum'dan hiç kimse bu kodu incelemedi.",
+      "unchecked_access": "Eklentiler korumalı alanda çalışmaz ve sizin tüm erişiminizle çalışır; bu yüzden kötü amaçlı kod içerebilir, dosyalarınızı okuyabilir veya silebilir ya da parolalarınızı çalabilir.",
+      "unchecked_responsibility": "Olacak her şeyin tüm sorumluluğunu siz üstlenirsiniz.",
+      "unchecked_continue": "Devam etmek için yes yazın:",
+      "unchecked_sure": "Bunu yapmak istediğinizden emin misiniz? {REPO} yüklemek için yes yazın:",
+      "unchecked_no_terminal": "Bu eklenti Serpantinum tarafından denetlenmedi. Yalnızca kendinizin onaylayabileceği bir terminalden yüklenebilir veya güncellenebilir.",
+      "aborted": "Yükleme iptal edildi.",
+      "installed": "{NAME} {VERSION} ({ID}) yüklendi.",
+      "enabled": "{ID} etkinleştirildi.",
+      "disabled": "{ID} devre dışı bırakıldı.",
+      "removed": "{ID} kaldırıldı.",
+      "linked": "{ID}, {DIR} konumundan bağlandı.",
+      "unlinked": "{ID} bağlantısı kaldırıldı.",
+      "updates_none": "Tüm eklentiler güncel.",
+      "update_available": "{ID}: güncelleme var ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: daha yeni, denetlenmemiş kod var ({CURRENT} -> {LATEST}). Güncellemek için: serpantinum plugin update {ID}",
+      "update_needs_yes": "{ID} atlandı: yeni izinler istiyor. Bunu bir terminalde çalıştırın veya --yes ekleyin.",
+      "update_skipped": "{ID} atlandı.",
+      "updated": "{ID}, {VERSION} sürümüne güncellendi.",
+      "update_failed": "{ID} güncellenemedi: {ERROR}",
+      "valid": "Geçerli eklenti: {ID} {VERSION}",
+      "invalid": "Eklenti geçerli değil.",
+      "permission_granted": "{PERM} izni {ID} eklentisine verildi.",
+      "permission_revoked": "{PERM} izni {ID} eklentisinden geri alındı.",
+      "unknown_permission": "{ID}, '{PERM}' iznini istemiyor.",
+      "invalid_id": "'{ID}' geçerli bir eklenti kimliği değil. Küçük harf, rakam ve tire kullanın, örneğin yourname.yourplugin.",
+      "template_missing": "Eklenti şablonu eksik: {DIR}",
+      "dir_exists": "'{DIR}' dizini zaten var ve boş değil.",
+      "created": "{ID} eklentisi {DIR} içinde oluşturuldu.",
+      "no_logs": "{ID} için henüz günlük yok.",
+      "search_none": "Eklenti bulunamadı.",
+      "col_installed": "Yüklü",
+      "registry_stale": "Mağaza yenilenemedi, son kaydedilen liste gösteriliyor.",
+      "registry_error": "Mağaza yüklenemedi: {ERROR}",
+      "label_contributes": "Sağladıkları:"
     }
   },
   "daemon": {
@@ -3130,9 +3441,12 @@
     "title": "Yenilikler",
     "exit": "Çık",
     "notes": {
-      "cli_timers": "CLI'da zamanlayıcı, kronometre ve Pomodoro komutları",
-      "cli_help": "Her serpantinum komutu için çevrilmiş --help",
-      "bangla": "Bengalce çeviri",
+      "widget_editor": "Yenilenen widget düzenleyici: masaüstü uzaklaşır ve kenar çubuğu tüm widget'ların canlı önizlemesini gösterir",
+      "lock_editor": "Kilit ekranı düzenleyicisi de aynı yeni görünüme sahip",
+      "lock_plugins": "Eklenti widget'ları kilit ekranına yerleştirilebilir",
+      "plugins_page": "Yenilenen eklentiler sayfası: her eklentinin ayarları listenin yanında",
+      "settings_window": "Ayarlar pencere olarak açılabilir",
+      "screenshot_folders": "Ekran görüntüleri tarihe göre klasörlere ayrılabilir",
       "fixes": "Hata düzeltmeleri ve performans iyileştirmeleri"
     },
     "christmas": {
@@ -3142,6 +3456,95 @@
       "yes": "Evet, şenlendir",
       "title": "Noel güncellemesi",
       "no": "Hayır, teşekkürler"
+    }
+  },
+  "plugins": {
+    "addition_failed": "{name} yüklenemedi",
+    "permissions": {
+      "media": {
+        "label": "Medya",
+        "desc": "Çalan içeriği okuma ve medya oynatıcılarını denetleme"
+      },
+      "audio": {
+        "label": "Ses",
+        "desc": "Ses seviyesini okuma ve değiştirme, ses aygıtlarını görme"
+      },
+      "system": {
+        "label": "Sistem bilgisi",
+        "desc": "CPU, bellek, sıcaklık, disk ve pil durumunu okuma"
+      },
+      "network": {
+        "label": "Ağ",
+        "desc": "Ağ durumunu görme ve internet istekleri yapma"
+      },
+      "weather": {
+        "label": "Hava durumu",
+        "desc": "Güncel hava durumunu okuma"
+      },
+      "location": {
+        "label": "Konum",
+        "desc": "Yaklaşık konumunuzu okuma"
+      },
+      "compositor": {
+        "label": "Pencereler ve çalışma alanları",
+        "desc": "Pencereleri ve çalışma alanlarını görme ve aralarında geçiş yapma"
+      },
+      "notifications": {
+        "label": "Bildirimler",
+        "desc": "Bildirimleri okuma, temizleme ve sessize alma"
+      },
+      "clipboard": {
+        "label": "Pano",
+        "desc": "Pano geçmişini okuma ve metin kopyalama"
+      },
+      "wallpaper": {
+        "label": "Duvar kâğıdı",
+        "desc": "Duvar kâğıdını görme ve değiştirme"
+      },
+      "theme-control": {
+        "label": "Tema denetimi",
+        "desc": "Tema ön ayarlarını, Matugen renklerini ve kabuğun simgelerini değiştirme"
+      },
+      "power": {
+        "label": "Güç eylemleri",
+        "desc": "Kilitleme, askıya alma, yeniden başlatma, kapatma ve oturumu kapatma"
+      },
+      "shell-settings": {
+        "label": "Kabuk ayarları",
+        "desc": "Genel kabuk ayarlarını okuma ve değiştirme"
+      },
+      "ipc": {
+        "label": "Kabuk IPC'si",
+        "desc": "Kabuğun diğer IPC hedeflerini çağırma"
+      },
+      "exec": {
+        "label": "Komut çalıştırma",
+        "desc": "Kullanıcı haklarınızla herhangi bir programı çalıştırma"
+      },
+      "unknown": {
+        "label": "Bilinmeyen izin"
+      },
+      "brightness": {
+        "label": "Parlaklık",
+        "desc": "Ekran parlaklığını görme ve değiştirme"
+      }
+    },
+    "error": {
+      "badArgument": "Geçersiz argüman",
+      "core": "serpantinum-core çalıştırılamadı"
+    },
+    "problem": {
+      "badEntry": "{section} içindeki geçersiz {index}. girdi atlandı",
+      "idMismatch": "Manifest kimliği eklenti klasörüyle eşleşmiyor",
+      "mainFailed": "Ana dosya yüklenemedi: {error}",
+      "manifestInvalid": "Manifest geçerli değil",
+      "manifestMissing": "Manifest eksik",
+      "newerApi": "Daha yeni bir Serpantinum gerektirir",
+      "unknownContribution": "Desteklenmeyen katkı: {name}",
+      "copyFailed": "Eklenti canlı yeniden yükleme için hazırlanamadı: {error}",
+      "revoked": "Mağazadan kaldırıldı",
+      "partFailed": "{file} yüklenemedi: {error}",
+      "programMissing": "{name} yüklü değil"
     }
   }
 }

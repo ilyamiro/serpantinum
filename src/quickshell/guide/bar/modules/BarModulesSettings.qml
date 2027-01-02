@@ -46,6 +46,7 @@ GuideTab {
             "micShowIcon": true,
             "micShowPercent": true,
             "micLineThickness": 2,
+            "privacyStyle": "icon",
             "kbStyle": "button",
             "kbShowIcon": true,
             "mediaInfoMode": "duration",
@@ -88,6 +89,7 @@ GuideTab {
         "bt": "btStyle",
         "vol": "volStyle",
         "mic": "micStyle",
+        "privacy": "privacyStyle",
         "kb": "kbStyle",
         "media": "mediaStyle",
         "weather": "weatherStyle",
@@ -198,6 +200,8 @@ GuideTab {
     readonly property real micLineThickness: Number(barValues.micLineThickness !== undefined ? barValues.micLineThickness : 2)
     readonly property bool micShowIcon: (!micShowPercent) ? true : Boolean(barValues.micShowIcon !== undefined ? barValues.micShowIcon : true)
 
+    readonly property string privacyStyle: String(barValues.privacyStyle || "icon")
+
     readonly property string kbStyle: String(barValues.kbStyle || "button")
     readonly property bool kbShowIcon: Boolean(barValues.kbShowIcon !== undefined ? barValues.kbShowIcon : true)
 
@@ -241,6 +245,12 @@ GuideTab {
     function setModuleStyle(moduleId, styleName) {
         let k = styleKeyFor(moduleId);
         if (k) barCfg.set(k, styleName);
+    }
+
+    function setPluginModuleStyle(moduleId, styleName) {
+        let styles = Object.assign({}, barValues.moduleStyles || {});
+        styles[moduleId] = styleName;
+        barCfg.set("moduleStyles", styles);
     }
 
     function accentFor(moduleId) {
@@ -299,7 +309,9 @@ GuideTab {
     function setSysmonStats(list) { barCfg.set("sysmonStats", Array.from(list)); }
     function setWellbeingStyle(styleName) { barCfg.set("wellbeingStyle", styleName); }
     function setMenuStyle(styleName) { barCfg.set("menuStyle", styleName); }
-    function setMenuItems(list) { if (list && list.length > 0) barCfg.set("menuItems", Array.from(list)); }
+    function setMenuItems(list) {
+        if (list && list.length > 0) barCfg.set("menuItems", Array.from(list));
+    }
     function setMediaInfoMode(val) { barCfg.set("mediaInfoMode", val); }
     function setMediaWidth(val) { barCfg.set("mediaWidth", val); }
     function setMediaShowIcon(val) { barCfg.set("mediaShowIcon", val); }

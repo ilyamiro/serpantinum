@@ -241,6 +241,12 @@ Item {
         }
 
         if (needSave) loaderRoot.saveNow();
+        loaderRoot.announce(records);
+    }
+
+    function announce(records) {
+        WidgetSync.placed[loaderRoot.safeMonitorName] = records.map(record => ({ type: record.wType, id: record.wId }));
+        PluginManager.cleanWidgets(records.map(record => record.wType));
     }
 
     function saveNow() {
@@ -255,6 +261,7 @@ Item {
             data.push(loaderRoot.toJson(loaderRoot._pendingWidgets[i]));
         }
         layoutFile.save(data);
+        loaderRoot.announce(data);
     }
 
     JsonStateFile {

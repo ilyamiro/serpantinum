@@ -23,7 +23,6 @@
       "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
-      "welcome": "Willkommen",
       "general": "Allgemein",
       "display": "Bildschirm",
       "bar": "Leiste",
@@ -34,9 +33,7 @@
       "wellbeing": "Wohlbefinden",
       "tutorial": "Tutorial",
       "update": "Update",
-      "about": "Über",
       "display_widgets": "Widgets",
-      "display_general": "Allgemein",
       "osd": "OSD",
       "dock": "Dock",
       "bar_general": "Allgemein",
@@ -46,13 +43,18 @@
       "theme_appearance": "Darstellung",
       "theme_apps": "App-Design",
       "theme_wallpapers": "Hintergründe",
-      "general_main": "Allgemein",
       "general_presets": "Voreinstellungen",
       "general_presets_personal": "Persönlich",
       "general_presets_community": "Community",
       "general_weather": "Wetter",
+      "notifications_styles": "Stile",
+      "plugins": "Plugins",
+      "plugins_installed": "Installiert",
+      "home": "Startseite",
+      "general_main": "Allgemein",
+      "display_general": "Allgemein",
       "notifications_main": "Benachrichtigungen",
-      "notifications_styles": "Stile"
+      "about": "Über"
     },
     "launcher": {
       "position": {
@@ -266,9 +268,13 @@
       }
     },
     "welcome": {
+      "start_tutorial": "Tutorial starten",
+      "plugins": {
+        "title": "Community-Plugins ausprobieren",
+        "desc": "Füge Leistenmodule, Widgets und mehr von anderen Nutzern hinzu"
+      },
       "by_author": "von @{author}",
-      "about": "Über",
-      "start_tutorial": "Tutorial starten"
+      "about": "Über"
     },
     "tutorial": {
       "start": "Starten"
@@ -299,6 +305,14 @@
         "title": "Schnellaktionen",
         "desc": "Schwebendes Schnellaktions-Overlay aktivieren"
       },
+      "quickactions_fullscreen": {
+        "title": "Ränder im Vollbild freigeben",
+        "desc": "Schnellaktionen nicht über die Bildschirmränder öffnen, solange ein Fenster im Vollbild ist"
+      },
+      "separatewindow": {
+        "title": "Einstellungen in separatem Fenster öffnen",
+        "desc": "Einstellungen als normales, skalierbares Anwendungsfenster statt als Panel in der Shell öffnen"
+      },
       "daily_ping": {
         "title": "Täglicher Ping",
         "desc": "Sendet einmal täglich eine leere Anfrage, um aktive Nutzer zu zählen. Es werden keine Daten übertragen"
@@ -309,7 +323,8 @@
         "popup_title": "Standortdetails",
         "latitude": "Breitengrad",
         "longitude": "Längengrad",
-        "apply": "Anwenden"
+        "apply": "Anwenden",
+        "auto_detect": "Automatisch"
       },
       "weatherinterval": {
         "title": "Wetter-Aktualisierungsintervall",
@@ -338,6 +353,11 @@
           "button": "Voreinstellung speichern"
         },
         "empty": "Noch keine Voreinstellungen. Speichere dein aktuelles Setup, um eine zu erstellen",
+        "missing_plugins": {
+          "title": "Einige Plugins fehlen",
+          "body": "Nicht installiert oder ausgeschaltet: {names}. Installiere sie oder schalte sie ein und wende diese Voreinstellung erneut an, um das vollständige Aussehen zu erhalten",
+          "before": "Erstellt mit Plugins, die hier nicht installiert oder ausgeschaltet sind: {names}. Hole sie dir zuerst, sonst fehlen Teile dieser Voreinstellung"
+        },
         "confirm": {
           "title": "Voreinstellung anwenden?",
           "desc": "Möchtest du diese Voreinstellung wirklich anwenden, ohne zuerst deine eigenen Einstellungen zu speichern? Sie überschreibt deine aktuellen Einstellungen, die du dann nicht wiederherstellen kannst.",
@@ -362,6 +382,10 @@
         "share": {
           "done": "Preset exportiert",
           "saved": "Gespeichert unter {path}",
+          "left_out": {
+            "title": "Einige Plugins wurden weggelassen",
+            "body": "{names}: nicht im Marktplatz. Auf dem Bild können sie noch zu sehen sein"
+          },
           "failed": "Preset konnte nicht exportiert werden",
           "button": "Teilen",
           "too_many_images": "Geteilte Presets dürfen höchstens {max} Bilder enthalten. Dieses hat {count}"
@@ -432,6 +456,12 @@
         "show_distances": {
           "title": "Abstände anzeigen",
           "desc": "Abstände zwischen Widgets beim Verschieben oder Skalieren im Editor anzeigen"
+        },
+        "editor_style": {
+          "title": "Aussehen des Editors",
+          "desc": "Auswählen, wie der Widget-Editor aussieht",
+          "sidebar": "Seitenleiste",
+          "classic": "Klassisch"
         },
         "hide_presets": "Vorlagen verbergen",
         "choose_preset": "Vorlage wählen",
@@ -581,7 +611,8 @@
         "notifications": "Benachrichtigungen",
         "usage": "Systemauslastung",
         "microphone": "Mikrofon",
-        "dock": "Dock"
+        "dock": "Dock",
+        "privacy": "Datenschutzanzeige"
       },
       "position": {
         "title": "Leistenposition",
@@ -851,14 +882,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Zusatzinfo",
+          "desc": "Wähle, ob die Dauer oder der Interpret des Titels angezeigt wird",
+          "duration": "Dauer",
+          "author": "Interpret"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Breite",
+          "desc": "Breite des Bereichs für den Songtitel"
         },
         "show_icon": {
           "title": "Symbol anzeigen",
@@ -874,7 +905,7 @@
         },
         "preview": {
           "title": "Songtitel",
-          "author": "Song author"
+          "author": "Interpret"
         },
         "style": {
           "title": "Medienstil",
@@ -1012,6 +1043,26 @@
       "height": {
         "title": "Leistenhöhe",
         "desc": "Lege die Höhe der Leiste in Prozent fest"
+      },
+      "privacy": {
+        "style": {
+          "title": "Stil",
+          "desc": "Wähle das Aussehen der Datenschutzanzeige",
+          "name": {
+            "icon": "Symbol",
+            "button": "Schaltfläche",
+            "pill": "Pille"
+          },
+          "icon": "Einfache Symbole ohne Hintergrund",
+          "button": "Eigene gefüllte Schaltfläche für jedes Gerät",
+          "pill": "Beide Symbole in einer gefüllten Pille"
+        }
+      },
+      "plugin": {
+        "style": {
+          "title": "Stil",
+          "desc": "Wähle das Aussehen dieses Moduls"
+        }
       }
     },
     "theme": {
@@ -1319,7 +1370,7 @@
         "overall_limit": "Gesamtes Tageslimit",
         "off": "Aus",
         "app_limits": "App-Nutzungslimits",
-        "app_limits_desc": "Maximale Nutzungsdauer pro Anwendung und Tag festlegen",
+        "app_limits_desc": "Pausen-Overlay anzeigen, wenn die tägliche Nutzung einer App ihr Limit erreicht",
         "excluded_apps": "Ausgenommene Apps",
         "excluded_apps_desc": "Apps künftig von der Gesamterfassung ausschließen",
         "overall_limit_desc": "Benachrichtige mich, wenn die gesamte Bildschirmzeit diesen Wert erreicht",
@@ -1328,7 +1379,12 @@
         "picker_search": "Apps suchen...",
         "picker_empty": "Keine passenden Apps",
         "picker_apply": "Anwenden",
-        "picker_cancel": "Abbrechen"
+        "picker_cancel": "Abbrechen",
+        "picker_limit_title": "App-Limit hinzufügen",
+        "picker_exclude_title": "App ausschließen",
+        "removed_limit": "Limit für {app} entfernt",
+        "removed_excluded": "Erfassung für {app} wiederhergestellt",
+        "undo": "Rückgängig"
       },
       "notify": {
         "title": "Digitales Wohlbefinden"
@@ -1339,15 +1395,20 @@
       },
       "day": "Tag",
       "less": "Weniger",
-      "less_than_prev": "{time} weniger als am Vortag",
       "limit_progress": "{used} von {limit} Tageslimit",
       "limit_reached": "Tageslimit von {limit} erreicht",
       "more": "Mehr",
-      "more_than_prev": "{time} mehr als am Vortag",
       "peak_hour": "Spitzenstunde",
-      "same_as_prev": "Wie am Vortag",
       "week": "Woche",
-      "week_total": "Wochensumme"
+      "week_total": "Wochensumme",
+      "unit_min": " Min.",
+      "load_error": "Bildschirmzeitdaten konnten nicht geladen werden",
+      "retry": "Erneut versuchen",
+      "empty_day_hint": "Aktivitäten erscheinen hier, sobald Bildschirmzeit für diesen Tag erfasst wird",
+      "empty_week_hint": "Keine Bildschirmzeit für diese Woche erfasst",
+      "app_limit": "Tageslimit",
+      "app_limit_desc": "Pausen-Overlay anzeigen, wenn die tägliche Nutzung dieser App das Limit erreicht",
+      "app_excluded_note": "Von der Erfassung ausgeschlossen"
     },
     "update_available": "Update verfügbar",
     "autostart": {},
@@ -1387,8 +1448,7 @@
       }
     },
     "common": {
-      "show_bar": "Leiste anzeigen",
-      "unavailable": "Nicht verfügbar"
+      "show_bar": "Leiste anzeigen"
     },
     "position": {
       "custom": "Benutzerdefiniert"
@@ -1498,7 +1558,7 @@
         "workspace": "Nur aktive Arbeitsfläche"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Ohne Titel",
         "new_window": "Neues Fenster",
         "pin": "An Dock anheften",
         "unpin": "Vom Dock lösen"
@@ -1542,6 +1602,10 @@
         "title": "Screenshot-Ordner",
         "desc": "Ordner, in dem Screenshots gespeichert werden",
         "select_dir": "Ordner auswählen..."
+      },
+      "subfolder": {
+        "title": "Unterordner nach Datum",
+        "desc": "Datumsmuster wie %Y-%m oder %Y/%m-%d. Zum Ausschalten leer lassen"
       }
     },
     "weather": {
@@ -1634,13 +1698,137 @@
           "desc": "Schlechte Luftqualität wird vorhergesagt"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "button": "Installieren",
+        "cancel": "Abbrechen",
+        "permissions": "Dieses Plugin fragt Zugriff an auf",
+        "no_permissions": "Dieses Plugin benötigt keine Berechtigungen",
+        "failed": "Das Plugin konnte nicht gelesen werden",
+        "installing": "Plugin wird installiert...",
+        "updating": "Plugin wird aktualisiert..."
+      },
+      "installed": {
+        "title": "Installierte Plugins",
+        "count": "{count} installiert",
+        "empty": "Noch keine Plugins installiert",
+        "empty_marketplace": "Plugins findest du im Marktplatz",
+        "browse": "Plugins durchsuchen",
+        "filter": "Installierte Plugins filtern",
+        "no_results": "Keine Plugins entsprechen deiner Suche"
+      },
+      "update": {
+        "check": "Nach Updates suchen",
+        "none": "Alle Plugins sind aktuell",
+        "available": "Verfügbare Updates: {count}",
+        "button": "Aktualisieren",
+        "all": "Alle aktualisieren",
+        "new_permissions": "Einige Updates verlangen neue Berechtigungen",
+        "others": "Die anderen aktualisieren"
+      },
+      "source": {
+        "bundled": "Mitgeliefert",
+        "nix": "Nix"
+      },
+      "problems_count": "Probleme: {count}",
+      "safe": {
+        "title": "Alle Plugins deaktivieren",
+        "desc": "Keine Plugins laden, nützlich wenn sich die Shell seltsam verhält",
+        "env_notice": "Abgesicherter Modus ist über SERPANTINUM_NO_PLUGINS=1 aktiv",
+        "paused_notice": "Alle Plugins sind pausiert",
+        "reenable": "Wieder aktivieren",
+        "crash_notice": "Die Shell ist zweimal hintereinander abgestürzt. Plugins bleiben aus, bis du sie einschaltest oder die Shell neu startest"
+      },
+      "problems": "Probleme",
+      "revoked_notice": "Nicht geladen, dieses Plugin wurde widerrufen",
+      "unchecked_notice": "Nicht von Serpantinum geprüft. Es kann nur im Terminal aktualisiert werden",
+      "permissions": "Berechtigungen",
+      "unknown_permission": "Unbekannte Berechtigung",
+      "reload": "Neu laden",
+      "open_folder": "Ordner öffnen",
+      "open_log": "Protokoll öffnen",
+      "remove": "Entfernen",
+      "remove_data": "Mit Daten entfernen",
+      "confirm_click": "Zum Bestätigen erneut klicken",
+      "settings": "Plugin-Einstellungen",
+      "settings_unavailable": "Aktiviere das Plugin, um seine Einstellungen zu sehen",
+      "contributions": "Stellt bereit",
+      "contrib": {
+        "barModules": "Leistenmodule",
+        "widgets": "Widgets",
+        "windows": "Fenster",
+        "popups": "Popups",
+        "launcher": "Launcher-Anbieter",
+        "quickActions": "Schnellaktionen",
+        "settingsTabs": "Einstellungs-Tabs",
+        "settingsCards": "Einstellungs-Karten",
+        "menuItems": "Menüeinträge",
+        "additions": "Ergänzungen in Fenstern",
+        "ipc": "IPC-Methoden"
+      },
+      "additions": {
+        "title": "In den Fenstern der Shell",
+        "desc": "Schalte aus, was du nicht sehen möchtest",
+        "desktop_menu": "Desktopmenü"
+      },
+      "managed_nix": "Von Nix verwaltet",
+      "live_reload": "Live-Reload",
+      "badge": {
+        "checked": "Geprüft",
+        "local": "Lokal",
+        "unchecked": "Ungeprüft",
+        "revoked": "Widerrufen",
+        "disabled": "Deaktiviert"
+      },
+      "popup": {
+        "title": "Dieses Plugin installieren?",
+        "update_title": "Dieses Plugin aktualisieren?",
+        "already": "Dieses Plugin ist bereits installiert",
+        "done": "Plugin installiert",
+        "checked": "Von Serpantinum geprüft",
+        "adds": "Was es hinzufügt",
+        "new": "Neu",
+        "no_sandbox": "Plugins laufen nicht in einer Sandbox. Sie haben deinen vollen Zugriff, und das Abschalten einer Berechtigung deaktiviert nur die entsprechende Hilfsfunktion der Shell.",
+        "open_settings": "Einstellungen öffnen",
+        "close": "Schließen",
+        "failed": "Das Plugin konnte nicht installiert werden",
+        "not_approved": "Hier können nur Plugins aus dem Marktplatz installiert werden",
+        "revoked": "Dieses Plugin wurde im Marktplatz widerrufen",
+        "updated": "Plugin aktualisiert",
+        "updated_many": "Plugins aktualisiert",
+        "reloading": "Shell wird neu geladen..."
+      },
+      "programs": {
+        "title": "Verwendete Programme",
+        "missing": "nicht installiert",
+        "optional": "optional"
+      }
+    },
+    "sections": {
+      "placement": "Größe und Position",
+      "search": "Suchen und Öffnen",
+      "shown_for": "Auch anzeigen bei",
+      "behavior": "Verhalten",
+      "timeouts": "Anzeigedauer",
+      "sounds": "Töne",
+      "style": "Stil",
+      "modules": "Module auf der Leiste",
+      "profile": "Profil",
+      "region": "Zeit und Standort",
+      "privacy": "Datenschutz",
+      "wallpaper_picker": "Ordner und Auswahl",
+      "wallpaper_change": "Hintergrundwechsel",
+      "dock_hover": "Hover-Effekt",
+      "hiding": "Ausblenden",
+      "running": "Laufende Apps"
     }
   },
   "sysnotif": {
     "battery": {
       "app_name": "System",
       "full_title": "Akku voll",
-      "full_body": "Akku ist vollständig geladen (100%).",
+      "full_body": "Akku ist vollständig geladen ({pct}%).",
       "low_title": "Akku schwach",
       "low_body": "Akkustand liegt bei {pct}%. Bitte Ladegerät anschließen.",
       "critical_title": "Akkustand kritisch",
@@ -1722,7 +1910,8 @@
     "calc_result": "Rechenergebnis (Eingabetaste zum Kopieren)",
     "command_hint": "Gib einen Befehl zum Ausführen ein",
     "command_run": "Befehl ausführen: {cmd}",
-    "no_emojis_found": "Keine Emojis gefunden"
+    "no_emojis_found": "Keine Emojis gefunden",
+    "placeholder_plugin": "In {name} suchen..."
   },
   "calendar": {
     "loading": "Laden...",
@@ -1772,7 +1961,6 @@
     "default_user": "Benutzer",
     "unknown": "Unbekannt",
     "redactor": {
-      "done": "Fertig",
       "element": {
         "avatar": "Avatar",
         "user": "Benutzer",
@@ -1815,10 +2003,15 @@
         }
       },
       "setting": {
-        "show_text": "Text anzeigen"
+        "show_text": "Text anzeigen",
+        "clicks": "Klicks erlauben"
       },
       "category": {
         "lockscreen": "Sperrbildschirm"
+      },
+      "page": {
+        "screen": "Bildschirm",
+        "panel": "Panel"
       }
     }
   },
@@ -1871,7 +2064,10 @@
     "searching_lyrics": "Suche Songtext...",
     "no_lyrics": "Kein Songtext gefunden",
     "select_local_file": "Lokale Datei auswählen",
-    "lyrics": "Songtext"
+    "lyrics": "Songtext",
+    "unknown_track": "Unbekannter Titel",
+    "bluetooth_audio": "Bluetooth-Audio",
+    "usb_audio": "USB-Audio"
   },
   "network": {
     "tabs": {
@@ -1890,7 +2086,10 @@
       "disconnected": "Getrennt",
       "disconnecting": "Wird getrennt...",
       "hold": "Warten...",
-      "connected": "Verbunden"
+      "connected": "Verbunden",
+      "secured": "Gesichert",
+      "enterprise": "{protocol} Enterprise",
+      "headset": "Headset (HFP)"
     },
     "actions": {
       "unpair": "Entkoppeln",
@@ -2061,6 +2260,14 @@
     "no_microphones": "Keine Mikrofone (PulseAudio installieren)",
     "qr_timeout": "Scan abgelaufen oder fehlgeschlagen.",
     "qr_not_found": "Kein QR-Code gefunden.",
+    "recording": {
+      "quality": "Qualität",
+      "medium": "Mittel",
+      "high": "Hoch",
+      "very_high": "Sehr hoch",
+      "ultra": "Ultra",
+      "frame_rate": "Bildrate"
+    },
     "notifications": {
       "screenshot_app_name": "Screenshot",
       "recorder_app_name": "Bildschirmaufnahme",
@@ -2123,7 +2330,8 @@
       "discharging": "Entlädt",
       "left_time": "Noch {hours} Std. {mins} Min.",
       "until_full": "bis voll",
-      "remaining": "verbleibend"
+      "remaining": "verbleibend",
+      "not_found": "Kein Akku gefunden"
     },
     "actions": {
       "system_name": "System",
@@ -2141,7 +2349,10 @@
       "outputs": "Ausgänge",
       "inputs": "Eingänge",
       "streams": "Streams"
-    }
+    },
+    "unknown_device": "Unbekanntes Gerät",
+    "unknown_app": "Unbekannte App",
+    "audio_stream": "Audiostream"
   },
   "wallpaper": {
     "notifications": {
@@ -2251,7 +2462,8 @@
     },
     "redactor": {
       "no_widgets_active": "Keine Widgets aktiv",
-      "click_to_add": "Eine Kategorie wählen oder in der unteren Leiste suchen, um ein Widget hinzuzufügen",
+      "click_to_add": "Ein Widget in der Seitenleiste wählen, um es hinzuzufügen",
+      "click_to_add_toolbar": "Eine Kategorie in der unteren Leiste wählen, um ein Widget hinzuzufügen",
       "done": "Fertig",
       "widget_singular": "Widget",
       "widgets_plural": "Widgets",
@@ -2260,11 +2472,11 @@
         "media": "Medien",
         "system": "System",
         "info": "Info",
-        "other": "Sonstiges"
+        "other": "Sonstiges",
+        "plugins": "Plugins"
       },
       "search": "Widgets suchen",
-      "results": "Ergebnisse",
-      "no_results": "Nichts gefunden"
+      "results": "Ergebnisse"
     },
     "types": {
       "snake": "Schlange",
@@ -2656,13 +2868,15 @@
       },
       "screenshot": {
         "full": "Den fokussierten Monitor sofort aufnehmen",
-        "edit": "Die Aufnahme im Satty-Editor öffnen",
+        "edit": "Das Auswahl-Overlay mit aktivierten Zeichenwerkzeugen öffnen",
         "record": "Eine Bildschirmaufnahme starten oder beenden",
         "scan_qr": "Den gewählten Bereich nach QR-Codes durchsuchen",
         "ocr": "Den Text im gewählten Bereich kopieren",
         "color_picker": "Die Farbpipette öffnen",
         "geometry": "Aufzunehmender Bereich",
         "backend": "Aufnahme-Backend",
+        "fps": "Bildrate der Aufnahme",
+        "quality": "Qualität der Aufnahme",
         "desk_vol": "Lautstärke des Desktop-Tons in Aufnahmen",
         "desk_mute": "Desktop-Ton in Aufnahmen stummschalten",
         "mic_vol": "Mikrofonlautstärke in Aufnahmen",
@@ -2686,6 +2900,103 @@
         "note_output": "Ohne Ausgang ändern sich alle Ausgänge.",
         "note_schedule": "Ohne Koordinaten oder mit 0 0 wechselt der Zeitplan um 19:00 zur Nacht und um 06:30 zum Tag."
       }
+    },
+    "plugin": {
+      "desc": "Plugins installieren, verwalten und entwickeln",
+      "help": {
+        "description": "Shell-Plugins installieren, verwalten und entwickeln.",
+        "list": "Installierte und mitgelieferte Plugins auflisten",
+        "info": "Details eines Plugins anzeigen",
+        "install": "Ein Plugin per Marktplatz-ID, owner/repo[@ref] oder GitHub-URL installieren",
+        "update": "Plugins aktualisieren oder nach Updates suchen",
+        "remove": "Ein Plugin entfernen (--purge löscht auch seine Daten)",
+        "enable": "Ein Plugin aktivieren",
+        "disable": "Ein Plugin deaktivieren",
+        "permissions": "Berechtigungen anzeigen, erteilen oder entziehen",
+        "ipc": "IPC-Methoden eines Plugins auflisten oder aufrufen",
+        "window": "Ein Plugin-Fenster öffnen, schließen oder umschalten",
+        "link": "Einen lokalen Plugin-Ordner direkt einbinden",
+        "unlink": "Ein verknüpftes Plugin nicht mehr laden",
+        "validate": "Einen Plugin-Ordner auf Probleme prüfen",
+        "new": "Ein Plugin aus der Vorlage erstellen",
+        "logs": "Das Protokoll eines Plugins anzeigen",
+        "search": "Den Plugin-Marktplatz durchsuchen",
+        "unchecked_note": "Plugins außerhalb des Marktplatzes werden nicht von Serpantinum geprüft und müssen zweimal bestätigt werden.",
+        "popup": "Ein Plugin-Popup öffnen, schließen oder umschalten"
+      },
+      "core_missing": "serpantinum-core wurde nicht gefunden.",
+      "none": "Keine Plugins installiert.",
+      "col_id": "ID",
+      "col_version": "Version",
+      "col_source": "Quelle",
+      "col_enabled": "Aktiviert",
+      "col_status": "Status",
+      "yes": "ja",
+      "no": "nein",
+      "label_name": "Name",
+      "label_description": "Beschreibung",
+      "label_authors": "Autoren",
+      "label_homepage": "Webseite",
+      "label_repo": "Repository",
+      "label_ref": "Ref",
+      "label_commit": "Commit",
+      "label_current_commit": "Aktueller Commit",
+      "label_new_commit": "Neuer Commit",
+      "label_dir": "Verzeichnis",
+      "label_permissions": "Berechtigungen:",
+      "label_new_permissions": "Neue Berechtigungen:",
+      "label_problems": "Probleme:",
+      "label_errors": "Fehler:",
+      "label_warnings": "Warnungen:",
+      "granted": "erteilt",
+      "revoked": "entzogen",
+      "status_checked": "geprüft",
+      "status_unchecked": "ungeprüft",
+      "status_local": "lokal",
+      "status_revoked": "widerrufen: {REASON}",
+      "not_found": "Plugin '{ID}' wurde nicht gefunden.",
+      "validation_failed": "Das Plugin hat die Prüfung nicht bestanden:",
+      "permissions_none": "Dieses Plugin benötigt keine Berechtigungen.",
+      "confirm": "Dieses Plugin installieren?",
+      "confirm_update": "Dieses Plugin aktualisieren?",
+      "checked_notice": "Von Serpantinum bei diesem Commit geprüft.",
+      "checked_available": "Es gibt eine von Serpantinum geprüfte Version ({REPO}). Zum Installieren: serpantinum plugin install {ID}",
+      "unchecked_title": "WARNUNG: Dieses Plugin stammt von Dritten und wurde nicht von Serpantinum geprüft.",
+      "unchecked_review": "Niemand von Serpantinum hat diesen Code überprüft.",
+      "unchecked_access": "Plugins laufen nicht in einer Sandbox und haben deinen vollen Zugriff. Es kann also Schadcode enthalten, der deine Dateien lesen oder löschen oder deine Passwörter stehlen könnte.",
+      "unchecked_responsibility": "Du übernimmst die volle Verantwortung für alles, was passiert.",
+      "unchecked_continue": "Gib zum Fortfahren yes ein:",
+      "unchecked_sure": "Bist du sicher, dass du das wirklich tun willst? Gib yes ein, um {REPO} zu installieren:",
+      "unchecked_no_terminal": "Dieses Plugin wurde nicht von Serpantinum geprüft. Es kann nur in einem Terminal installiert oder aktualisiert werden, wo du es selbst bestätigen kannst.",
+      "aborted": "Installation abgebrochen.",
+      "installed": "{NAME} {VERSION} ({ID}) installiert.",
+      "enabled": "{ID} aktiviert.",
+      "disabled": "{ID} deaktiviert.",
+      "removed": "{ID} entfernt.",
+      "linked": "{ID} aus {DIR} verknüpft.",
+      "unlinked": "Verknüpfung von {ID} aufgehoben.",
+      "updates_none": "Alle Plugins sind aktuell.",
+      "update_available": "{ID}: Update verfügbar ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: neuerer ungeprüfter Code ({CURRENT} -> {LATEST}). Zum Aktualisieren: serpantinum plugin update {ID}",
+      "update_needs_yes": "{ID} übersprungen: Es verlangt neue Berechtigungen. Führe dies in einem Terminal aus oder füge --yes hinzu.",
+      "update_skipped": "{ID} übersprungen.",
+      "updated": "{ID} auf {VERSION} aktualisiert.",
+      "update_failed": "{ID} konnte nicht aktualisiert werden: {ERROR}",
+      "valid": "Gültiges Plugin: {ID} {VERSION}",
+      "invalid": "Das Plugin ist ungültig.",
+      "permission_granted": "{PERM} für {ID} erteilt.",
+      "permission_revoked": "{PERM} für {ID} entzogen.",
+      "unknown_permission": "{ID} fragt die Berechtigung '{PERM}' nicht an.",
+      "invalid_id": "'{ID}' ist keine gültige Plugin-ID. Verwende Kleinbuchstaben, Ziffern und Bindestriche, zum Beispiel deinname.deinplugin.",
+      "template_missing": "Die Plugin-Vorlage fehlt: {DIR}",
+      "dir_exists": "Das Verzeichnis '{DIR}' existiert bereits und ist nicht leer.",
+      "created": "Plugin {ID} in {DIR} erstellt.",
+      "no_logs": "Für {ID} gibt es noch kein Protokoll.",
+      "search_none": "Keine Plugins gefunden.",
+      "col_installed": "Installiert",
+      "registry_stale": "Der Marktplatz konnte nicht aktualisiert werden, die zuletzt gespeicherte Liste wird angezeigt.",
+      "registry_error": "Der Marktplatz konnte nicht geladen werden: {ERROR}",
+      "label_contributes": "Stellt bereit:"
     }
   },
   "daemon": {
@@ -3131,9 +3442,12 @@
     "title": "Was ist neu",
     "exit": "Beenden",
     "notes": {
-      "cli_timers": "Timer-, Stoppuhr- und Pomodoro-Befehle in der CLI",
-      "cli_help": "Übersetztes --help für jeden serpantinum-Befehl",
-      "bangla": "Bengalische Übersetzung",
+      "widget_editor": "Neu gestalteter Widget-Editor: Der Desktop zoomt heraus und eine Seitenleiste zeigt Live-Vorschauen aller Widgets",
+      "lock_editor": "Der Sperrbildschirm-Editor hat dasselbe neue Aussehen",
+      "lock_plugins": "Plugin-Widgets lassen sich auf dem Sperrbildschirm platzieren",
+      "plugins_page": "Neu gestaltete Plugin-Seite mit den Einstellungen jedes Plugins neben der Liste",
+      "settings_window": "Einstellungen lassen sich als Fenster öffnen",
+      "screenshot_folders": "Screenshots lassen sich nach Datum in Ordner sortieren",
       "fixes": "Fehlerbehebungen und Leistungsverbesserungen"
     },
     "christmas": {
@@ -3143,6 +3457,95 @@
       "yes": "Ja, festlich gestalten",
       "title": "Weihnachts-Update",
       "no": "Nein, danke"
+    }
+  },
+  "plugins": {
+    "addition_failed": "{name} konnte nicht geladen werden",
+    "permissions": {
+      "media": {
+        "label": "Medien",
+        "desc": "Lesen, was gerade läuft, und Mediaplayer steuern"
+      },
+      "audio": {
+        "label": "Audio",
+        "desc": "Lautstärke lesen und ändern und Audiogeräte sehen"
+      },
+      "system": {
+        "label": "Systeminfo",
+        "desc": "CPU-, Speicher-, Temperatur-, Datenträger- und Akkustatus lesen"
+      },
+      "network": {
+        "label": "Netzwerk",
+        "desc": "Netzwerkstatus sehen und Internetanfragen senden"
+      },
+      "weather": {
+        "label": "Wetter",
+        "desc": "Das aktuelle Wetter lesen"
+      },
+      "location": {
+        "label": "Standort",
+        "desc": "Deinen ungefähren Standort lesen"
+      },
+      "compositor": {
+        "label": "Fenster und Arbeitsbereiche",
+        "desc": "Fenster und Arbeitsbereiche sehen und zwischen ihnen wechseln"
+      },
+      "notifications": {
+        "label": "Benachrichtigungen",
+        "desc": "Benachrichtigungen lesen, löschen und stummschalten"
+      },
+      "clipboard": {
+        "label": "Zwischenablage",
+        "desc": "Den Verlauf der Zwischenablage lesen und Text kopieren"
+      },
+      "wallpaper": {
+        "label": "Hintergrundbild",
+        "desc": "Das Hintergrundbild sehen und ändern"
+      },
+      "theme-control": {
+        "label": "Designsteuerung",
+        "desc": "Design-Voreinstellungen, Matugen-Farben und die Symbole der Shell wechseln"
+      },
+      "power": {
+        "label": "Energieaktionen",
+        "desc": "Sperren, Standby, Neustart, Ausschalten und Abmelden"
+      },
+      "shell-settings": {
+        "label": "Shell-Einstellungen",
+        "desc": "Die globalen Shell-Einstellungen lesen und ändern"
+      },
+      "ipc": {
+        "label": "Shell-IPC",
+        "desc": "Andere IPC-Ziele der Shell aufrufen"
+      },
+      "exec": {
+        "label": "Befehle ausführen",
+        "desc": "Beliebige Programme mit deinen Benutzerrechten ausführen"
+      },
+      "unknown": {
+        "label": "Unbekannte Berechtigung"
+      },
+      "brightness": {
+        "label": "Helligkeit",
+        "desc": "Die Bildschirmhelligkeit sehen und ändern"
+      }
+    },
+    "error": {
+      "badArgument": "Ungültiges Argument",
+      "core": "serpantinum-core konnte nicht ausgeführt werden"
+    },
+    "problem": {
+      "badEntry": "Ungültigen Eintrag {index} in {section} übersprungen",
+      "idMismatch": "Die Manifest-ID stimmt nicht mit dem Plugin-Ordner überein",
+      "mainFailed": "Hauptdatei konnte nicht geladen werden: {error}",
+      "manifestInvalid": "Manifest ist ungültig",
+      "manifestMissing": "Manifest fehlt",
+      "newerApi": "Erfordert ein neueres Serpantinum",
+      "unknownContribution": "Nicht unterstützter Beitrag: {name}",
+      "copyFailed": "Das Plugin konnte nicht für das Live-Neuladen vorbereitet werden: {error}",
+      "revoked": "Aus dem Marktplatz entfernt",
+      "partFailed": "{file} konnte nicht geladen werden: {error}",
+      "programMissing": "{name} ist nicht installiert"
     }
   }
 }

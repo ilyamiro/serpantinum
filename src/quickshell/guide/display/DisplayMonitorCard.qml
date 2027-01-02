@@ -218,6 +218,8 @@ Rectangle {
                     title: I18n.t("guide.display.temperature.title")
                     description: monDelegate.filterAuto ? I18n.t("guide.display.temperature.desc_auto") : I18n.t("guide.display.temperature.desc")
 
+                    SliderValue { slider: temperatureSlider }
+
                     Draggable {
                         id: temperatureSlider
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -270,6 +272,8 @@ Rectangle {
                 running: monDelegate.tab.scaleDebounceTimer.running && monDelegate.tab.pendingMonScaleName === monDelegate.monName
                 accentColor: ThemeBackend.mauve
             }
+
+            SliderValue { slider: uiScaleSlider }
 
             Draggable {
                 id: uiScaleSlider

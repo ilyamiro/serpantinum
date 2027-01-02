@@ -35,6 +35,8 @@ const config: Config = {
       process.env.NODE_ENV === 'development'
         ? 'http://localhost:8787'
         : 'https://api.serpantinum.dev',
+    pluginRegistry:
+      process.env.PLUGIN_REGISTRY ?? 'https://raw.githubusercontent.com/ilyamiro/serpantinum-plugins/HEAD/registry.json',
   },
 
   plugins: [changelogPlugin],
@@ -160,6 +162,11 @@ const config: Config = {
           position: 'left',
         },
         {
+          to: '/marketplace',
+          label: 'Plugins',
+          position: 'left',
+        },
+        {
           to: '/changelog',
           label: 'Changelog',
           position: 'left',
@@ -189,6 +196,13 @@ const config: Config = {
           position: 'right',
           className: 'navbar-telegram-link',
           'aria-label': 'Telegram channel',
+        },
+        {
+          href: 'https://discord.gg/5MgShdKbSv',
+          label: 'Discord',
+          position: 'right',
+          className: 'navbar-discord-link',
+          'aria-label': 'Discord server',
         },
         {
           href: 'https://ko-fi.com/ilyamiro',
@@ -232,6 +246,10 @@ const config: Config = {
             {
               label: 'Telegram',
               href: 'https://t.me/serpantinum_git',
+            },
+            {
+              label: 'Discord',
+              href: 'https://discord.gg/5MgShdKbSv',
             },
             {
               label: 'Support on Ko-fi',

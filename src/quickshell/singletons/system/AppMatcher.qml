@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import "../../"
 import "AppMatcherInternal.js" as Internal
 
 Item {
@@ -129,22 +130,23 @@ Item {
         });
     }
 
+    readonly property string missingIcon: Caching.serpantinumDir + "/assets/missing-icon.png"
+
     function iconSource(icon) {
         let ic = String(icon || "");
         if (ic === "") return "";
+        if (ic.startsWith("image://icon/") && ic.indexOf("?") === -1) return root._themeSource(ic.substring("image://icon/".length));
         if (ic.startsWith("file://") || ic.startsWith("image://") || ic.startsWith("http://") || ic.startsWith("https://")) return ic;
-        if (ic.startsWith("/")) return "file://" + ic;
-        return "image://icon/" + ic.replace(/\.(png|svg|xpm|ico)$/i, "");
+        if (ic.startsWith("/")) return Caching.fileUrl(ic);
+        return root._themeSource(ic.replace(/\.(png|svg|xpm|ico)$/i, ""));
     }
 
-    property var missingIconCache: ({})
+    function _themeSource(name) {
+        return "image://icon/" + IconTheme.resolve(name) + "?fallback=" + root.missingIcon;
+    }
 
-    function iconMissing(source) {
-        let src = String(source || "");
-        if (!src.startsWith("image://icon/") || src.indexOf("?") !== -1) return false;
-        let name = src.substring(13);
-        if (root.missingIconCache[name] === undefined) root.missingIconCache[name] = Quickshell.iconPath(name, true) === "";
-        return root.missingIconCache[name];
+    function iconMissing(image) {
+        return image.implicitWidth <= 2;
     }
 
     Connections {

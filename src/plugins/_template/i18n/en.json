@@ -1,0 +1,11 @@
+{
+  "name": "Counter",
+  "description": "A small counter in the bar, a popup and a desktop widget",
+  "tooltip": "Click to open, middle click to add",
+  "add": "Add",
+  "reset": "Reset",
+  "set_title": "Title",
+  "set_title_desc": "Shown above the number",
+  "set_step": "Step",
+  "set_show_title": "Show title"
+}

@@ -1,12 +1,13 @@
 import { callback, devLogin, login, logout, me } from "./auth";
 import { listAuthors } from "./authors";
-import { deleteComment, listComments, postComment } from "./comments";
+import { deleteComment, deletePluginComment, listComments, listPluginComments, postComment, postPluginComment } from "./comments";
 import { runCron } from "./cron";
 import type { Env } from "./env";
 import { ApiError } from "./errors";
 import { listExplore } from "./explore";
 import type { Ctx } from "./http";
 import { corsHeaders, errorResponse, json } from "./http";
+import { bookmark, listPluginStats, recordPluginDownload, unbookmark } from "./plugins";
 import { deletePreset, getPreset, like, listFresh, listPresets, listTags, recordDownload, report, setBanned, setHidden, unlike } from "./presets";
 import { contentTypeFor, readDevFile } from "./storage";
 import { uploadPreset } from "./upload";
@@ -14,6 +15,7 @@ import { uploadPreset } from "./upload";
 type Handler = (ctx: Ctx) => Promise<Response>;
 
 const ID = "([a-z0-9]{6,32})";
+const PLUGIN_ID = "(?=[^/]{3,64}/)([a-z0-9-]+(?:\\.[a-z0-9-]+)+)";
 
 const routes: [string, RegExp, Handler][] = [
   ["GET", /^\/v1\/presets$/, listPresets],
@@ -31,6 +33,13 @@ const routes: [string, RegExp, Handler][] = [
   ["GET", new RegExp(`^/v1/presets/${ID}/comments$`), listComments],
   ["POST", new RegExp(`^/v1/presets/${ID}/comments$`), postComment],
   ["DELETE", new RegExp(`^/v1/presets/${ID}/comments/([0-9]{1,15})$`), deleteComment],
+  ["GET", /^\/v1\/plugins$/, listPluginStats],
+  ["POST", new RegExp(`^/v1/plugins/${PLUGIN_ID}/download$`), recordPluginDownload],
+  ["PUT", new RegExp(`^/v1/plugins/${PLUGIN_ID}/bookmark$`), bookmark],
+  ["DELETE", new RegExp(`^/v1/plugins/${PLUGIN_ID}/bookmark$`), unbookmark],
+  ["GET", new RegExp(`^/v1/plugins/${PLUGIN_ID}/comments$`), listPluginComments],
+  ["POST", new RegExp(`^/v1/plugins/${PLUGIN_ID}/comments$`), postPluginComment],
+  ["DELETE", new RegExp(`^/v1/plugins/${PLUGIN_ID}/comments/([0-9]{1,15})$`), deletePluginComment],
   ["GET", /^\/v1\/me$/, me],
   ["GET", /^\/v1\/auth\/login$/, login],
   ["GET", /^\/v1\/auth\/callback$/, callback],

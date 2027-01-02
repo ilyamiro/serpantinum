@@ -63,8 +63,9 @@ BarFaceBase {
     readonly property var progressPlayer: isVertical ? targetPlayer : player
     readonly property real playProgress: {
         if (isPreview) return 0.42;
-        if (!progressPlayer || !(progressPlayer.length > 0)) return 0;
-        return Math.max(0, Math.min(1, MprisController.livePosition / progressPlayer.length));
+        let len = MprisController.trackLength(progressPlayer);
+        if (!(len > 0)) return 0;
+        return Math.max(0, Math.min(1, MprisController.livePosition / len));
     }
 
     property var player: MprisController.activePlayer
@@ -79,13 +80,7 @@ BarFaceBase {
         ? (targetPlayer ? (targetPlayer.playbackState === MprisPlaybackState.Playing || targetPlayer.isPlaying) : false)
         : (isPreview || (isMediaActive && (player ? (player.playbackState === MprisPlaybackState.Playing || player.isPlaying) : MprisController.isPlaying)))
 
-    property string rawArtUrl: {
-        if (!targetPlayer) return "";
-        if (targetPlayer === MprisController.activePlayer) {
-            return MprisController.artUrl;
-        }
-        return targetPlayer.trackArtUrl || "";
-    }
+    property string rawArtUrl: MprisController.targetArtUrl
 
     property string activeArtUrl: {
         if (isPreview || !rawArtUrl) return "";
@@ -104,7 +99,7 @@ BarFaceBase {
         if (isPreview) return showRemaining ? "-02:18" : "01:24";
         if (!isMediaActive || !progressPlayer) return "--:--";
         let pos = MprisController.livePosition;
-        let len = progressPlayer.length;
+        let len = MprisController.trackLength(progressPlayer);
         if (showRemaining && len > 0) return "-" + MprisController.formatTime(len - pos);
         return MprisController.formatTime(pos);
     }
@@ -360,6 +355,8 @@ BarFaceBase {
                                     source: mediaArtImg
                                     maskEnabled: true
                                     maskSource: mediaArtMask
+                                    maskThresholdMin: 0.5
+                                    maskSpreadAtMin: 1.0
                                     visible: root.hasArt && mediaArtImg.status === Image.Ready
                                 }
 
@@ -411,7 +408,7 @@ BarFaceBase {
                                 Text {
                                     text: root.infoMode === "author"
                                         ? (root.isPreview ? I18n.t("guide.bar.media.preview.author", "Song author") : (isMediaActive && player ? (player.trackArtist || "") : ""))
-                                        : (root.isPreview ? "01:24 / 03:42" : (isMediaActive && player ? (MprisController.formatTime(MprisController.livePosition) + " / " + MprisController.formatTime(player.length)) : ""))
+                                        : (root.isPreview ? "01:24 / 03:42" : (isMediaActive && player ? (MprisController.formatTime(MprisController.livePosition) + " / " + MprisController.formatLength(player)) : ""))
                                     font.family: ThemeBackend.fontFamily
                                     font.weight: Font.Black
                                     font.pixelSize: root.s(root.isCompact ? 9 : 10)
@@ -548,7 +545,7 @@ BarFaceBase {
                     Text {
                         anchors.centerIn: parent
                         text: "󰎈"
-                        font.family: ThemeBackend.fontFamily
+                        font.family: ThemeBackend.iconFont
                         font.pixelSize: root.s(root.isCompact ? 12 : 13)
                         color: root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0
                         visible: !isMediaActive || root.activeArtUrl === ""
@@ -567,6 +564,8 @@ BarFaceBase {
                         source: sideArtImg
                         maskEnabled: true
                         maskSource: sideArtMask
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1.0
                         visible: isMediaActive && root.activeArtUrl !== "" && sideArtImg.status === Image.Ready
                     }
 
@@ -748,6 +747,8 @@ BarFaceBase {
                             source: miniArtImg
                             maskEnabled: true
                             maskSource: miniArtMask
+                            maskThresholdMin: 0.5
+                            maskSpreadAtMin: 1.0
                             visible: root.ambientArtUrl !== "" && miniArtImg.status === Image.Ready
                         }
 

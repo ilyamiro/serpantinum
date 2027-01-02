@@ -227,6 +227,33 @@ var SURFACES = {
     }
 };
 
+function registerSurface(key, def) {
+    var centered = def.anchor === "center";
+    var center = { anchor: "center" };
+    SURFACES[key] = {
+        id: key,
+        aliases: [],
+        host: "master",
+        comp: def.comp,
+        barRelative: def.barRelative !== undefined ? def.barRelative : !centered,
+        draggable: false,
+        preservePosition: false,
+        exclusiveGroup: "popover",
+        w: def.w,
+        h: def.h,
+        pos: def.pos || (centered ? { "top": center, "bottom": center, "left": center, "right": center } : {
+            "top": { anchor: "top-right", mt: 52, mr: 4 },
+            "bottom": { anchor: "bottom-right", mb: 52, mr: 4 },
+            "left": { anchor: "bottom-left", ml: 52, mb: 4 },
+            "right": { anchor: "bottom-right", mr: 52, mb: 4 }
+        })
+    };
+}
+
+function unregisterSurface(key) {
+    if (String(key).indexOf("p:") === 0) delete SURFACES[key];
+}
+
 function resolveId(rawId) {
     if (rawId === undefined || rawId === null) return "";
     let key = String(rawId).trim().toLowerCase();

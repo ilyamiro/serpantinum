@@ -345,6 +345,14 @@ GuideTab {
         }
     }
 
+    property bool crawlStarted: false
+
+    function crawlStep() {
+        if (!crawlStarted && monitorsList.length === 0) reloadMonitors();
+        crawlStarted = true;
+        return monitorDetector.running;
+    }
+
     function reloadMonitors() {
         if (monitorDetector.running) return;
         monitorDetector.running = true;

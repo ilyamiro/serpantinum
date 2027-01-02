@@ -111,8 +111,8 @@ Item {
     }
 
     readonly property string timeString: {
-        if (!hasBattery) return "No battery found";
-        if (!UPower.displayDevice.ready) return "Unknown";
+        if (!hasBattery) return I18n.t("syspanel.battery.not_found", "No battery found");
+        if (!UPower.displayDevice.ready) return I18n.t("lock.unknown", "Unknown");
         if (UPower.displayDevice.state === UPowerDeviceState.FullyCharged) return I18n.t("syspanel.battery.fully_charged");
         let secs = isCharging ? UPower.displayDevice.timeToFull : UPower.displayDevice.timeToEmpty;
         let h = Math.floor(secs / 3600);
@@ -205,7 +205,7 @@ Item {
                         font.weight: Font.Black
                         font.pixelSize: Math.max(Scaler.s(14), Math.min(Scaler.s(24), root.height * 0.26))
                         color: bRoot.contentTextColor
-                        text: root.hasBattery ? (Math.round(root.animCapacity) + "%") : "No battery found"
+                        text: root.hasBattery ? (Math.round(root.animCapacity) + "%") : I18n.t("syspanel.battery.not_found", "No battery found")
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }

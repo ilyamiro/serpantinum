@@ -128,6 +128,8 @@ Item {
             layer.effect: MultiEffect {
                 maskEnabled: true
                 maskSource: bgMask
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1.0
             }
 
             Visualizer {
@@ -165,7 +167,7 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     text: "󰎈"
-                    font.family: ThemeBackend.fontFamily
+                    font.family: ThemeBackend.iconFont
                     font.pixelSize: parent.width * 0.35
                     color: ThemeBackend.subtext0
                     visible: !root.isMediaActive || !MprisController.artUrl
@@ -187,6 +189,8 @@ Item {
                     layer.effect: MultiEffect {
                         maskEnabled: true
                         maskSource: artMask
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1.0
                     }
 
                     BoundedImage {
@@ -246,7 +250,7 @@ Item {
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    text: root.isMediaActive ? (MprisController.trackTitle || "Unknown Track") : I18n.t("music.nothing_playing")
+                    text: root.isMediaActive ? (MprisController.trackTitle || I18n.t("music.unknown_track", "Unknown track")) : I18n.t("music.nothing_playing")
                     color: ThemeBackend.text
                     font.family: ThemeBackend.fontFamily
                     font.weight: Font.Black
@@ -261,7 +265,7 @@ Item {
                     anchors.topMargin: Math.max(1, root.dynSpacing * 0.2)
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    text: root.isMediaActive ? (MprisController.trackArtist || "Unknown Artist") : ""
+                    text: root.isMediaActive ? (MprisController.trackArtist || I18n.t("music.unknown_artist", "Unknown artist")) : ""
                     font.family: ThemeBackend.fontFamily
                     font.weight: Font.Medium
                     font.pixelSize: root.subSize
@@ -383,7 +387,8 @@ Item {
                             Layout.minimumWidth: 0
                             Layout.alignment: Qt.AlignVCenter
                             from: 0.0
-                            to: root.player ? root.player.length : 100.0
+                            to: root.player ? MprisController.trackLength(root.player) : 100.0
+                            enabled: !MprisController.isLengthUnknown(root.player)
                             value: MprisController.livePosition
                             playing: root.player ? root.player.isPlaying : false
                             waveColor: Festive.decorations ? Festive.red : ThemeBackend.mauve
@@ -428,7 +433,7 @@ Item {
                         }
 
                         Text {
-                            text: root.isMediaActive && root.player ? root.formatTime(root.player.length) : "--:--"
+                            text: root.isMediaActive && root.player ? MprisController.formatLength(root.player) : "--:--"
                             font.family: ThemeBackend.fontFamily
                             font.weight: Font.Bold
                             font.pixelSize: Math.max(7, root.subSize * 0.85)

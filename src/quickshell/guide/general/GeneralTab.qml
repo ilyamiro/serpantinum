@@ -4,6 +4,7 @@ import "../"
 import "../../"
 import "../../reusables"
 import "../../reusables/guide"
+import "../plugins"
 
 GuideTab {
     id: generalTabRoot
@@ -29,6 +30,8 @@ GuideTab {
             "muteSfx": false,
             "sfxVolume": 100,
             "quickactions": true,
+            "quickactionsFreeFullscreenEdges": false,
+            "settingsSeparateWindow": false,
             "dailyPing": true,
             "autoUpdate": true
         })
@@ -39,6 +42,8 @@ GuideTab {
     readonly property bool muteSfx: Boolean(generalSettings.muteSfx !== undefined ? generalSettings.muteSfx : false)
     readonly property real sfxVolume: Number(generalSettings.sfxVolume !== undefined ? generalSettings.sfxVolume : 100)
     readonly property bool quickactions: Boolean(generalSettings.quickactions !== undefined ? generalSettings.quickactions : true)
+    readonly property bool quickactionsFreeFullscreenEdges: Boolean(generalSettings.quickactionsFreeFullscreenEdges)
+    readonly property bool settingsSeparateWindow: Boolean(generalSettings.settingsSeparateWindow)
     readonly property bool dailyPing: Boolean(generalSettings.dailyPing !== undefined ? generalSettings.dailyPing : true)
     readonly property bool autoUpdate: Boolean(generalSettings.autoUpdate !== undefined ? generalSettings.autoUpdate : true)
     property bool isLocEditOpen: false
@@ -123,16 +128,38 @@ GuideTab {
     GuideScrollView {
         rootObj: generalTabRoot.rootObj
 
-        GeneralProfileSection { id: profileSection; tab: generalTabRoot }
+        SettingsSection {
+            title: I18n.t("guide.sections.profile", "Profile")
 
-        GeneralAudioSection { tab: generalTabRoot }
+            GeneralProfileSection { id: profileSection; tab: generalTabRoot }
+        }
 
-        GeneralBehaviorSection { tab: generalTabRoot }
+        SettingsSection {
+            title: I18n.t("guide.sections.sounds", "Sounds")
 
-        GeneralTimeSection { tab: generalTabRoot }
+            GeneralAudioSection { tab: generalTabRoot }
+        }
 
-        GeneralLocationSection { id: locationSection; tab: generalTabRoot }
+        SettingsSection {
+            title: I18n.t("guide.sections.behavior", "Behavior")
 
-        GeneralTelemetrySection { tab: generalTabRoot }
+            GeneralBehaviorSection { tab: generalTabRoot }
+        }
+
+        PluginCards { page: "general"; tab: generalTabRoot }
+
+        SettingsSection {
+            title: I18n.t("guide.sections.region", "Time and location")
+
+            GeneralTimeSection { tab: generalTabRoot }
+
+            GeneralLocationSection { id: locationSection; tab: generalTabRoot }
+        }
+
+        SettingsSection {
+            title: I18n.t("guide.sections.privacy", "Privacy")
+
+            GeneralTelemetrySection { tab: generalTabRoot }
+        }
     }
 }

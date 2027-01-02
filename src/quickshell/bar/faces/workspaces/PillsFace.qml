@@ -15,6 +15,7 @@ Item {
     readonly property real spacingVal: widget ? widget.s(widget.isCompact ? 7 : 8) : 8
     readonly property real activeLen: widget ? widget.s(widget.isCompact ? 34 : 36) : 36
     readonly property real inactiveLen: widget ? widget.s(widget.isCompact ? 16 : 18) : 18
+    readonly property real pitch: inactiveLen + spacingVal
 
     readonly property real settledLength: {
         const shown = pillsFaceRoot.shownIndices;

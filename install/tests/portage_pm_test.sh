@@ -346,7 +346,7 @@ assert_not_contains "systemd PM_SDDM_EXTRA_PKGS omits display-manager-init" "dis
 
 SPOT_RESOLVE="$(PATH="$SB/bin:$TOOLS_BIN" bash -c '
     source "'"$REPO_ROOT"'/install/modules/pm/portage.sh"
-    for p in sddm wf-recorder weston qt6ct make adw-gtk-theme tesseract-data-eng qt6-multimedia qt6-wayland qt6-declarative qt6-svg hyprland mangowm matugen quickshell; do
+    for p in sddm wf-recorder weston qt6ct make adw-gtk-theme tesseract-data-eng qt6-multimedia qt6-imageformats qt6-wayland qt6-declarative qt6-svg hyprland mangowm matugen quickshell; do
         printf "%s=%s\n" "$p" "$(pm_resolve_name "$p")"
     done
 ')"
@@ -358,6 +358,7 @@ assert_contains "make maps to dev-build/make" "make=dev-build/make" "$SPOT_RESOL
 assert_contains "adw-gtk-theme maps to x11-themes/adw-gtk3" "adw-gtk-theme=x11-themes/adw-gtk3" "$SPOT_RESOLVE"
 assert_contains "tesseract-data-eng maps to app-text/tessdata_fast" "tesseract-data-eng=app-text/tessdata_fast" "$SPOT_RESOLVE"
 assert_contains "qt6-multimedia maps to dev-qt/qtmultimedia:6" "qt6-multimedia=dev-qt/qtmultimedia:6" "$SPOT_RESOLVE"
+assert_contains "qt6-imageformats maps to dev-qt/qtimageformats:6" "qt6-imageformats=dev-qt/qtimageformats:6" "$SPOT_RESOLVE"
 assert_contains "qt6-wayland maps to dev-qt/qtwayland:6" "qt6-wayland=dev-qt/qtwayland:6" "$SPOT_RESOLVE"
 assert_contains "qt6-declarative maps to dev-qt/qtdeclarative:6" "qt6-declarative=dev-qt/qtdeclarative:6" "$SPOT_RESOLVE"
 assert_contains "qt6-svg maps to dev-qt/qtsvg:6" "qt6-svg=dev-qt/qtsvg:6" "$SPOT_RESOLVE"

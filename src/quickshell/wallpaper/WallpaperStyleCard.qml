@@ -61,7 +61,7 @@ Item {
         let player = host.ensurePreviewPlayer();
         card.isPlayingVideo = true;
         player.videoOutput = cardBodyLoader.item ? cardBodyLoader.item.previewOutput : null;
-        player.source = card.fileUrl !== "" ? card.fileUrl : ("file://" + host.srcDir + "/" + host.getOriginalFileName(card.fileName));
+        player.source = card.fileUrl !== "" ? card.fileUrl : Caching.fileUrl(host.srcDir + "/" + host.getOriginalFileName(card.fileName));
         player.play();
     }
 
@@ -345,6 +345,19 @@ Item {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: card.host.toggleFavorite(card.fileName)
                             }
+                        }
+                    }
+                }
+
+                Loader {
+                    active: favoriteButtonLoader.active
+                    x: card.host.s(44)
+                    y: card.host.s(10)
+                    sourceComponent: Component {
+                        WallpaperItemButtons {
+                            host: card.host
+                            fileName: card.fileName
+                            isVideo: card.isVideo
                         }
                     }
                 }

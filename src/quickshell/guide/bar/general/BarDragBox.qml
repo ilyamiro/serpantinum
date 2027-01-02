@@ -110,6 +110,7 @@ Rectangle {
                     if (moduleId === "bt") return I18n.t("guide.bar.modules.bluetooth");
                     if (moduleId === "vol") return I18n.t("guide.bar.modules.volume");
                     if (moduleId === "mic") return I18n.t("guide.bar.modules.microphone");
+                    if (moduleId === "privacy") return I18n.t("guide.bar.modules.privacy");
                     if (moduleId === "bat") return I18n.t("guide.bar.modules.battery");
                     return model.moduleLabel !== undefined ? model.moduleLabel : moduleId;
                 }

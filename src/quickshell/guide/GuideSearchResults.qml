@@ -3,375 +3,253 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import "../"
 import "../reusables"
-import "../reusables/buttons"
 
 Flickable {
-    id: searchResultsFlickable
+    id: results
     required property var popup
-    property alias column: searchResultsCol
-    contentHeight: searchResultsCol.implicitHeight + popup.s(10)
+    property alias column: resultsColumn
+    readonly property bool empty: popup.filteredSearchResults.length === 0
+    readonly property bool typed: popup.searchQuery.trim() !== ""
+    readonly property string selectedKey: popup.flatSearchResults[popup.searchSelectedIndex]?.key ?? ""
+    readonly property color selectedInk: ThemeBackend.liquidGlass ? ThemeBackend.mauve : ThemeBackend.crust
+    property Item selectedRow: null
+    readonly property point selectedAt: {
+        let x = 0;
+        let y = 0;
+        for (let item = selectedRow; item && item !== resultsColumn; item = item.parent) {
+            x += item.x;
+            y += item.y;
+        }
+        return Qt.point(x, y);
+    }
+    readonly property real indent: popup.s(28)
+    readonly property bool indexing: typed && !popup.searchIndexReady
+
+    contentHeight: resultsColumn.implicitHeight + popup.s(10)
     contentWidth: width
     clip: true
     boundsBehavior: Flickable.StopAtBounds
 
     ScrollBar.vertical: StyledScrollBar {
         policy: ScrollBar.AlwaysOff
-        rootObj: searchResultsFlickable.popup
+        rootObj: results.popup
     }
 
-    component SearchGroupHeader: Rectangle {
-        id: headerRoot
-        required property string title
-        property string icon: "󰒓"
-        property real rowHeight: popup.s(44)
-        property real iconSize: popup.s(32)
-        property real iconFontSize: popup.s(16)
-        property real titleFontSize: popup.s(13)
-        property real leftPad: popup.s(10)
-        property real rightPad: popup.s(14)
-        property real rowSpacing: popup.s(10)
-        signal activated()
-
-        Layout.fillWidth: true
-        Layout.preferredHeight: rowHeight
-        implicitHeight: rowHeight
-        radius: ThemeBackend.borderRadius
-        z: 1
-
-        color: (headerGlass.active || !headerMa.containsMouse) ? "transparent" : Qt.alpha(ThemeBackend.surface1, 0.5)
-        Behavior on color { ColorAnimation { duration: 150 } }
-
-        GlassFill {
-            id: headerGlass
-            anchors.fill: parent
-            radius: parent.radius
-            allowed: headerMa.containsMouse
-            tintColor: ThemeBackend.surface1
-            tintAmount: 0.25
-            press: headerMa.pressed ? 0.8 : 0.2
-        }
-
-        scale: headerMa.pressed ? 0.98 : 1.0
-        Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: headerRoot.leftPad
-            anchors.rightMargin: headerRoot.rightPad
-            spacing: headerRoot.rowSpacing
-
-            Text {
-                Layout.preferredWidth: headerRoot.iconSize
-                Layout.preferredHeight: headerRoot.iconSize
-                Layout.alignment: Qt.AlignVCenter
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                text: headerRoot.icon || "󰒓"
-                font.family: ThemeBackend.iconFont
-                font.pixelSize: headerRoot.iconFontSize
-                color: {
-                    let tc = ThemeBackend.subtext0;
-                    return (ThemeBackend.liquidGlass && (0.2126 * tc.r + 0.7152 * tc.g + 0.0722 * tc.b) < 0.5) ? ThemeBackend.text : tc;
-                }
-                opacity: 0.5
-            }
-
-            Text {
-                text: headerRoot.title
-                font.family: ThemeBackend.fontFamily
-                font.weight: Font.Medium
-                font.pixelSize: headerRoot.titleFontSize
-                color: headerMa.containsMouse ? ThemeBackend.text : ThemeBackend.subtext0
-                Layout.fillWidth: true
-                Layout.alignment: Qt.AlignVCenter
-                elide: Text.ElideRight
-                Behavior on color { ColorAnimation { duration: 150 } }
-            }
-        }
-
-        MouseArea {
-            id: headerMa
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: headerRoot.activated()
-        }
+    function select(item) {
+        selectedRow = item;
+        popup.ensureSearchItemVisible(item);
     }
 
     component SearchResultRow: Rectangle {
-        id: itemRow
+        id: row
         required property var modelData
-        required property int index
+        readonly property var node: modelData.node
+        readonly property var item: modelData.item
+        readonly property int level: modelData.level
+        readonly property bool selected: !!item && results.selectedKey === item.key
+        readonly property string title: node ? node.title : popup.resolveI18nText(item.title)
+        readonly property string description: node ? "" : popup.resolveI18nText(item.desc)
 
-        property bool isSelected: false
-        Component.onCompleted: isSelected = Qt.binding(function() {
-            if (!popup || !itemRow.modelData) return false;
-            let sel = popup.flatSearchResults[popup.searchSelectedIndex];
-            return !!sel && (sel === itemRow.modelData || sel.key === itemRow.modelData.key || sel.id === itemRow.modelData.id);
-        })
-
-        onIsSelectedChanged: {
-            if (isSelected) {
-                popup.ensureSearchItemVisible(itemRow);
-            }
-        }
-
-        readonly property string descText: popup.resolveI18nText(itemRow.modelData ? (itemRow.modelData.desc || "") : "")
+        onSelectedChanged: if (selected) results.select(row)
 
         Layout.fillWidth: true
-        implicitHeight: (itemRow.modelData && itemRow.modelData.desc) ? popup.s(48) : popup.s(38)
+        Layout.leftMargin: I18n.rtl ? 0 : level * results.indent
+        Layout.rightMargin: I18n.rtl ? level * results.indent : 0
+        implicitHeight: popup.s(level === 0 ? 38 : node ? 34 : 30)
         radius: ThemeBackend.borderRadius
-        readonly property color legacyColor: itemRow.isSelected
-            ? Qt.alpha(ThemeBackend.mauve, 0.16)
-            : (itemMa.containsMouse ? Qt.alpha(ThemeBackend.surface1, 0.6) : Qt.alpha(ThemeBackend.surface0, 0.35))
-        color: ThemeBackend.liquidGlass ? "transparent" : legacyColor
+        color: !selected && rowMouse.containsMouse ? Qt.alpha(ThemeBackend.surface1, 0.5) : "transparent"
+        Behavior on color { ColorAnimation { duration: 120 } }
 
-        Loader {
-            anchors.fill: parent
-            active: ThemeBackend.liquidGlass
-            sourceComponent: GlassFill {
-                anchors.fill: parent
-                radius: itemRow.radius
-                tintColor: itemRow.isSelected ? ThemeBackend.mauve : ThemeBackend.surface0
-                tintAmount: itemRow.isSelected ? 0.22 : 0.25
-                tintStrength: 0.5
-                press: itemMa.pressed ? 0.8 : (itemMa.containsMouse ? 0.2 : 0)
+        Repeater {
+            model: row.level
+
+            Rectangle {
+                required property int index
+                readonly property real offset: (row.level - index) * results.indent - popup.s(19)
+                x: I18n.rtl ? row.width + offset - width : -offset
+                width: popup.s(2)
+                height: row.height
+                color: ThemeBackend.surface1
             }
         }
 
-        Behavior on color { ColorAnimation { duration: 150 } }
-
         MouseArea {
-            id: itemMa
+            id: rowMouse
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: popup.selectSearchResult(itemRow.modelData)
+            onClicked: {
+                if (!row.node || row.node.isSection) {
+                    popup.selectSearchResult(row.item || row.node.first);
+                } else {
+                    popup.gotoTab(row.node.first.tab, row.level > 0 ? row.node.first.subtab : "");
+                    popup.closeSearch();
+                }
+            }
         }
 
         RowLayout {
+            layoutDirection: I18n.layoutDirection
             anchors.fill: parent
-            anchors.leftMargin: popup.s(8) + (itemRow.isSelected ? popup.s(4) : 0)
-            anchors.rightMargin: popup.s(8)
-            anchors.topMargin: popup.s(6)
-            anchors.bottomMargin: popup.s(6)
-            spacing: popup.s(8)
-
-            Behavior on anchors.leftMargin { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+            anchors.leftMargin: popup.s(10)
+            anchors.rightMargin: popup.s(10)
+            spacing: popup.s(10)
 
             Text {
-                Layout.preferredWidth: popup.s(28)
-                Layout.preferredHeight: popup.s(28)
-                Layout.alignment: Qt.AlignVCenter
+                visible: !!row.node
+                Layout.preferredWidth: popup.s(20)
                 horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                text: itemRow.modelData.icon || "󰒓"
+                text: row.node ? row.node.icon : ""
                 font.family: ThemeBackend.iconFont
-                font.pixelSize: popup.s(14)
-                color: {
-                    let tc = itemRow.isSelected ? ThemeBackend.mauve : ThemeBackend.subtext0;
-                    return (ThemeBackend.liquidGlass && (0.2126 * tc.r + 0.7152 * tc.g + 0.0722 * tc.b) < 0.5) ? ThemeBackend.text : tc;
-                }
-                opacity: 0.5
+                font.pixelSize: popup.s(row.level === 0 ? 17 : 14)
+                color: row.selected ? results.selectedInk : row.level === 0 ? ThemeBackend.mauve : ThemeBackend.subtext0
+                Behavior on color { ColorAnimation { duration: 150 } }
             }
 
-            ColumnLayout {
+            Text {
+                Layout.fillWidth: !rowDescription.visible
+                Layout.preferredWidth: rowDescription.visible ? results.width * 0.38 - row.level * results.indent : -1
+                text: row.selected ? row.title : popup.highlightSearchText(row.title)
+                textFormat: row.selected ? Text.PlainText : Text.StyledText
+                font.family: ThemeBackend.fontFamily
+                font.pixelSize: popup.s(row.level === 0 ? 14 : row.node ? 13 : 12)
+                font.weight: row.level === 0 ? Font.Bold : row.node ? Font.DemiBold : Font.Normal
+                color: row.selected ? results.selectedInk : ThemeBackend.text
+                Behavior on color { ColorAnimation { duration: 150 } }
+                horizontalAlignment: I18n.textAlignment
+                elide: Text.ElideRight
+            }
+
+            Text {
+                id: rowDescription
                 Layout.fillWidth: true
-                Layout.alignment: Qt.AlignVCenter
-                spacing: 0
-
-                Text {
-                    Layout.fillWidth: true
-                    text: popup.highlightSearchText(popup.searchItemTitle(itemRow.modelData), itemRow.isSelected)
-                    textFormat: Text.StyledText
-                    font.family: ThemeBackend.fontFamily
-                    font.pixelSize: popup.s(12)
-                    font.bold: true
-                    color: itemRow.isSelected ? ThemeBackend.mauve : ThemeBackend.text
-                    elide: Text.ElideRight
-                    Behavior on color { ColorAnimation { duration: 150 } }
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    text: popup.highlightSearchText(itemRow.descText, itemRow.isSelected)
-                    textFormat: Text.StyledText
-                    visible: itemRow.descText !== ""
-                    font.family: ThemeBackend.fontFamily
-                    font.pixelSize: popup.s(10)
-                    color: ThemeBackend.subtext0
-                    elide: Text.ElideRight
-                    Behavior on color { ColorAnimation { duration: 150 } }
-                }
+                visible: row.description !== "" && results.width > popup.s(620)
+                text: row.description
+                textFormat: Text.PlainText
+                font.family: ThemeBackend.fontFamily
+                font.pixelSize: popup.s(11)
+                color: row.selected ? results.selectedInk : ThemeBackend.subtext0
+                Behavior on color { ColorAnimation { duration: 150 } }
+                horizontalAlignment: I18n.textAlignment
+                elide: Text.ElideRight
             }
+        }
+    }
+
+    Column {
+        parent: results
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: -popup.s(30)
+        visible: results.empty
+        spacing: popup.s(12)
+
+        LoaderIcon {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: popup.s(56)
+            height: width
+            visible: results.indexing
+            running: visible && popup.searchActive
+            accentColor: ThemeBackend.mauve
+        }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: !results.indexing
+            text: results.typed ? "󰩌" : "󰍉"
+            font.family: ThemeBackend.iconFont
+            font.pixelSize: popup.s(44)
+            color: ThemeBackend.surface2
+        }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: !results.typed ? I18n.t("guide.search.prompt", "Type to search settings...")
+                : results.indexing ? I18n.t("guide.search.indexing", "Indexing settings...")
+                : I18n.t("guide.search.no_results", "No settings found")
+            font.family: ThemeBackend.fontFamily
+            font.pixelSize: popup.s(13)
+            color: ThemeBackend.subtext0
+        }
+    }
+
+    Item { id: cardLayer }
+
+    Rectangle {
+        id: pill
+        property real indent: results.selectedAt.x
+        property real baseHeight: results.selectedRow ? results.selectedRow.height : 0
+
+        visible: !!results.selectedRow
+        x: I18n.rtl ? results.selectedAt.x : indent
+        width: I18n.rtl ? (results.selectedRow ? results.selectedRow.width : 0) : resultsColumn.width - popup.s(6) - indent
+        y: Math.max(0, morph.start)
+        height: Math.max(0, morph.start + morph.stretch + baseHeight - y)
+        radius: Math.min(baseHeight / 2, ThemeBackend.borderRadius)
+        color: pillGlass.active ? "transparent" : ThemeBackend.mauve
+
+        Behavior on indent { enabled: morph.animated; NumberAnimation { duration: 320; easing.type: Easing.InOutCubic } }
+        Behavior on baseHeight { enabled: morph.animated; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+
+        GlassFill {
+            id: pillGlass
+            anchors.fill: parent
+            radius: parent.radius
+            tintColor: ThemeBackend.mauve
+            tintAmount: 0.22
+            press: 0.3
+        }
+
+        StretchSpring {
+            id: morph
+            target: results.selectedAt.y
+            reach: popup.s(42)
+            animated: popup.searchNavigated
         }
     }
 
     ColumnLayout {
-        id: searchResultsCol
+        id: resultsColumn
         width: parent.width
-        spacing: popup.s(8)
-
-        Text {
-            visible: popup.searchActive && popup.searchQuery.trim() === ""
-            Layout.fillWidth: true
-            Layout.topMargin: popup.s(24)
-            horizontalAlignment: Text.AlignHCenter
-            text: I18n.t("guide.search.prompt", "Type to search settings...")
-            font.family: ThemeBackend.fontFamily
-            font.pixelSize: popup.s(12)
-            color: ThemeBackend.subtext0
-        }
-
-        RowLayout {
-            visible: popup.searchActive && !popup.searchIndexReady && popup.searchQuery.trim() !== ""
-            Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: popup.filteredSearchResults.length === 0 ? popup.s(24) : popup.s(6)
-            Layout.bottomMargin: popup.s(4)
-            spacing: popup.s(8)
-
-            LoaderIcon {
-                Layout.preferredWidth: popup.s(18)
-                Layout.preferredHeight: popup.s(18)
-                Layout.alignment: Qt.AlignVCenter
-                running: parent.visible
-                accentColor: ThemeBackend.mauve
-            }
-
-            Text {
-                text: I18n.t("guide.search.indexing", "Indexing settings...")
-                font.family: ThemeBackend.fontFamily
-                font.pixelSize: popup.s(12)
-                color: ThemeBackend.subtext0
-                Layout.alignment: Qt.AlignVCenter
-            }
-        }
-
-        Text {
-            visible: popup.searchActive && popup.searchIndexReady && popup.searchQuery.trim() !== "" && popup.filteredSearchResults.length === 0
-            Layout.fillWidth: true
-            Layout.topMargin: popup.s(24)
-            horizontalAlignment: Text.AlignHCenter
-            text: I18n.t("guide.search.no_results", "No settings found")
-            font.family: ThemeBackend.fontFamily
-            font.pixelSize: popup.s(12)
-            color: ThemeBackend.subtext0
-        }
+        spacing: popup.s(10)
 
         Repeater {
-            id: searchTabsRepeater
-            model: searchResultsFlickable.visible ? popup.groupedSearchResults : []
-            delegate: ColumnLayout {
-                id: tabGroup
+            model: results.visible ? popup.groupedSearchResults : []
+
+            Item {
+                id: tabCard
                 required property var modelData
-                required property int index
 
                 Layout.fillWidth: true
-                spacing: popup.s(4)
+                implicitHeight: tabColumn.implicitHeight + popup.s(12)
 
-                SearchGroupHeader {
-                    title: tabGroup.modelData.title
-                    icon: tabGroup.modelData.icon || "󰒓"
-                    onActivated: {
-                        popup.gotoTab(tabGroup.modelData.tabKey);
-                        popup.closeSearch();
+                Rectangle {
+                    parent: cardLayer
+                    y: tabCard.y
+                    width: tabCard.width
+                    height: tabCard.height
+                    radius: ThemeBackend.borderRadius
+                    color: cardGlass.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.4)
+
+                    GlassFill {
+                        id: cardGlass
+                        anchors.fill: parent
+                        radius: parent.radius
+                        tintColor: ThemeBackend.surface0
+                        tintAmount: 0.26
                     }
                 }
 
-                RowLayout {
-                    id: tabIndentRow
-                    visible: (tabGroup.modelData.directItems.length + tabGroup.modelData.subgroups.length) > 0
-                    Layout.fillWidth: true
-                    spacing: popup.s(6)
+                ColumnLayout {
+                    id: tabColumn
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: popup.s(6)
+                    spacing: 0
 
-                    Item {
-                        Layout.preferredWidth: popup.s(20)
-                        Layout.fillHeight: true
-
-                        Rectangle {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            anchors.top: parent.top
-                            anchors.bottom: parent.bottom
-                            anchors.topMargin: popup.s(2)
-                            anchors.bottomMargin: popup.s(2)
-                            width: Math.max(1, popup.s(2))
-                            radius: popup.s(1)
-                            color: Qt.rgba(ThemeBackend.surface2.r, ThemeBackend.surface2.g, ThemeBackend.surface2.b, 0.7)
-                        }
-                    }
-
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: popup.s(4)
-
-                        Repeater {
-                            id: directItemsRepeater
-                            model: tabGroup.modelData.directItems
-                            delegate: SearchResultRow {}
-                        }
-
-                        Repeater {
-                            id: subGroupRepeater
-                            model: tabGroup.modelData.subgroups
-                            delegate: ColumnLayout {
-                                id: subGroup
-                                required property var modelData
-                                required property int index
-
-                                Layout.fillWidth: true
-                                spacing: popup.s(4)
-
-                                SearchGroupHeader {
-                                    title: subGroup.modelData.title
-                                    icon: subGroup.modelData.icon || "󰒓"
-                                    rowHeight: popup.s(36)
-                                    iconSize: popup.s(26)
-                                    iconFontSize: popup.s(13)
-                                    titleFontSize: popup.s(12)
-                                    leftPad: popup.s(8)
-                                    rightPad: popup.s(10)
-                                    rowSpacing: popup.s(8)
-                                    onActivated: {
-                                        popup.gotoTab(tabGroup.modelData.tabKey, subGroup.modelData.subKey);
-                                        popup.closeSearch();
-                                    }
-                                }
-
-                                RowLayout {
-                                    id: subIndentRow
-                                    visible: subGroup.modelData.items.length > 0
-                                    Layout.fillWidth: true
-                                    spacing: popup.s(6)
-
-                                    Item {
-                                        Layout.preferredWidth: popup.s(20)
-                                        Layout.fillHeight: true
-
-                                        Rectangle {
-                                            anchors.horizontalCenter: parent.horizontalCenter
-                                            anchors.top: parent.top
-                                            anchors.bottom: parent.bottom
-                                            anchors.topMargin: popup.s(2)
-                                            anchors.bottomMargin: popup.s(2)
-                                            width: Math.max(1, popup.s(2))
-                                            radius: popup.s(1)
-                                            color: Qt.rgba(ThemeBackend.surface2.r, ThemeBackend.surface2.g, ThemeBackend.surface2.b, 0.7)
-                                        }
-                                    }
-
-                                    ColumnLayout {
-                                        Layout.fillWidth: true
-                                        spacing: popup.s(4)
-
-                                        Repeater {
-                                            id: subGroupItemsRepeater
-                                            model: subGroup.modelData.items
-                                            delegate: SearchResultRow {}
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                    Repeater {
+                        model: tabCard.modelData
+                        SearchResultRow {}
                     }
                 }
             }

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import "../../"
 import "../../reusables"
+import "../plugins"
 
 DisplayMainState {
     id: displayTabRoot
@@ -14,5 +15,7 @@ DisplayMainState {
             model: displayTabRoot.monitorsList
             delegate: DisplayMonitorCard { tab: displayTabRoot }
         }
+
+        PluginCards { page: "display"; tab: displayTabRoot }
     }
 }

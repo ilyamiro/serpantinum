@@ -5,6 +5,7 @@ import "../"
 import "../../"
 import "../../reusables"
 import "../../reusables/guide"
+import "../plugins"
 
 GuideTab {
     id: appsTabRoot
@@ -286,5 +287,7 @@ GuideTab {
                     }
                 }
             }
+
+            PluginCards { page: "app-themes"; tab: appsTabRoot }
         }
     }

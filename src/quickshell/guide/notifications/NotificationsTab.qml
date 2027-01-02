@@ -5,6 +5,7 @@ import Quickshell.Io
 import "../"
 import "../../"
 import "../../reusables"
+import "../plugins"
 
 GuideTab {
     id: notificationsTabRoot
@@ -349,42 +350,49 @@ GuideTab {
 
         NotificationPositionRow { id: positionRow; tab: notificationsTabRoot }
 
-        NotificationsBehaviorSection { tab: notificationsTabRoot }
+        SettingsSection {
+            title: I18n.t("guide.sections.behavior", "Behavior")
 
-        NotificationsTimeoutSection { tab: notificationsTabRoot }
+            NotificationsBehaviorSection { tab: notificationsTabRoot }
+        }
 
-        NotificationsSoundSection { id: soundSection; tab: notificationsTabRoot }
+        SettingsSection {
+            title: I18n.t("guide.sections.timeouts", "Time on screen")
 
-        RowLayout {
-            Layout.fillWidth: true
+            NotificationsTimeoutSection { tab: notificationsTabRoot }
+        }
+
+        SettingsSection {
+            title: I18n.t("guide.sections.sounds", "Sounds")
+
+            NotificationsSoundSection { id: soundSection; tab: notificationsTabRoot }
+        }
+
+        PluginCards { page: "notifications"; tab: notificationsTabRoot }
+
+        ClickButton {
+            Layout.alignment: I18n.rtl ? Qt.AlignLeft : Qt.AlignRight
             Layout.topMargin: rootObj.s(4)
-            Layout.leftMargin: rootObj.s(4)
             Layout.rightMargin: rootObj.s(4)
-            spacing: rootObj.s(12)
-
-            Item { Layout.fillWidth: true }
-
-            ClickButton {
-                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                implicitHeight: rootObj.s(36)
-                horizontalPadding: rootObj.s(16)
-                buttonText: I18n.t("guide.notifications.test", "Test notification")
-                buttonIcon: "󰂚"
-                iconFontSize: rootObj.s(16)
-                textFontSize: rootObj.s(12)
-                accentColor: ThemeBackend.mauve
-                textColor: ThemeBackend.crust
-                cornerRadius: ThemeBackend.borderRadius
-                onClicked: {
-                    Quickshell.execDetached([
-                        "serpantinum-core", "notify",
-                        "--urgency",
-                        "critical",
-                        "--",
-                        I18n.t("guide.notifications.test", "Test notification"),
-                        I18n.t("guide.notifications.test_desc", "This is a test notification")
-                    ]);
-                }
+            Layout.leftMargin: rootObj.s(4)
+            implicitHeight: rootObj.s(36)
+            horizontalPadding: rootObj.s(16)
+            buttonText: I18n.t("guide.notifications.test", "Test notification")
+            buttonIcon: "󰂚"
+            iconFontSize: rootObj.s(16)
+            textFontSize: rootObj.s(12)
+            accentColor: ThemeBackend.mauve
+            textColor: ThemeBackend.crust
+            cornerRadius: ThemeBackend.borderRadius
+            onClicked: {
+                Quickshell.execDetached([
+                    "serpantinum-core", "notify",
+                    "--urgency",
+                    "critical",
+                    "--",
+                    I18n.t("guide.notifications.test", "Test notification"),
+                    I18n.t("guide.notifications.test_desc", "This is a test notification")
+                ]);
             }
         }
     }

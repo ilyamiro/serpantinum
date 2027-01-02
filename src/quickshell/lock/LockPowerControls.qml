@@ -53,15 +53,6 @@ Item {
         id: powerContainer
         z: 100
 
-        Shortcut {
-            sequence: "Escape"
-            enabled: screenRoot.powerMenuOpen
-            onActivated: {
-                screenRoot.powerMenuOpen = false;
-                screenRoot.restoreFocus();
-            }
-        }
-
         anchors.bottom: bottomInfoTray.top
         anchors.bottomMargin: screenRoot.s(16)
         anchors.right: bottomInfoTray.right

@@ -23,7 +23,6 @@
       "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
-      "welcome": "Welkom",
       "general": "Algemeen",
       "display": "Beeldscherm",
       "bar": "Balk",
@@ -34,9 +33,7 @@
       "wellbeing": "Welzijn",
       "tutorial": "Zelfstudie",
       "update": "Bijwerken",
-      "about": "Over",
       "display_widgets": "Widgets",
-      "display_general": "Algemeen",
       "osd": "On-Screen Display",
       "dock": "Dock",
       "bar_general": "Algemeen",
@@ -46,13 +43,18 @@
       "theme_appearance": "Uiterlijk",
       "theme_apps": "App-thema's",
       "theme_wallpapers": "Achtergronden",
-      "general_main": "Algemeen",
       "general_presets": "Voorinstellingen",
       "general_presets_personal": "Persoonlijk",
       "general_presets_community": "Community",
       "general_weather": "Weer",
+      "notifications_styles": "Stijlen",
+      "plugins": "Plug-ins",
+      "plugins_installed": "Geïnstalleerd",
+      "home": "Start",
+      "general_main": "Algemeen",
+      "display_general": "Algemeen",
       "notifications_main": "Meldingen",
-      "notifications_styles": "Stijlen"
+      "about": "Over"
     },
     "launcher": {
       "position": {
@@ -266,9 +268,13 @@
       }
     },
     "welcome": {
+      "start_tutorial": "Zelfstudie starten",
+      "plugins": {
+        "title": "Probeer community-plug-ins",
+        "desc": "Voeg balkmodules, widgets en meer van anderen toe"
+      },
       "by_author": "door @{author}",
-      "about": "Over",
-      "start_tutorial": "Zelfstudie starten"
+      "about": "Over"
     },
     "tutorial": {
       "start": "Starten"
@@ -299,6 +305,14 @@
         "title": "Snelle acties",
         "desc": "Zwevend venster voor snelle acties inschakelen"
       },
+      "quickactions_fullscreen": {
+        "title": "Randen vrijgeven bij volledig scherm",
+        "desc": "Snelle acties niet openen vanaf de schermranden zolang een venster op volledig scherm staat"
+      },
+      "separatewindow": {
+        "title": "Instellingen in een apart venster openen",
+        "desc": "Instellingen openen als een normaal, schaalbaar app-venster in plaats van een paneel in de shell"
+      },
       "daily_ping": {
         "title": "Dagelijkse ping",
         "desc": "Stuurt één leeg verzoek per dag om actieve gebruikers te tellen. Er worden geen gegevens meegestuurd"
@@ -309,7 +323,8 @@
         "popup_title": "Locatiegegevens",
         "latitude": "Breedtegraad",
         "longitude": "Lengtegraad",
-        "apply": "Toepassen"
+        "apply": "Toepassen",
+        "auto_detect": "Automatisch"
       },
       "weatherinterval": {
         "title": "Interval voor weersopvraging",
@@ -338,6 +353,11 @@
           "button": "Voorinstelling opslaan"
         },
         "empty": "Nog geen voorinstellingen. Sla je huidige opstelling op om er een te maken",
+        "missing_plugins": {
+          "title": "Sommige plug-ins ontbreken",
+          "body": "Niet geïnstalleerd of uitgeschakeld: {names}. Installeer ze of zet ze aan en pas deze voorinstelling opnieuw toe voor het volledige uiterlijk",
+          "before": "Gemaakt met plug-ins die hier niet geïnstalleerd of uitgeschakeld zijn: {names}. Voeg ze eerst toe, anders ontbreken delen van deze voorinstelling"
+        },
         "confirm": {
           "title": "Voorinstelling toepassen?",
           "desc": "Weet je zeker dat je deze voorinstelling wilt toepassen zonder eerst je eigen instellingen op te slaan? Je huidige instellingen worden overschreven en kunnen niet worden hersteld.",
@@ -362,6 +382,10 @@
         "share": {
           "done": "Preset geëxporteerd",
           "saved": "Opgeslagen in {path}",
+          "left_out": {
+            "title": "Sommige plug-ins zijn weggelaten",
+            "body": "{names}: niet in de marktplaats. Ze kunnen nog zichtbaar zijn op de afbeelding"
+          },
           "failed": "Kan preset niet exporteren",
           "button": "Delen",
           "too_many_images": "Gedeelde presets mogen maximaal {max} afbeeldingen bevatten. Deze heeft er {count}"
@@ -432,6 +456,12 @@
         "show_distances": {
           "title": "Afstanden tonen",
           "desc": "Afstanden tussen widgets tonen tijdens het verplaatsen of schalen in de editor"
+        },
+        "editor_style": {
+          "title": "Uiterlijk van de editor",
+          "desc": "Kies hoe de widgeteditor eruitziet",
+          "sidebar": "Zijbalk",
+          "classic": "Klassiek"
         },
         "hide_presets": "Voorinstellingen verbergen",
         "choose_preset": "Kies een voorinstelling",
@@ -581,7 +611,8 @@
         "notifications": "Meldingen",
         "usage": "Systeemgebruik",
         "microphone": "Microfoon",
-        "dock": "Dock"
+        "dock": "Dock",
+        "privacy": "Privacy-indicator"
       },
       "position": {
         "title": "Positie van balk",
@@ -851,14 +882,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Extra informatie",
+          "desc": "Kies of de duur van het nummer of de artiest wordt getoond",
+          "duration": "Duur",
+          "author": "Artiest"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Breedte",
+          "desc": "Breedte van het gebied met de songtitel"
         },
         "show_icon": {
           "title": "Pictogram tonen",
@@ -874,7 +905,7 @@
         },
         "preview": {
           "title": "Titel van het nummer",
-          "author": "Song author"
+          "author": "Artiest van het nummer"
         },
         "style": {
           "title": "Mediastijl",
@@ -1012,6 +1043,26 @@
       "height": {
         "title": "Hoogte van de balk",
         "desc": "Stel de hoogte van de balk in als percentage"
+      },
+      "privacy": {
+        "style": {
+          "title": "Stijl",
+          "desc": "Kies het uiterlijk van de privacy-indicator",
+          "name": {
+            "icon": "Pictogram",
+            "button": "Knop",
+            "pill": "Pil"
+          },
+          "icon": "Eenvoudige pictogrammen zonder achtergrond",
+          "button": "Aparte gevulde knop voor elk apparaat",
+          "pill": "Beide pictogrammen in één gevulde pil"
+        }
+      },
+      "plugin": {
+        "style": {
+          "title": "Stijl",
+          "desc": "Kies het uiterlijk van deze module"
+        }
       }
     },
     "theme": {
@@ -1319,7 +1370,7 @@
         "overall_limit": "Totale dagelijkse limiet",
         "off": "Uit",
         "app_limits": "App-gebruikslimieten",
-        "app_limits_desc": "Stel maximale dagelijkse limiet per applicatie in",
+        "app_limits_desc": "Toon een pauze-overlay wanneer het dagelijkse gebruik van een app de limiet bereikt",
         "excluded_apps": "Uitgesloten apps",
         "excluded_apps_desc": "Sluit apps voortaan uit van algemene registratie",
         "overall_limit_desc": "Waarschuw me wanneer de totale schermtijd deze waarde bereikt",
@@ -1328,7 +1379,12 @@
         "picker_search": "Apps zoeken...",
         "picker_empty": "Geen overeenkomende apps",
         "picker_apply": "Toepassen",
-        "picker_cancel": "Annuleren"
+        "picker_cancel": "Annuleren",
+        "picker_limit_title": "App-limiet toevoegen",
+        "picker_exclude_title": "App uitsluiten",
+        "removed_limit": "Limiet verwijderd voor {app}",
+        "removed_excluded": "Bijhouden hersteld voor {app}",
+        "undo": "Ongedaan maken"
       },
       "notify": {
         "title": "Digitaal welzijn"
@@ -1339,15 +1395,20 @@
       },
       "day": "Dag",
       "less": "Minder",
-      "less_than_prev": "{time} minder dan de dag ervoor",
       "limit_progress": "{used} van {limit} dagelijkse limiet",
       "limit_reached": "Dagelijkse limiet van {limit} bereikt",
       "more": "Meer",
-      "more_than_prev": "{time} meer dan de dag ervoor",
       "peak_hour": "Piekuur",
-      "same_as_prev": "Hetzelfde als de dag ervoor",
       "week": "Week",
-      "week_total": "Weektotaal"
+      "week_total": "Weektotaal",
+      "unit_min": " min",
+      "load_error": "Kan schermtijdgegevens niet laden",
+      "retry": "Opnieuw proberen",
+      "empty_day_hint": "Activiteit verschijnt hier zodra er schermtijd voor deze dag is vastgelegd",
+      "empty_week_hint": "Geen schermtijd vastgelegd voor deze week",
+      "app_limit": "Dagelijkse limiet",
+      "app_limit_desc": "Toon een pauze-overlay wanneer het dagelijkse gebruik van deze app de limiet bereikt",
+      "app_excluded_note": "Uitgesloten van bijhouden"
     },
     "update_available": "Update beschikbaar",
     "osd": {
@@ -1386,8 +1447,7 @@
       }
     },
     "common": {
-      "show_bar": "Balk tonen",
-      "unavailable": "Niet beschikbaar"
+      "show_bar": "Balk tonen"
     },
     "position": {
       "custom": "Aangepast"
@@ -1497,7 +1557,7 @@
         "workspace": "Alleen actief werkblad"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Naamloos",
         "new_window": "Nieuw venster",
         "pin": "Vastmaken aan dock",
         "unpin": "Losmaken van dock"
@@ -1541,6 +1601,10 @@
         "title": "Screenshotmap",
         "desc": "Map waarin screenshots worden opgeslagen",
         "select_dir": "Map selecteren..."
+      },
+      "subfolder": {
+        "title": "Submappen op datum",
+        "desc": "Datumpatroon zoals %Y-%m of %Y/%m-%d. Laat leeg om uit te schakelen"
       }
     },
     "weather": {
@@ -1633,13 +1697,137 @@
           "desc": "Slechte luchtkwaliteit wordt verwacht"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "button": "Installeren",
+        "cancel": "Annuleren",
+        "permissions": "Deze plug-in vraagt toegang tot",
+        "no_permissions": "Deze plug-in vraagt geen rechten",
+        "failed": "De plug-in kon niet worden gelezen",
+        "installing": "Plug-in installeren...",
+        "updating": "Plug-in bijwerken..."
+      },
+      "installed": {
+        "title": "Geïnstalleerde plug-ins",
+        "count": "{count} geïnstalleerd",
+        "empty": "Nog geen plug-ins geïnstalleerd",
+        "empty_marketplace": "Vind plug-ins in de marktplaats",
+        "browse": "Plug-ins bekijken",
+        "filter": "Geïnstalleerde plug-ins filteren",
+        "no_results": "Geen plug-ins komen overeen met je zoekopdracht"
+      },
+      "update": {
+        "check": "Controleren op updates",
+        "none": "Alle plug-ins zijn up-to-date",
+        "available": "Beschikbare updates: {count}",
+        "button": "Bijwerken",
+        "all": "Alles bijwerken",
+        "new_permissions": "Sommige updates vragen om nieuwe machtigingen",
+        "others": "De andere bijwerken"
+      },
+      "source": {
+        "bundled": "Meegeleverd",
+        "nix": "Nix"
+      },
+      "problems_count": "Problemen: {count}",
+      "safe": {
+        "title": "Alle plug-ins uitschakelen",
+        "desc": "Laad geen plug-ins, handig als de shell zich vreemd gedraagt",
+        "env_notice": "Veilige modus is actief via SERPANTINUM_NO_PLUGINS=1",
+        "paused_notice": "Alle plug-ins zijn gepauzeerd",
+        "reenable": "Opnieuw inschakelen",
+        "crash_notice": "De shell is twee keer achter elkaar gecrasht, dus plug-ins blijven uit totdat je ze aanzet of de shell herstart"
+      },
+      "problems": "Problemen",
+      "revoked_notice": "Niet geladen, deze plug-in is ingetrokken",
+      "unchecked_notice": "Niet gecontroleerd door Serpantinum. Bijwerken kan alleen in de terminal",
+      "permissions": "Rechten",
+      "unknown_permission": "Onbekend recht",
+      "reload": "Herladen",
+      "open_folder": "Map openen",
+      "open_log": "Logboek openen",
+      "remove": "Verwijderen",
+      "remove_data": "Verwijderen met gegevens",
+      "confirm_click": "Klik nogmaals om te bevestigen",
+      "settings": "Plug-in-instellingen",
+      "settings_unavailable": "Schakel de plug-in in om de instellingen te zien",
+      "contributions": "Levert",
+      "contrib": {
+        "barModules": "Balkmodules",
+        "widgets": "Widgets",
+        "windows": "Vensters",
+        "popups": "Pop-ups",
+        "launcher": "Launcher-providers",
+        "quickActions": "Snelle acties",
+        "settingsTabs": "Instellingentabbladen",
+        "settingsCards": "Instellingenkaarten",
+        "menuItems": "Menu-items",
+        "additions": "Toevoegingen aan vensters",
+        "ipc": "IPC-methoden"
+      },
+      "additions": {
+        "title": "In de vensters van de shell",
+        "desc": "Zet uit wat je niet wilt zien",
+        "desktop_menu": "Bureaubladmenu"
+      },
+      "managed_nix": "Beheerd door Nix",
+      "live_reload": "Live herladen",
+      "badge": {
+        "checked": "Gecontroleerd",
+        "local": "Lokaal",
+        "unchecked": "Niet gecontroleerd",
+        "revoked": "Ingetrokken",
+        "disabled": "Uitgeschakeld"
+      },
+      "popup": {
+        "title": "Deze plug-in installeren?",
+        "update_title": "Deze plug-in bijwerken?",
+        "already": "Deze plug-in is al geïnstalleerd",
+        "done": "Plug-in geïnstalleerd",
+        "checked": "Gecontroleerd door Serpantinum",
+        "adds": "Wat het toevoegt",
+        "new": "Nieuw",
+        "no_sandbox": "Plug-ins draaien niet in een sandbox. Ze hebben jouw volledige toegang, en een recht uitschakelen zet alleen de bijbehorende hulpfunctie van de shell uit.",
+        "open_settings": "Instellingen openen",
+        "close": "Sluiten",
+        "failed": "De plug-in kon niet worden geïnstalleerd",
+        "not_approved": "Hier kunnen alleen plug-ins uit de marktplaats worden geïnstalleerd",
+        "revoked": "Deze plug-in is uit de marktplaats ingetrokken",
+        "updated": "Plug-in bijgewerkt",
+        "updated_many": "Plug-ins bijgewerkt",
+        "reloading": "Shell herladen..."
+      },
+      "programs": {
+        "title": "Gebruikte programma's",
+        "missing": "niet geïnstalleerd",
+        "optional": "optioneel"
+      }
+    },
+    "sections": {
+      "placement": "Grootte en positie",
+      "search": "Zoeken en openen",
+      "shown_for": "Ook tonen voor",
+      "behavior": "Gedrag",
+      "timeouts": "Tijd op het scherm",
+      "sounds": "Geluiden",
+      "style": "Stijl",
+      "modules": "Modules op de balk",
+      "profile": "Profiel",
+      "region": "Tijd en locatie",
+      "privacy": "Privacy",
+      "wallpaper_picker": "Map en kiezer",
+      "wallpaper_change": "Achtergronden wisselen",
+      "dock_hover": "Hovereffect",
+      "hiding": "Verbergen",
+      "running": "Actieve apps"
     }
   },
   "sysnotif": {
     "battery": {
       "app_name": "Systeem",
       "full_title": "Batterij vol",
-      "full_body": "Batterij is volledig opgeladen (100%).",
+      "full_body": "Batterij is volledig opgeladen ({pct}%).",
       "low_title": "Batterij bijna leeg",
       "low_body": "Batterijniveau is {pct}%. Sluit uw oplader aan.",
       "critical_title": "Batterijniveau kritiek",
@@ -1721,7 +1909,8 @@
     "calc_result": "Berekeningsresultaat (Enter om te kopiëren)",
     "command_hint": "Typ een opdracht om uit te voeren",
     "command_run": "Opdracht uitvoeren: {cmd}",
-    "no_emojis_found": "Geen emoji's gevonden"
+    "no_emojis_found": "Geen emoji's gevonden",
+    "placeholder_plugin": "Zoeken in {name}..."
   },
   "calendar": {
     "loading": "Laden...",
@@ -1771,7 +1960,6 @@
     "default_user": "Gebruiker",
     "unknown": "Onbekend",
     "redactor": {
-      "done": "Klaar",
       "element": {
         "avatar": "Avatar",
         "user": "Gebruiker",
@@ -1814,10 +2002,15 @@
         }
       },
       "setting": {
-        "show_text": "Tekst tonen"
+        "show_text": "Tekst tonen",
+        "clicks": "Klikken toestaan"
       },
       "category": {
         "lockscreen": "Vergrendelscherm"
+      },
+      "page": {
+        "screen": "Scherm",
+        "panel": "Paneel"
       }
     }
   },
@@ -1870,7 +2063,10 @@
       "off": "Uit",
       "balanced": "Gebalanceerd",
       "night": "Nacht"
-    }
+    },
+    "unknown_track": "Onbekend nummer",
+    "bluetooth_audio": "Bluetooth-audio",
+    "usb_audio": "USB-audio"
   },
   "network": {
     "tabs": {
@@ -1889,7 +2085,10 @@
       "disconnected": "Verbinding verbroken",
       "disconnecting": "Verbinding verbreken...",
       "hold": "Wachten...",
-      "connected": "Verbonden"
+      "connected": "Verbonden",
+      "secured": "Beveiligd",
+      "enterprise": "{protocol} Enterprise",
+      "headset": "Headset (HFP)"
     },
     "actions": {
       "unpair": "Ontkoppelen",
@@ -2060,6 +2259,14 @@
     "no_microphones": "Geen microfoons (installeer pulseaudio)",
     "qr_timeout": "Scannen is verlopen of mislukt.",
     "qr_not_found": "Geen QR-code gevonden.",
+    "recording": {
+      "quality": "Kwaliteit",
+      "medium": "Gemiddeld",
+      "high": "Hoog",
+      "very_high": "Zeer hoog",
+      "ultra": "Ultra",
+      "frame_rate": "Framesnelheid"
+    },
     "notifications": {
       "screenshot_app_name": "Schermafbeelding",
       "recorder_app_name": "Schermrecorder",
@@ -2122,7 +2329,8 @@
       "discharging": "Ontladen",
       "left_time": "{hours}u {mins}m resterend",
       "until_full": "tot vol",
-      "remaining": "resterend"
+      "remaining": "resterend",
+      "not_found": "Geen batterij gevonden"
     },
     "actions": {
       "system_name": "Systeem",
@@ -2140,7 +2348,10 @@
       "outputs": "Uitvoeren",
       "inputs": "Invoeren",
       "streams": "Audiostromen"
-    }
+    },
+    "unknown_device": "Onbekend apparaat",
+    "unknown_app": "Onbekende app",
+    "audio_stream": "Audiostream"
   },
   "wallpaper": {
     "notifications": {
@@ -2250,7 +2461,8 @@
     },
     "redactor": {
       "no_widgets_active": "Geen widgets actief",
-      "click_to_add": "Kies een categorie of zoek in de onderste werkbalk om een widget toe te voegen",
+      "click_to_add": "Kies een widget in de zijbalk om het toe te voegen",
+      "click_to_add_toolbar": "Kies een categorie in de onderste werkbalk om een widget toe te voegen",
       "done": "Klaar",
       "widget_singular": "widget",
       "widgets_plural": "widgets",
@@ -2259,11 +2471,11 @@
         "media": "Media",
         "system": "Systeem",
         "info": "Info",
-        "other": "Overig"
+        "other": "Overig",
+        "plugins": "Plug-ins"
       },
       "search": "Widgets zoeken",
-      "results": "Resultaten",
-      "no_results": "Niets gevonden"
+      "results": "Resultaten"
     },
     "types": {
       "snake": "Slang",
@@ -2299,7 +2511,7 @@
       "material": "Material",
       "materialAnalog": "Material Analoog",
       "lockscreen": "Vergrendelscherm",
-      "stretched": "Stretched",
+      "stretched": "Uitgerekt",
       "lumen": "Lumen",
       "lyrics": "Songtekst",
       "simpleLyrics": "Eenvoudige songtekst",
@@ -2655,13 +2867,15 @@
       },
       "screenshot": {
         "full": "De actieve monitor meteen vastleggen",
-        "edit": "De opname openen in de Satty-editor",
+        "edit": "De selectie-overlay openen met de tekengereedschappen gereed",
         "record": "Een schermopname starten of stoppen",
         "scan_qr": "Het gekozen gebied scannen op QR-codes",
         "ocr": "De tekst in het gekozen gebied kopiëren",
         "color_picker": "De kleurkiezer openen",
         "geometry": "Vast te leggen gebied",
         "backend": "Opname-backend",
+        "fps": "Framesnelheid van de opname",
+        "quality": "Kwaliteit van de opname",
         "desk_vol": "Volume van bureaubladgeluid in opnames",
         "desk_mute": "Bureaubladgeluid dempen in opnames",
         "mic_vol": "Microfoonvolume in opnames",
@@ -2685,6 +2899,103 @@
         "note_output": "Zonder uitgang veranderen alle uitgangen.",
         "note_schedule": "Zonder coördinaten, of met 0 0, schakelt het schema om 19:00 naar nacht en om 06:30 naar dag."
       }
+    },
+    "plugin": {
+      "desc": "Plug-ins installeren, beheren en ontwikkelen",
+      "help": {
+        "description": "Shell-plug-ins installeren, beheren en ontwikkelen.",
+        "list": "Geïnstalleerde en meegeleverde plug-ins tonen",
+        "info": "De details van een plug-in tonen",
+        "install": "Een plug-in installeren via marktplaats-id, owner/repo[@ref] of GitHub-URL",
+        "update": "Plug-ins bijwerken of op updates controleren",
+        "remove": "Een plug-in verwijderen (--purge wist ook de gegevens)",
+        "enable": "Een plug-in inschakelen",
+        "disable": "Een plug-in uitschakelen",
+        "permissions": "Rechten tonen, verlenen of intrekken",
+        "ipc": "De IPC-methoden van een plug-in tonen of aanroepen",
+        "window": "Een plug-invenster openen, sluiten of omschakelen",
+        "link": "Een lokale plug-inmap ter plekke laden",
+        "unlink": "Een gekoppelde plug-in niet meer laden",
+        "validate": "Een plug-inmap op problemen controleren",
+        "new": "Een plug-in maken op basis van de sjabloon",
+        "logs": "Het logboek van een plug-in tonen",
+        "search": "De plug-inmarktplaats doorzoeken",
+        "unchecked_note": "Plug-ins van buiten de marktplaats worden niet door Serpantinum gecontroleerd en vragen je twee keer te bevestigen.",
+        "popup": "Een plug-inpop-up openen, sluiten of omschakelen"
+      },
+      "core_missing": "serpantinum-core is niet gevonden.",
+      "none": "Geen plug-ins geïnstalleerd.",
+      "col_id": "ID",
+      "col_version": "Versie",
+      "col_source": "Bron",
+      "col_enabled": "Ingeschakeld",
+      "col_status": "Status",
+      "yes": "ja",
+      "no": "nee",
+      "label_name": "Naam",
+      "label_description": "Beschrijving",
+      "label_authors": "Auteurs",
+      "label_homepage": "Website",
+      "label_repo": "Repository",
+      "label_ref": "Ref",
+      "label_commit": "Commit",
+      "label_current_commit": "Huidige commit",
+      "label_new_commit": "Nieuwe commit",
+      "label_dir": "Map",
+      "label_permissions": "Rechten:",
+      "label_new_permissions": "Nieuwe rechten:",
+      "label_problems": "Problemen:",
+      "label_errors": "Fouten:",
+      "label_warnings": "Waarschuwingen:",
+      "granted": "verleend",
+      "revoked": "ingetrokken",
+      "status_checked": "gecontroleerd",
+      "status_unchecked": "niet gecontroleerd",
+      "status_local": "lokaal",
+      "status_revoked": "ingetrokken: {REASON}",
+      "not_found": "Plug-in '{ID}' is niet gevonden.",
+      "validation_failed": "De plug-in heeft de validatie niet doorstaan:",
+      "permissions_none": "Deze plug-in vraagt geen rechten.",
+      "confirm": "Deze plug-in installeren?",
+      "confirm_update": "Deze plug-in bijwerken?",
+      "checked_notice": "Door Serpantinum gecontroleerd op deze commit.",
+      "checked_available": "Er bestaat een door Serpantinum gecontroleerde versie ({REPO}). Om die te installeren: serpantinum plugin install {ID}",
+      "unchecked_title": "WAARSCHUWING: deze plug-in is van een derde partij en is niet gecontroleerd door Serpantinum.",
+      "unchecked_review": "Niemand van Serpantinum heeft deze code beoordeeld.",
+      "unchecked_access": "Plug-ins draaien niet in een sandbox en hebben jouw volledige toegang. Deze kan dus schadelijke code bevatten en je bestanden lezen of verwijderen, of je wachtwoorden stelen.",
+      "unchecked_responsibility": "Je neemt de volledige verantwoordelijkheid voor alles wat er gebeurt.",
+      "unchecked_continue": "Typ yes om door te gaan:",
+      "unchecked_sure": "Weet je zeker dat je dit wilt doorzetten? Typ yes om {REPO} te installeren:",
+      "unchecked_no_terminal": "Deze plug-in is niet gecontroleerd door Serpantinum. Installeren of bijwerken kan alleen in een terminal, waar je het zelf kunt bevestigen.",
+      "aborted": "Installatie geannuleerd.",
+      "installed": "{NAME} {VERSION} ({ID}) geïnstalleerd.",
+      "enabled": "{ID} ingeschakeld.",
+      "disabled": "{ID} uitgeschakeld.",
+      "removed": "{ID} verwijderd.",
+      "linked": "{ID} gekoppeld vanuit {DIR}.",
+      "unlinked": "{ID} ontkoppeld.",
+      "updates_none": "Alle plug-ins zijn up-to-date.",
+      "update_available": "{ID}: update beschikbaar ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: nieuwere niet-gecontroleerde code ({CURRENT} -> {LATEST}). Om bij te werken: serpantinum plugin update {ID}",
+      "update_needs_yes": "{ID} overgeslagen: de plug-in vraagt nieuwe rechten. Voer dit uit in een terminal of voeg --yes toe.",
+      "update_skipped": "{ID} overgeslagen.",
+      "updated": "{ID} bijgewerkt naar {VERSION}.",
+      "update_failed": "{ID} kon niet worden bijgewerkt: {ERROR}",
+      "valid": "Geldige plug-in: {ID} {VERSION}",
+      "invalid": "De plug-in is niet geldig.",
+      "permission_granted": "{PERM} verleend aan {ID}.",
+      "permission_revoked": "{PERM} ingetrokken voor {ID}.",
+      "unknown_permission": "{ID} vraagt het recht '{PERM}' niet aan.",
+      "invalid_id": "'{ID}' is geen geldige plug-in-id. Gebruik kleine letters, cijfers en koppeltekens, bijvoorbeeld jouwnaam.jouwplugin.",
+      "template_missing": "De plug-insjabloon ontbreekt: {DIR}",
+      "dir_exists": "De map '{DIR}' bestaat al en is niet leeg.",
+      "created": "Plug-in {ID} gemaakt in {DIR}.",
+      "no_logs": "Er is nog geen logboek voor {ID}.",
+      "search_none": "Geen plug-ins gevonden.",
+      "col_installed": "Geïnstalleerd",
+      "registry_stale": "De marktplaats kon niet worden vernieuwd, de laatst opgeslagen lijst wordt getoond.",
+      "registry_error": "De marktplaats kon niet worden geladen: {ERROR}",
+      "label_contributes": "Levert:"
     }
   },
   "daemon": {
@@ -3130,9 +3441,12 @@
     "title": "Wat is er nieuw",
     "exit": "Afsluiten",
     "notes": {
-      "cli_timers": "Timer-, stopwatch- en Pomodoro-commando's in de CLI",
-      "cli_help": "Vertaalde --help voor elk serpantinum-commando",
-      "bangla": "Bengaalse vertaling",
+      "widget_editor": "Vernieuwde widgeteditor: het bureaublad zoomt uit en een zijbalk toont live voorbeelden van alle widgets",
+      "lock_editor": "De editor van het vergrendelscherm heeft hetzelfde nieuwe uiterlijk",
+      "lock_plugins": "Widgets van plug-ins kunnen op het vergrendelscherm worden geplaatst",
+      "plugins_page": "Vernieuwde pagina voor plug-ins, met de instellingen van elke plug-in naast de lijst",
+      "settings_window": "Instellingen kunnen als venster worden geopend",
+      "screenshot_folders": "Schermafbeeldingen kunnen op datum in mappen worden gesorteerd",
       "fixes": "Bugfixes en prestatieverbeteringen"
     },
     "christmas": {
@@ -3142,6 +3456,95 @@
       "yes": "Ja, maak het feestelijk",
       "title": "Kerstupdate",
       "no": "Nee, bedankt"
+    }
+  },
+  "plugins": {
+    "addition_failed": "{name} kon niet worden geladen",
+    "permissions": {
+      "media": {
+        "label": "Media",
+        "desc": "Lezen wat er speelt en mediaspelers bedienen"
+      },
+      "audio": {
+        "label": "Audio",
+        "desc": "Het volume lezen en wijzigen en audioapparaten zien"
+      },
+      "system": {
+        "label": "Systeeminfo",
+        "desc": "De status van cpu, geheugen, temperatuur, schijf en accu lezen"
+      },
+      "network": {
+        "label": "Netwerk",
+        "desc": "De netwerkstatus zien en internetverzoeken doen"
+      },
+      "weather": {
+        "label": "Weer",
+        "desc": "Het huidige weer lezen"
+      },
+      "location": {
+        "label": "Locatie",
+        "desc": "Je geschatte locatie lezen"
+      },
+      "compositor": {
+        "label": "Vensters en werkruimtes",
+        "desc": "Vensters en werkruimtes zien en ertussen wisselen"
+      },
+      "notifications": {
+        "label": "Meldingen",
+        "desc": "Meldingen lezen, wissen en dempen"
+      },
+      "clipboard": {
+        "label": "Klembord",
+        "desc": "De klembordgeschiedenis lezen en tekst kopiëren"
+      },
+      "wallpaper": {
+        "label": "Achtergrond",
+        "desc": "De achtergrond zien en wijzigen"
+      },
+      "theme-control": {
+        "label": "Themabeheer",
+        "desc": "Themavoorinstellingen, Matugen-kleuren en de pictogrammen van de shell wisselen"
+      },
+      "power": {
+        "label": "Energieacties",
+        "desc": "Vergrendelen, slaapstand, herstarten, uitschakelen en afmelden"
+      },
+      "shell-settings": {
+        "label": "Shell-instellingen",
+        "desc": "De globale shell-instellingen lezen en wijzigen"
+      },
+      "ipc": {
+        "label": "Shell-IPC",
+        "desc": "Andere IPC-doelen van de shell aanroepen"
+      },
+      "exec": {
+        "label": "Opdrachten uitvoeren",
+        "desc": "Elk programma uitvoeren met jouw gebruikersrechten"
+      },
+      "unknown": {
+        "label": "Onbekend recht"
+      },
+      "brightness": {
+        "label": "Helderheid",
+        "desc": "De schermhelderheid zien en wijzigen"
+      }
+    },
+    "error": {
+      "badArgument": "Ongeldig argument",
+      "core": "serpantinum-core kon niet worden uitgevoerd"
+    },
+    "problem": {
+      "badEntry": "Ongeldig item {index} in {section} overgeslagen",
+      "idMismatch": "De manifest-id komt niet overeen met de plug-inmap",
+      "mainFailed": "Hoofdbestand kon niet worden geladen: {error}",
+      "manifestInvalid": "Manifest is ongeldig",
+      "manifestMissing": "Manifest ontbreekt",
+      "newerApi": "Vereist een nieuwere Serpantinum",
+      "unknownContribution": "Niet-ondersteunde bijdrage: {name}",
+      "copyFailed": "De plug-in kon niet worden voorbereid voor live herladen: {error}",
+      "revoked": "Uit de marktplaats verwijderd",
+      "partFailed": "{file} kon niet worden geladen: {error}",
+      "programMissing": "{name} is niet geïnstalleerd"
     }
   }
 }

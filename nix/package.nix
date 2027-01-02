@@ -11,6 +11,7 @@
 , fastfetch
 , ffmpeg
 , file
+, git
 , gpu-screen-recorder
 , grim
 , imagemagick
@@ -21,7 +22,6 @@
 , pciutils
 , playerctl
 , power-profiles-daemon
-, satty
 , util-linux
 , wf-recorder
 , wireplumber
@@ -47,6 +47,7 @@ let
     fastfetch
     ffmpeg
     file
+    git
     gpu-screen-recorder
     grim
     imagemagick
@@ -58,7 +59,6 @@ let
     playerctl
     power-profiles-daemon
     python3
-    satty
     util-linux
     wf-recorder
     wireplumber
@@ -75,6 +75,7 @@ let
     quickshell
     qt6.qtwayland
     qt6.qtmultimedia
+    qt6.qtimageformats
   ];
   qmlImportPath = lib.concatMapStringsSep ":" (pkg: "${pkg}/lib/qt-6/qml") qtDeps;
   qtPluginPath = lib.concatMapStringsSep ":" (pkg: "${pkg}/lib/qt-6/plugins") qtDeps;

@@ -232,6 +232,9 @@ PanelWindow {
                         onTriggered: popupWindow.removeNotif(delegateWrapper.popupUid)
                     }
 
+                    property real updatedAt: model.timestamp
+                    onUpdatedAtChanged: if (dismissTimer.running) dismissTimer.restart()
+
                     function removeThisNotif() {
                         popupWindow.removeNotif(delegateWrapper.popupUid);
                     }

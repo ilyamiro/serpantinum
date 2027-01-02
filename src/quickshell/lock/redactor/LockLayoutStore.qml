@@ -41,6 +41,8 @@ QtObject {
 
     readonly property real noFingerprintShift: 69
     property bool fingerprintSupported: true
+    readonly property bool batteryDetected: !SysData.isDesktop
+    property bool batteryAvailable: true
     readonly property real defaultScale: Math.min(1, root.refW / root.defaultPanelW, root.refH / root.defaultPanelH)
 
     property real panelW: root.defaultPanelW
@@ -62,6 +64,18 @@ QtObject {
     readonly property string filePath: root.stateDir + "/layout.json"
 
     readonly property var standardKeys: ["iid", "itype", "ivariant", "ix", "iy", "iw", "ih", "iopacity", "irotation", "iimage"]
+
+    readonly property var pluginIds: {
+        root.revision;
+        let ids = [];
+        for (let model of [root.screenItems, root.panelItems]) {
+            for (let i = 0; i < model.count; i++) {
+                let type = model.get(i).itype;
+                if (LockElementRegistry.isPlugin(type)) ids.push(type.slice(9, type.indexOf("/")));
+            }
+        }
+        return ids;
+    }
 
     function modelFor(scope) {
         return scope === "panel" ? root.panelItems : root.screenItems;
@@ -98,8 +112,9 @@ QtObject {
         ];
     }
 
-    function defaultPanelItems(supported) {
-        let hasFingerprint = supported === undefined ? root.fingerprintSupported : supported;
+    function defaultPanelItems(fingerprint, battery) {
+        let hasFingerprint = fingerprint === undefined ? root.fingerprintSupported : fingerprint;
+        let hasBattery = battery === undefined ? root.batteryAvailable : battery;
         let dy = hasFingerprint ? 0 : root.noFingerprintShift;
         return [
             root.makeEntry("widget:weather", "full", 20, 20, 380, 190),
@@ -111,7 +126,7 @@ QtObject {
             root.makeEntry("user", "filled", 450, 236 + dy, 185, 44),
             root.makeEntry("lockstatus", "filled", 645, 236 + dy, 185, 44),
             root.makeEntry("password", "filled", 450, 288 + dy, 380, 44),
-            root.makeEntry("keyboard", "button", 600, 364 + dy, 0, 0),
+            root.makeEntry("keyboard", "button", hasBattery ? 600 : 640, 364 + dy, 0, 0),
             root.makeEntry("battery", "button", 685, 364 + dy, 0, 0),
             root.makeEntry("fingerprint", "classic", 640, 450, 0, 0),
             root.makeEntry("notifications", "card", 860, 20, 400, 422),
@@ -119,13 +134,13 @@ QtObject {
         ];
     }
 
-    function scaledPanelItems(supported) {
+    function scaledPanelItems(fingerprint, battery) {
         let s = root.defaultScale;
-        return root.defaultPanelItems(supported).map(e => Object.assign(e, { ix: e.ix * s, iy: e.iy * s, iw: e.iw * s, ih: e.ih * s }));
+        return root.defaultPanelItems(fingerprint, battery).map(e => Object.assign(e, { ix: e.ix * s, iy: e.iy * s, iw: e.iw * s, ih: e.ih * s }));
     }
 
-    function panelMatchesDefaults(supported) {
-        let defaults = root.scaledPanelItems(supported);
+    function panelMatchesDefaults(fingerprint, battery) {
+        let defaults = root.scaledPanelItems(fingerprint, battery);
         if (Math.abs(root.panelW - root.defaultPanelW * root.defaultScale) > 0.5 || Math.abs(root.panelH - root.defaultPanelH * root.defaultScale) > 0.5) return false;
         if (root.panelItems.count !== defaults.length) return false;
         for (let i = 0; i < defaults.length; i++) {
@@ -136,10 +151,11 @@ QtObject {
         return true;
     }
 
-    function setFingerprintSupported(supported) {
-        if (supported === root.fingerprintSupported) return;
-        let followsDefaults = root.panelMatchesDefaults(root.fingerprintSupported);
-        root.fingerprintSupported = supported;
+    function setHardware(fingerprint, battery) {
+        root.fingerprintSupported = fingerprint;
+        root.batteryAvailable = battery;
+        if (root.panelMatchesDefaults(fingerprint, battery)) return;
+        let followsDefaults = [true, false].some(f => [true, false].some(b => root.panelMatchesDefaults(f, b)));
         if (!followsDefaults) return;
         root.applying = true;
         root.fill(root.panelItems, root.scaledPanelItems());
@@ -197,14 +213,14 @@ QtObject {
                 let h = def.h;
                 let x = Math.max(0, (containerW - w) / 2);
                 let y = Math.max(0, containerH - h - 20);
-                m.append(root.makeEntry(typeId, LockElementRegistry.defaultVariant(typeId), x, y, w, h));
+                m.append(root.toRow(root.makeEntry(typeId, LockElementRegistry.defaultVariant(typeId), x, y, w, h)));
             }
         }
     }
 
     function fill(model, list) {
         model.clear();
-        for (let i = 0; i < list.length; i++) model.append(list[i]);
+        for (let i = 0; i < list.length; i++) model.append(root.toRow(list[i]));
     }
 
     function touch() {
@@ -250,7 +266,7 @@ QtObject {
     }
 
     function addItem(scope, entry) {
-        root.modelFor(scope).append(entry);
+        root.modelFor(scope).append(root.toRow(entry));
         root.touch();
         return entry.iid;
     }
@@ -265,7 +281,9 @@ QtObject {
     function setItemProperty(id, prop, value) {
         let f = root.findItem(id);
         if (!f) return;
-        root.modelFor(f.scope).setProperty(f.index, prop, value);
+        let m = root.modelFor(f.scope);
+        if (root.standardKeys.indexOf(prop) >= 0) m.setProperty(f.index, prop, value);
+        else m.setProperty(f.index, "iprops", Object.assign(root.plainProps(m.get(f.index).iprops), { [prop]: value }));
         root.touch();
     }
 
@@ -280,12 +298,12 @@ QtObject {
     function resetScope(scope) {
         root.applying = true;
         if (scope === "panel") {
-            root.panelW = root.defaultPanelW;
-            root.panelH = root.defaultPanelH;
+            root.panelW = root.defaultPanelW * root.defaultScale;
+            root.panelH = root.defaultPanelH * root.defaultScale;
             root.panelX = -1;
             root.panelY = -1;
             root.panelOpacity = 1.0;
-            root.fill(root.panelItems, root.defaultPanelItems());
+            root.fill(root.panelItems, root.scaledPanelItems());
         } else {
             root.fill(root.screenItems, root.defaultScreenItems());
         }
@@ -316,13 +334,28 @@ QtObject {
         root.revision++;
     }
 
-    function rowToJson(row) {
+    function plainProps(props) {
         let o = {};
-        for (let k in row) {
+        for (let k in props) {
             if (!k || typeof k !== "string") continue;
-            if (k === "objectName" || k.endsWith("Changed") || k.startsWith("on") || typeof row[k] === "function" || row[k] === undefined) continue;
-            o[k] = row[k];
+            if (k === "objectName" || k.endsWith("Changed") || k.startsWith("on") || typeof props[k] === "function" || props[k] === undefined) continue;
+            o[k] = props[k];
         }
+        return o;
+    }
+
+    function toRow(entry) {
+        let row = { iprops: {} };
+        for (let k in entry) {
+            if (root.standardKeys.indexOf(k) >= 0) row[k] = entry[k];
+            else row.iprops[k] = entry[k];
+        }
+        return row;
+    }
+
+    function rowToJson(row) {
+        let o = root.plainProps(row.iprops);
+        for (let k of root.standardKeys) o[k] = row[k];
         return o;
     }
 
@@ -353,7 +386,8 @@ QtObject {
         for (let k in raw) e[k] = raw[k];
         e.iid = raw.iid ? String(raw.iid) : root.newId();
         let variant = LockElementRegistry.normalizeVariant(raw.itype, raw.ivariant);
-        e.ivariant = LockElementRegistry.hasVariant(raw.itype, variant) ? variant : LockElementRegistry.defaultVariant(raw.itype);
+        if (LockElementRegistry.isMissing(raw.itype)) e.ivariant = String(raw.ivariant || "");
+        else e.ivariant = LockElementRegistry.hasVariant(raw.itype, variant) ? variant : LockElementRegistry.defaultVariant(raw.itype);
         e.ix = n(raw.ix, 0);
         e.iy = n(raw.iy, 0);
         e.iw = Math.max(0, n(raw.iw, 0));
@@ -385,7 +419,7 @@ QtObject {
             let e = root.sanitize(list[i], scope);
             if (!e || seen[e.iid]) continue;
             seen[e.iid] = true;
-            m.append(e);
+            m.append(root.toRow(e));
         }
     }
 
@@ -472,7 +506,7 @@ QtObject {
     property Process fingerprintProbe: Process {
         command: ["serpantinum-core", "system", "fingerprint"]
         running: true
-        onExited: (exitCode) => root.setFingerprintSupported(exitCode === 0)
+        onExited: (exitCode) => root.setHardware(exitCode === 0, root.batteryAvailable)
     }
 
     property Timer saveTimer: Timer {
@@ -493,12 +527,16 @@ QtObject {
                 root.applyDefaults();
             }
             root.loaded = true;
+            root.setHardware(root.fingerprintSupported, root.batteryDetected);
         }
         onLoadFailed: {
             if (!root.loaded) root.applyDefaults();
             root.loaded = true;
+            root.setHardware(root.fingerprintSupported, root.batteryDetected);
         }
     }
+
+    onBatteryDetectedChanged: if (root.loaded) root.setHardware(root.fingerprintSupported, root.batteryDetected)
 
     Component.onCompleted: root.applyDefaults()
 }

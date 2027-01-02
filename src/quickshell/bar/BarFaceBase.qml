@@ -74,7 +74,7 @@ Item {
     function togglePanel(id, arg) {
         if (root.isPreview) return;
         if (ShellRouter) {
-            ShellRouter.toggle(id, arg !== undefined ? arg : "");
+            ShellRouter.toggle(id, arg !== undefined ? arg : "", barWindow ? barWindow.screen : null);
         }
     }
 
@@ -85,6 +85,16 @@ Item {
         let globX = isVertical ? (pos === "right" ? pt.x : (pt.x + target.width)) : (pt.x + target.width / 2);
         let globY = isVertical ? (pt.y + target.height / 2) : (pos === "bottom" ? pt.y : (pt.y + target.height));
         return Qt.point(globX, globY);
+    }
+
+    function screenAnchorFor(item) {
+        let pt = anchorPointFor(item);
+        if (!barWindow || !barWindow.screen) return { "x": pt.x, "y": pt.y, "screen": null };
+        let scr = barWindow.screen;
+        let pos = barWindow.barPosition;
+        let x = pt.x + (pos === "right" ? scr.width - barWindow.width - barWindow.margins.right : barWindow.margins.left);
+        let y = pt.y + (pos === "bottom" ? scr.height - barWindow.height - barWindow.margins.bottom : barWindow.margins.top);
+        return { "x": x, "y": y, "screen": scr };
     }
 
     property int configRevision: 0

@@ -55,7 +55,7 @@ Item {
         WidgetSync.bringToFront(redactorMode.redactorWindow.safeMonitorName, String(widgetProxy.wId));
     }
 
-    property real selectionGap: s(8)
+    readonly property real selectionGap: s(8) * redactorMode.unit
 
     property alias preview: preview
     property string wType: model.wType || ""
@@ -73,9 +73,11 @@ Item {
     property bool previewSettled: false
 
     property var _cachedOtherBoxes: null
+    property var _backgroundImages: []
 
     function startResize() {
         widgetProxy.resizing = true;
+        widgetProxy._backgroundImages = WidgetRegistry.loadImagesInBackground(widgetProxy.wType, preview.item);
         widgetProxy.bringToFront();
         widgetProxy._cachedOtherBoxes = redactorMode.otherBoxes(widgetProxy);
         widgetProxy.resizeStartW = model.wWidth;
@@ -86,6 +88,8 @@ Item {
 
     function finishResize() {
         widgetProxy.resizing = false;
+        WidgetRegistry.restoreImageLoading(widgetProxy._backgroundImages);
+        widgetProxy._backgroundImages = [];
         widgetProxy._cachedOtherBoxes = null;
         widgetProxy.finalizeSync();
     }
@@ -103,6 +107,9 @@ Item {
         widgetProxy.triggerSync();
     }
 
+    readonly property bool faceMissing: WidgetRegistry.isPluginType(widgetProxy.wType) && !WidgetRegistry.types[widgetProxy.wType]
+    visible: !faceMissing
+
     property bool isSelected: redactorMode.selectedId === widgetProxy.wId
     property bool hasUnsyncedChanges: false
     property bool resizing: false
@@ -118,9 +125,10 @@ Item {
     function applyVariantAndCustomProps() {
         let item = preview.item;
         if (!item) return;
-        let vProps = WidgetRegistry.variantProps(widgetProxy.wType, widgetProxy.wVariant);
+        let vProps = WidgetRegistry.variantProps(widgetProxy.wType, widgetProxy.wVariant, widgetProxy.wProps);
         if (vProps) CanvasGeometry.applyCustomProps(item, vProps);
         CanvasGeometry.applyCustomProps(item, widgetProxy.wProps);
+        if (widgetProxy.isSelected) redactorMode.propsRevision++;
     }
 
     onWPropsChanged: applyVariantAndCustomProps()
@@ -162,17 +170,11 @@ Item {
     }
 
     function rotateWidget() {
-        let curRot = Math.abs(Math.round(widgetProxy.wRotation || 0)) % 360;
-        let curBH = (curRot % 180 === 0) ? model.wHeight : model.wWidth;
-        let centerY = model.wY + curBH / 2.0;
-        let limitY = redactorMode.safeHeight;
-        if (redactorMode.toolbar && redactorMode.toolbar.visible && redactorMode.toolbar.opacity > 0.1 && redactorMode.toolbar.y > centerY) {
-            limitY = redactorMode.toolbar.y;
-        }
+        let toolbarY = redactorMode.toolbarLimitY;
         let res = CanvasGeometry.rotateBounds(
             model.wX, model.wY, model.wWidth, model.wHeight, widgetProxy.wRotation,
             preview.item, redactorMode.safeWidth, redactorMode.safeHeight,
-            { limitY: limitY, gridEnabled: redactorMode.gridEnabled, gridStep: redactorMode.gridStep }
+            { limitY: toolbarY > model.wY + widgetProxy.height / 2 ? toolbarY : redactorMode.safeHeight, gridEnabled: redactorMode.gridEnabled, gridStep: redactorMode.gridStep }
         );
         model.wWidth = res.w;
         model.wHeight = res.h;
@@ -247,7 +249,6 @@ Item {
 
     function triggerSync() {
         if (redactorMode.isInitializing) return;
-        redactorMode.queueUpdateToolbarObscured();
         widgetProxy.hasUnsyncedChanges = true;
         if (!syncTimer.running) {
             syncTimer.restart();
@@ -256,11 +257,9 @@ Item {
 
     function finalizeSync() {
         redactorMode.clearOverlay();
-        redactorMode.toolbarCheckTimer.stop();
         syncTimer.stop();
         widgetProxy.hasUnsyncedChanges = false;
         WidgetSync.setGeometry(redactorMode.redactorWindow.safeMonitorName, String(widgetProxy.wId), model.wX, model.wY, model.wWidth, model.wHeight, widgetProxy.wOpacity, widgetProxy.wRotation);
-        redactorMode.updateToolbarObscured();
         redactorMode.commitHistory();
     }
 
@@ -278,7 +277,7 @@ Item {
         property real startWidgetY
 
         onPressed: (mouse) => {
-            redactorMode.revealPreviewsNow(true);
+            redactorMode.revealPreviewsNow();
             redactorMode.selectedId = widgetProxy.wId;
             redactorMode.host.targetSelectedWidgetId = widgetProxy.wId;
             widgetProxy.bringToFront();
@@ -338,9 +337,14 @@ Item {
             id: preview
             anchors.fill: parent
             asynchronous: true
-            readonly property real targetOpacity: (item && item.surfaceOpacity !== undefined) ? 1.0 : (widgetProxy.isSelected ? Math.max(0.35, widgetProxy.wOpacity) : widgetProxy.wOpacity)
-            opacity: redactorMode.previewsRevealed ? targetOpacity : 0.001
-            source: WidgetRegistry.faceFile(widgetProxy.wType, widgetProxy.wVariant)
+            opacity: (item && item.surfaceOpacity !== undefined) ? 1.0 : (widgetProxy.isSelected ? Math.max(0.35, widgetProxy.wOpacity) : widgetProxy.wOpacity)
+            property url faceUrl: WidgetRegistry.faceFile(widgetProxy.wType, widgetProxy.wVariant)
+            function loadFace() {
+                WidgetRegistry.applyFace(preview, widgetProxy.wType, faceUrl);
+                if (status === Loader.Null) widgetProxy.markPreviewSettled();
+            }
+            onFaceUrlChanged: loadFace()
+            Component.onCompleted: loadFace()
             onStatusChanged: {
                 if (status === Loader.Ready || status === Loader.Error) {
                     widgetProxy.markPreviewSettled();
@@ -357,6 +361,10 @@ Item {
                     }
                     if (item.surfaceOpacity !== undefined) {
                         item.surfaceOpacity = Qt.binding(() => widgetProxy.wOpacity);
+                    }
+                    if (WidgetRegistry.isPluginType(widgetProxy.wType)) {
+                        if (item.variant !== undefined) item.variant = Qt.binding(() => widgetProxy.wVariant);
+                        if (item.editing !== undefined) item.editing = Qt.binding(() => redactorMode.redactorWindow.visible);
                     }
 
                     widgetProxy.applyVariantAndCustomProps();

@@ -49,12 +49,14 @@ Item {
     property bool blockAutoRepeatExceptBackspace: false
     property bool suffixOnlySync: false
     property bool handleEscape: false
+    property bool restAtStart: false
 
     property int entranceDuration: 420
     property real entranceOvershoot: 3.2
     property int exitDuration: 160
     property Component charDelegate: null
 
+    readonly property bool nativeText: !root.masked && root.charDelegate === null && /[\u0300-\u036f\u0590-\u109f\u1100-\u11ff\u1780-\u17ff\u200d\u2e80-\udfff\ufb1d-\ufdff\ufe00-\uff60]/.test(innerInput.text)
     readonly property bool hasFocus: innerInput.activeFocus
     readonly property string inputText: innerInput.text
     readonly property int cursorPosition: innerInput.cursorPosition
@@ -93,12 +95,14 @@ Item {
     }
 
     function updateScroll() {
+        if (root.nativeText && root.restAtStart && !root.hasFocus) innerInput.ensureVisible(0);
+
         let totalW = charRow.contentWidth;
         let visibleW = root.width;
 
         if (visibleW <= 0) return;
 
-        if (totalW <= visibleW) {
+        if (totalW <= visibleW || (root.restAtStart && !root.hasFocus)) {
             root.scrollShift = 0;
             return;
         }
@@ -249,6 +253,7 @@ Item {
         height: Math.min(parent.height - 4, root.fontPixelSize * 1.7)
         radius: 4
         color: root.selectionColor
+        visible: !root.nativeText
         opacity: hasSelection ? 0.28 : 0.0
 
         property real selX: selMin * root.charSlotStep - 2
@@ -303,6 +308,7 @@ Item {
 
     ListView {
         id: charRow
+        visible: !root.nativeText
         height: parent.height
         anchors.verticalCenter: parent.verticalCenter
         orientation: ListView.Horizontal
@@ -344,8 +350,8 @@ Item {
         color: root.caretColor
         visible: root.caretVisible
         anchors.verticalCenter: parent.verticalCenter
-        property real slotX: innerInput.cursorPosition * root.charSlotStep
-        x: root.scrollOffset + slotX
+        property real slotX: root.nativeText ? innerInput.cursorRectangle.x : innerInput.cursorPosition * root.charSlotStep
+        x: root.nativeText ? slotX : root.scrollOffset + slotX
 
         Behavior on slotX { NumberAnimation { duration: root.caretMoveDuration; easing.type: Easing.OutQuad } }
 
@@ -363,10 +369,13 @@ Item {
         id: innerInput
         anchors.fill: parent
         focus: root.inputFocus
-        opacity: 0
-        color: "transparent"
-        selectionColor: "transparent"
-        selectedTextColor: "transparent"
+        opacity: root.nativeText ? 1 : 0
+        color: root.nativeText ? root.textColor : "transparent"
+        selectionColor: root.nativeText ? Qt.alpha(root.selectionColor, 0.28) : "transparent"
+        selectedTextColor: color
+        cursorDelegate: Item {}
+        autoScroll: !root.restAtStart || root.hasFocus
+        verticalAlignment: TextInput.AlignVCenter
         selectByMouse: true
         mouseSelectionMode: TextInput.SelectCharacters
         horizontalAlignment: root.horizontalAlignment
@@ -379,7 +388,10 @@ Item {
         onCursorPositionChanged: root.updateScroll()
         onSelectionStartChanged: root.updateScroll()
         onSelectionEndChanged: root.updateScroll()
-        onActiveFocusChanged: root.inputActiveFocusChanged(activeFocus)
+        onActiveFocusChanged: {
+            root.updateScroll();
+            root.inputActiveFocusChanged(activeFocus);
+        }
 
         Keys.onPressed: function(event) {
             if (root.blockAutoRepeatExceptBackspace && event.isAutoRepeat && event.key !== Qt.Key_Backspace) {

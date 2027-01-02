@@ -209,7 +209,7 @@ Item {
                         anchors.centerIn: parent
                         text: Weather.currentIcon
                         color: ThemeBackend.base
-                        font.family: ThemeBackend.fontFamily
+                        font.family: ThemeBackend.iconFont
                         font.pixelSize: hero.s * 0.44
                     }
                 }
@@ -380,7 +380,7 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: slotRect.isNow ? (Weather.currentIcon || "") : (slotRect.entry && slotRect.entry.icon ? slotRect.entry.icon : "")
                             color: slotRect.isNow ? ThemeBackend.base : (slotRect.entry && slotRect.entry.hex && slotRect.entry.hex.length === 7 ? slotRect.entry.hex : root.accentColor)
-                            font.family: ThemeBackend.fontFamily
+                            font.family: ThemeBackend.iconFont
                             font.pixelSize: root.u(18)
                         }
 

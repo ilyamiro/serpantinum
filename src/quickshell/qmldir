@@ -25,6 +25,7 @@ Osd 1.0 popouts/Osd.qml
 PopoutManager 1.0 popouts/PopoutManager.qml
 SideMusicPopout 1.0 popouts/SideMusicPopout.qml
 TrayBase 1.0 popouts/TrayBase.qml
+PrivacyPopout 1.0 popouts/PrivacyPopout.qml
 DesktopMenu 1.0 popouts/DesktopMenu.qml
 DockAppMenu 1.0 popouts/DockAppMenu.qml
 
@@ -35,8 +36,14 @@ Polkit 1.0 polkit/Polkit.qml
 WellbeingLimitOverlay 1.0 guide/wellbeing/WellbeingLimitOverlay.qml
 WhatsNewPopup 1.0 whatsnew/WhatsNewPopup.qml
 PresetInstallPopup 1.0 guide/general/PresetInstallPopup.qml
+PluginInstallPopup 1.0 guide/plugins/PluginInstallPopup.qml
 singleton PolkitService 1.0 polkit/PolkitService.qml
 singleton NotificationManager 1.0 notifications/NotificationManager.qml
+singleton PluginManager 1.0 plugins/PluginManager.qml
+PluginPart 1.0 plugins/PluginPart.qml
+PluginParts 1.0 plugins/PluginParts.qml
+PluginTabs 1.0 plugins/PluginTabs.qml
+singleton PluginInstaller 1.0 plugins/PluginInstaller.qml
 
 singleton Audio 1.0 singletons/audio/Audio.qml
 singleton Spectrum 1.0 singletons/audio/Spectrum.qml
@@ -71,6 +78,7 @@ singleton FirstLaunch 1.0 singletons/system/FirstLaunch.qml
 singleton WhatsNew 1.0 singletons/system/WhatsNew.qml
 singleton CommunityPresets 1.0 singletons/system/CommunityPresets.qml
 singleton I18n 1.0 singletons/system/I18n.qml
+singleton IconTheme 1.0 singletons/system/IconTheme.qml
 singleton KeyboardLayout 1.0 singletons/system/KeyboardLayout.qml
 CompositorStateBase 1.0 singletons/system/CompositorStateBase.qml
 RefCountedService 1.0 singletons/system/RefCountedService.qml
@@ -80,6 +88,7 @@ singleton UmbrielState 1.0 singletons/system/UmbrielState.qml
 singleton NiriState 1.0 singletons/system/NiriState.qml
 singleton SwayState 1.0 singletons/system/SwayState.qml
 singleton RecordingState 1.0 singletons/system/RecordingState.qml
+singleton Privacy 1.0 singletons/system/Privacy.qml
 singleton SysNotif 1.0 singletons/system/SysNotif.qml
 singleton TimerState 1.0 singletons/system/TimerState.qml
 singleton FocusTimer 1.0 singletons/system/FocusTimer.qml
@@ -104,6 +113,7 @@ singleton LauncherController 1.0 singletons/widgetcontrols/LauncherController.qm
 singleton OsdController 1.0 singletons/widgetcontrols/OsdController.qml
 singleton SideMusicController 1.0 singletons/widgetcontrols/SideMusicController.qml
 singleton TrayMenuController 1.0 singletons/widgetcontrols/TrayMenuController.qml
+singleton PrivacyMenuController 1.0 singletons/widgetcontrols/PrivacyMenuController.qml
 singleton WidgetSync 1.0 singletons/widgetcontrols/WidgetSync.qml
 singleton DesktopMenuController 1.0 singletons/widgetcontrols/DesktopMenuController.qml
 singleton DockAppMenuController 1.0 singletons/widgetcontrols/DockAppMenuController.qml

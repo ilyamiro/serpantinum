@@ -66,7 +66,7 @@ def main():
                 time.sleep(2)
 
         if not data:
-            break
+            sys.exit(1)
 
         last_page = int(data.get("meta", {}).get("last_page", page))
 

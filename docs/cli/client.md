@@ -22,6 +22,7 @@ slug: /cli/client
 | `trigger` | Run a one-off action. |
 | `timer`, `stopwatch`, `pomodoro` | Control the timers from the quick actions panel. |
 | `ipc` | Send raw IPC calls to the running shell. |
+| [`plugin`](#plugin) | Install, manage and develop plugins. |
 | `kill`, `restart` | Stop or restart the daemon. |
 | [Script shortcuts](#script-shortcuts) | Wrappers around the bundled scripts, such as `lock`, `volume` or `reboot`. |
 
@@ -70,7 +71,7 @@ Dispatches layout, workspace, and overlay actions to the shell:
 
 ### `settings`
 
-Opens the settings as a panel inside the shell, like other popups.
+Opens the settings as a panel inside the shell, like other popups. Enable **Make settings a separate window** in **General** (`general.settingsSeparateWindow`) to open them as a regular window that can be moved between monitors and resized.
 
 - `serpantinum settings`: Open the settings.
 - `serpantinum settings <tab> [subtab]`: Open directly on a tab, for example `serpantinum settings theme`.
@@ -104,6 +105,44 @@ Stops the daemon and terminates all background shell workers (`serpantinum-core 
 ### `restart`
 
 Stops the daemon and starts it again.
+
+### `plugin`
+
+Installs, manages and develops [plugins](/plugins). It calls [`serpantinum-core plugins`](/core#plugins), and installing needs `git`.
+
+Manage:
+
+- `serpantinum plugin list`: List installed plugins with version, source, whether they are on, and whether they are checked.
+- `serpantinum plugin info <id>`: Show one plugin: source, commit, what it adds, permissions and manifest errors.
+- `serpantinum plugin search [query]`: Search the marketplace.
+- `serpantinum plugin install <id|owner/repo[@ref]|url> [--yes]`: Install a plugin. A marketplace plugin asks once, and `--yes` skips the question. Any other source is unchecked and needs a terminal and two typed `yes` answers, which `--yes` does not skip.
+- `serpantinum plugin update [<id>...] [--check] [--yes]`: Without ids, update the plugins that have a checked update. Name an unchecked plugin to update it, after two confirmations. An update that asks for new permissions asks `[y/N]` first, and `--yes` accepts. `--check` only lists updates.
+- `serpantinum plugin remove <id> [--purge]`: Remove a plugin. `--purge` also deletes its data.
+- `serpantinum plugin enable <id>`, `serpantinum plugin disable <id>`: Turn a plugin on or off.
+- `serpantinum plugin permissions <id> [grant|revoke <permission>]`: Show or change [permissions](/plugins/permissions).
+
+Control:
+
+- `serpantinum plugin ipc <id> [<method> [args...]]`: List a plugin's methods or call one. See [IPC](/plugins/ipc).
+- `serpantinum plugin window <id> <window> <open|close|toggle>`: Control a plugin window.
+- `serpantinum plugin popup <id> <popup> <open|close|toggle>`: Control a plugin popup.
+
+Develop:
+
+- `serpantinum plugin new <id> [dir]`: Create a plugin from the template.
+- `serpantinum plugin link <dir>`, `serpantinum plugin unlink <id>`: Load a local folder with live reload, or stop loading it.
+- `serpantinum plugin validate <dir>`: Check a plugin folder.
+- `serpantinum plugin logs <id> [-f]`: Show a plugin's log, and follow it with `-f`.
+
+`link` and `validate` warn when there is no usable [preview image](/plugins/publishing#preview-image). Publishing, installing and updating require one.
+
+Every command is explained in [Commands](/plugins/commands).
+
+```sh
+serpantinum plugin install someone.pomodoro
+serpantinum plugin permissions someone.pomodoro revoke clipboard
+serpantinum plugin window someone.pomodoro panel toggle
+```
 
 ### `update`
 
@@ -212,7 +251,7 @@ Captures screen images, records video, or decodes QR codes:
 
 - `serpantinum screenshot`: Open interactive selection and recording overlay.
 - `serpantinum screenshot --full`: Capture focused monitor immediately.
-- `serpantinum screenshot --edit`: Open screenshot in Satty image editor.
+- `serpantinum screenshot --edit`: Open the overlay with the drawing tools ready. Add `--full` to start with the whole monitor selected.
 - `serpantinum screenshot --record`: Toggle screen video recording (start or stop).
 - `serpantinum screenshot --scan-qr`: Scan selected region for QR codes.
 - `serpantinum screenshot --ocr`: Copy the text in the selected region.
@@ -220,6 +259,8 @@ Captures screen images, records video, or decodes QR codes:
 - `serpantinum screenshot --geometry <X,Y WxH>`: Set capture crop region.
 - `serpantinum screenshot --monitor <name>`: Set target monitor output.
 - `serpantinum screenshot --backend <gpu-screen-recorder|wf-recorder>`: Set recording backend.
+- `serpantinum screenshot --fps <number>`: Set recording frame rate (default `60`).
+- `serpantinum screenshot --quality <medium|high|very_high|ultra>`: Set recording quality (default `very_high`).
 - `serpantinum screenshot --desk-vol <0.0-1.0>`: Set desktop audio volume multiplier.
 - `serpantinum screenshot --desk-mute <true|false>`: Mute desktop audio in recording.
 - `serpantinum screenshot --mic-vol <0.0-1.0>`: Set microphone audio volume multiplier.

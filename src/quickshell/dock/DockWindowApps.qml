@@ -288,7 +288,7 @@ DockWindowState {
 
     function loadApps() {
         let customApps = rawDockSettings.apps;
-        if (!customApps || !Array.isArray(customApps)) customApps = [];
+        if (!Array.isArray(customApps)) customApps = defaultDockSettings.apps;
         if (dockAppsModel.count === customApps.length) {
             let matches = true;
             for (let i = 0; i < customApps.length; i++) {

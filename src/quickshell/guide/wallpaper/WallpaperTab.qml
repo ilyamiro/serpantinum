@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import "../../"
 import "../../reusables"
+import "../plugins"
 
 WallpaperTabState {
     id: wallpaperTabRoot
@@ -19,16 +20,26 @@ WallpaperTabState {
 
         WallpaperPreview { tab: wallpaperTabRoot }
 
-        WallpaperDirRow { id: wallpaperDirRow; tab: wallpaperTabRoot }
+        SettingsSection {
+            title: I18n.t("guide.sections.wallpaper_picker", "Folder and picker")
 
-        WallpaperSearchProviderRow { id: searchProviderRow; tab: wallpaperTabRoot }
+            WallpaperDirRow { id: wallpaperDirRow; tab: wallpaperTabRoot }
 
-        PickerStyleRow { tab: wallpaperTabRoot }
+            WallpaperSearchProviderRow { id: searchProviderRow; tab: wallpaperTabRoot }
 
-        WallpaperCarouselSection { tab: wallpaperTabRoot }
+            PickerStyleRow { tab: wallpaperTabRoot }
+        }
 
-        TransitionModeRow { tab: wallpaperTabRoot }
+        SettingsSection {
+            title: I18n.t("guide.sections.wallpaper_change", "Changing wallpapers")
 
-        TransitionEffectsSection { tab: wallpaperTabRoot }
+            WallpaperCarouselSection { tab: wallpaperTabRoot }
+
+            TransitionModeRow { tab: wallpaperTabRoot }
+
+            TransitionEffectsSection { tab: wallpaperTabRoot }
+        }
+
+        PluginCards { page: "wallpapers"; tab: wallpaperTabRoot }
     }
 }

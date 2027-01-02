@@ -9,12 +9,8 @@ Item {
     property var primaryFlickable: null
 
     readonly property bool isCurrent: rootObj.currentTab === tabIndex && (subTabIndex < 0 || rootObj.currentSubTab === subTabIndex)
-
-    property bool revealed: visible
+    readonly property bool isLeaving: rootObj.leavingSlot !== "" && rootObj.leavingSlot === rootObj.slotKey(tabIndex, subTabIndex)
 
     anchors.fill: parent
-    visible: isCurrent && (!rootObj || rootObj.visible)
-    opacity: revealed ? 1.0 : 0.0
-
-    Behavior on opacity { NumberAnimation { duration: 150 } }
+    visible: (isCurrent || isLeaving) && rootObj.visible
 }

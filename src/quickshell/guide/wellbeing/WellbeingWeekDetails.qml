@@ -1,44 +1,90 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import "../../"
 import "../../reusables"
 
-Item {
+Column {
     id: details
     required property var tab
     readonly property var rootObj: tab.rootObj
+
     Layout.fillWidth: true
-    Layout.fillHeight: true
+    spacing: rootObj.s(8)
 
-    opacity: details.tab.introBottom
-    transform: Translate { y: rootObj.s(30) * (1 - details.tab.introBottom) }
+    Rectangle {
+        visible: details.tab.weekAppListModel.count === 0 && !details.tab.loadingData && !details.tab.loadFailed
+        width: details.width
+        implicitHeight: weekEmptyCol.implicitHeight + rootObj.s(36)
+        radius: ThemeBackend.borderRadius
+        color: weekEmptyGlass.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.4)
 
-    ListView {
-        id: weekAppList
-        anchors.fill: parent
-        spacing: rootObj.s(8)
-        model: details.tab.weekAppListModel
-        interactive: true
-        clip: true
-
-        move: Transition { NumberAnimation { properties: "x,y"; duration: 400; easing.type: Easing.OutQuint } }
-
-        ScrollBar.vertical: StyledScrollBar {
-            policy: ScrollBar.AlwaysOff
-            rootObj: details.rootObj
+        GlassFill {
+            id: weekEmptyGlass
+            anchors.fill: parent
+            radius: parent.radius
+            tintColor: Qt.alpha(ThemeBackend.surface0, 0.4)
+            tintAmount: 0.25
         }
+
+        ColumnLayout {
+            id: weekEmptyCol
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.margins: rootObj.s(18)
+            spacing: rootObj.s(4)
+
+            Text {
+                Layout.alignment: Qt.AlignHCenter
+                font.family: ThemeBackend.iconFont
+                font.pixelSize: rootObj.s(24)
+                color: details.tab.textSub
+                text: "󰔛"
+            }
+
+            Text {
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                font.family: ThemeBackend.fontFamily
+                font.weight: Font.DemiBold
+                font.pixelSize: rootObj.s(13)
+                color: details.tab.textMain
+                text: I18n.t("guide.wellbeing.no_data")
+            }
+
+            Text {
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                font.family: ThemeBackend.fontFamily
+                font.pixelSize: rootObj.s(12)
+                color: details.tab.textSub
+                text: I18n.t("guide.wellbeing.empty_week_hint", "No screen time recorded for this week")
+            }
+        }
+    }
+
+    Repeater {
+        model: details.tab.weekAppListModel
 
         delegate: Rectangle {
             id: weekAppDelegateCard
-            width: ListView.view.width
-            height: rootObj.s(52)
+            readonly property bool highlighted: weekRowMa.containsMouse || weekAppDelegateCard.activeFocus
+
+            width: details.width
+            height: rootObj.s(54)
             radius: ThemeBackend.borderRadius
-            color: gfWeekRow.active ? "transparent" : (weekRowMa.containsMouse ? Qt.alpha(ThemeBackend.surface1, 0.45) : Qt.alpha(ThemeBackend.surface0, 0.4))
+            activeFocusOnTab: true
+            color: gfWeekRow.active ? "transparent" : (highlighted ? Qt.alpha(ThemeBackend.surface1, 0.7) : Qt.alpha(ThemeBackend.surface0, 0.4))
 
             Behavior on color { ColorAnimation { duration: 150 } }
 
-            transform: Translate { y: (index * rootObj.s(12)) * (1 - details.tab.introBottom) }
+            Keys.onPressed: function(event) {
+                if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+                    details.tab.selectApp(model.appClass, model.name, model.icon, true);
+                    event.accepted = true;
+                }
+            }
 
             GlassFill {
                 id: gfWeekRow
@@ -46,8 +92,8 @@ Item {
                 radius: parent.radius
                 tintColor: Qt.alpha(ThemeBackend.surface0, 0.4)
                 tintAmount: 0.25
-                press: weekRowMa.pressed ? 0.8 : (weekRowMa.containsMouse ? 0.25 : 0)
-                Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                press: weekRowMa.pressed ? 0.8 : (weekAppDelegateCard.highlighted ? 0.25 : 0)
+                Behavior on press { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
             }
 
             MouseArea {
@@ -55,20 +101,13 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    details.tab.selectedAppClass = model.appClass;
-                    details.tab.selectedAppName = model.name;
-                    details.tab.selectedAppIcon = model.icon;
-                    details.tab.appDate = new Date();
-                    details.tab.isWeekView = false;
-                    details.tab.requestDataUpdate();
-                }
+                onClicked: details.tab.selectApp(model.appClass, model.name, model.icon, true)
             }
 
             RowLayout {
                 anchors.fill: parent
                 anchors.leftMargin: rootObj.s(12)
-                anchors.rightMargin: rootObj.s(12)
+                anchors.rightMargin: rootObj.s(14)
                 spacing: rootObj.s(10)
 
                 Rectangle {
@@ -78,16 +117,16 @@ Item {
                     Layout.preferredHeight: rootObj.s(32)
                     Layout.alignment: Qt.AlignVCenter
                     radius: Math.round(rootObj.s(32) * 0.28)
-                    color: gf11.active ? "transparent" : ThemeBackend.surface0
+                    color: gf11.active ? "transparent" : ThemeBackend.surface1
+                    clip: true
 
                     GlassFill {
                         id: gf11
                         anchors.fill: parent
                         radius: parent.radius
-                        tintColor: ThemeBackend.surface0
+                        tintColor: ThemeBackend.surface1
                         tintAmount: 0.25
                     }
-                    clip: true
 
                     Image {
                         id: weekAppIcon
@@ -101,11 +140,8 @@ Item {
                             let s = Math.max(1, Math.ceil(rootObj.s(32) * (Screen.devicePixelRatio || 1)));
                             return Qt.size(s, s);
                         }
-                        visible: model.icon !== "" && status === Image.Ready && !AppMatcher.iconMissing(source)
-                        source: {
-                            let ic = model.icon || "";
-                            return AppMatcher.iconSource(ic);
-                        }
+                        visible: model.icon !== "" && status === Image.Ready && !AppMatcher.iconMissing(weekAppIcon)
+                        source: AppMatcher.iconSource(model.icon || "")
                     }
 
                     Text {
@@ -122,76 +158,82 @@ Item {
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
-                    spacing: -rootObj.s(1)
-
-                    Text {
-                        Layout.fillWidth: true
-                        font.family: ThemeBackend.fontFamily
-                        font.weight: Font.DemiBold
-                        font.pixelSize: rootObj.s(13)
-                        color: details.tab.textMain
-                        text: model.name
-                        elide: Text.ElideRight
-                    }
+                    Layout.bottomMargin: rootObj.s(4)
+                    spacing: rootObj.s(6)
 
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: rootObj.s(8)
 
-                        Item {
+                        Text {
                             Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignVCenter
-                            height: rootObj.s(10)
-                            Rectangle {
+                            font.family: ThemeBackend.fontFamily
+                            font.weight: Font.DemiBold
+                            font.pixelSize: rootObj.s(13)
+                            color: details.tab.textMain
+                            text: model.name
+                            elide: Text.ElideRight
+                        }
+
+                        Text {
+                            visible: model.percent > 0
+                            font.family: ThemeBackend.fontFamily
+                            font.weight: Font.Medium
+                            font.pixelSize: rootObj.s(11)
+                            font.features: ({ "tnum": 1 })
+                            color: details.tab.textSub
+                            text: Math.round(model.percent) + "%"
+                        }
+
+                        Text {
+                            font.family: ThemeBackend.fontFamily
+                            font.weight: Font.DemiBold
+                            font.pixelSize: rootObj.s(13)
+                            font.features: ({ "tnum": 1 })
+                            color: details.tab.textMain
+                            text: details.tab.formatTimeList(model.seconds)
+                        }
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                        height: rootObj.s(6)
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: height / 2
+                            color: pbTrack2.active ? "transparent" : ThemeBackend.surface1
+
+                            GlassFill {
+                                id: pbTrack2
                                 anchors.fill: parent
-                                radius: rootObj.s(5)
-                                color: pbTrack2.active ? "transparent" : ThemeBackend.surface1
-
-                                GlassFill {
-                                    id: pbTrack2
-                                    anchors.fill: parent
-                                    radius: parent.radius
-                                    tintColor: ThemeBackend.surface1
-                                    tintAmount: 0.22
-                                }
-                            }
-                            Item {
-                                height: parent.height
-                                width: Math.max(rootObj.s(10), parent.width * (model.percent / 100.0) * details.tab.introAppBars)
-                                Behavior on width {
-                                    enabled: details.tab.introAppBars === 1.0
-                                    NumberAnimation { duration: 600; easing.type: Easing.OutQuint }
-                                }
-
-                                Rectangle {
-                                    anchors.fill: parent
-                                    radius: rootObj.s(5)
-                                    color: ThemeBackend.mauve
-                                    visible: !pbFill2.active
-                                }
-
-                                GlassFill {
-                                    id: pbFill2
-                                    anchors.fill: parent
-                                    radius: rootObj.s(5)
-                                    forceClear: true
-                                    tintColor: ThemeBackend.mauve
-                                    tintAmount: 0.6
-                                    tintStrength: 1.0
-                                }
+                                radius: parent.radius
+                                tintColor: ThemeBackend.surface1
+                                tintAmount: 0.22
                             }
                         }
 
-                        ClickButton {
-                            enabled: false
-                            Layout.alignment: Qt.AlignVCenter
-                            Layout.preferredHeight: rootObj.s(25)
-                            horizontalPadding: rootObj.s(8)
-                            cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(6))
-                            textFontSize: rootObj.s(13)
-                            accentColor: Qt.alpha(ThemeBackend.surface1, 0.7)
-                            textColor: details.tab.textSub
-                            buttonText: details.tab.formatTimeList(model.seconds)
+                        Item {
+                            height: parent.height
+                            width: model.percent > 0 ? Math.max(rootObj.s(6), parent.width * (model.percent / 100.0)) : 0
+                            Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: height / 2
+                                color: ThemeBackend.mauve
+                                visible: !pbFill2.active
+                            }
+
+                            GlassFill {
+                                id: pbFill2
+                                anchors.fill: parent
+                                radius: height / 2
+                                forceClear: true
+                                tintColor: ThemeBackend.mauve
+                                tintAmount: 0.6
+                                tintStrength: 1.0
+                            }
                         }
                     }
                 }

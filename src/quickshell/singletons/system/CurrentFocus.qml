@@ -57,7 +57,7 @@ RefCountedService {
         }
         let ipc = t.lastIpcObject || {};
         let cls = ipc.initialClass || ipc["class"] || (t.wayland ? t.wayland.appId : "");
-        let title = ipc.initialTitle || ipc.title || t.title;
+        let title = t.title || ipc.title || ipc.initialTitle;
         setWindow(cls, title);
     }
 

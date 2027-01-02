@@ -12,6 +12,7 @@ Item {
 
     property real slotSize: widget ? widget.s(widget.isCompact ? 16 : 18) : 18
     property real slotSpacing: widget ? widget.s(widget.isCompact ? 7 : 8) : 8
+    readonly property real pitch: slotSize + slotSpacing
 
     property real pacmanSize: slotSize * 1.15
 

@@ -1,0 +1,29 @@
+name: Check a submission
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: check-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: contains(github.event.issue.labels.*.name, 'submission') && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: ./install-core.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: python3 -I registry.py check
+        env:
+          GH_TOKEN: ${{ github.token }}

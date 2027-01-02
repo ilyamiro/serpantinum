@@ -19,6 +19,7 @@ Item {
 
     property int cornerRadius: 8
     property int smallRadius: 2
+    property string fontFamily: ThemeBackend.fontFamily
     property int fontPixelSize: 11
     property int minFontPixelSize: 7
     property real horizontalPadding: 10
@@ -103,7 +104,11 @@ Item {
         }
 
         root.allocatedWidths = widths;
+        if (root.width > 0) Qt.callLater(root.settle);
     }
+
+    property bool settled: false
+    function settle() { settled = true; }
 
     property int highlightIndex: currentIndex
 
@@ -151,22 +156,28 @@ Item {
             visible: !bgShape.lensGlassActive && bgShape.currentTabItem !== null
             y: 0
             height: bgShape.height
-            x: bgShape.currentTabItem ? bgShape.currentTabItem.x : 0
-            width: bgShape.currentTabItem ? bgShape.currentTabItem.width : 0
+            property real itemWidth: root.allocatedWidths[root.currentIndex] || 0
+            x: Math.max(0, morph.start)
+            width: Math.max(0, Math.min(bgShape.width, morph.start + morph.stretch + itemWidth) - x)
             z: 0
             color: root.accentColor
-            topLeftRadius: bgShape.hlTopLeftRadius
-            bottomLeftRadius: bgShape.hlBottomLeftRadius
-            topRightRadius: bgShape.hlTopRightRadius
-            bottomRightRadius: bgShape.hlBottomRightRadius
+            radius: root.cornerRadius
 
-            Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
-            Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
+            Behavior on itemWidth { enabled: root.settled; NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
             Behavior on color { ColorAnimation { duration: 150 } }
-            Behavior on topLeftRadius { NumberAnimation { duration: 150 } }
-            Behavior on bottomLeftRadius { NumberAnimation { duration: 150 } }
-            Behavior on topRightRadius { NumberAnimation { duration: 150 } }
-            Behavior on bottomRightRadius { NumberAnimation { duration: 150 } }
+
+            StretchSpring {
+                id: morph
+                animated: root.settled
+                reach: root.width / Math.max(1, root.allocatedWidths.length)
+                target: {
+                    let before = 0;
+                    for (let i = 0; i < root.allocatedWidths.length; i++) {
+                        if (I18n.rtl ? i > root.currentIndex : i < root.currentIndex) before += root.allocatedWidths[i];
+                    }
+                    return before;
+                }
+            }
         }
 
         Loader {
@@ -228,7 +239,7 @@ Item {
 
                     TextMetrics {
                         id: optMetrics
-                        font.family: ThemeBackend.fontFamily
+                        font.family: root.fontFamily
                         font.weight: Font.Normal
                         font.pixelSize: root.fontPixelSize
                         text: optionItem.modelData
@@ -266,7 +277,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         text: optionItem.modelData
-                        font.family: ThemeBackend.fontFamily
+                        font.family: root.fontFamily
                         font.weight: Font.Normal
                         font.pixelSize: root.fontPixelSize
                         fontSizeMode: Text.Fit

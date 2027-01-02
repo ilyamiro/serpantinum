@@ -161,6 +161,13 @@ Item {
         } catch (e) {}
 
         try {
+            if (root.name === "sway" && SwayState.active && SwayState.focusedOutput) {
+                let s = screenByName(SwayState.focusedOutput);
+                if (s) return s;
+            }
+        } catch (e) {}
+
+        try {
             if (root.name === "niri") {
                 let wsMap = NiriState.workspacesMap || {};
                 for (let id in wsMap) {
@@ -342,20 +349,21 @@ Item {
         return false;
     }
 
-    function workspaceCountFor(outputName, fallbackCount) {
+    function workspaceCountFor(outputName, fallbackCount, indexOffset) {
         let rev = root.workspacesRevision;
         if (rev < 0) return 2;
 
         let base = (fallbackCount !== undefined && fallbackCount !== null && Number(fallbackCount) > 0) ? Math.floor(Number(fallbackCount)) : 8;
-        let act = activeWorkspaceIndexFor(outputName);
+        let offset = Number(indexOffset) > 0 ? Math.floor(Number(indexOffset)) : 0;
+        let act = activeWorkspaceIndexFor(outputName) - offset;
         let count = base;
         if (act >= count) count = act + 1;
         if (root.name === "niri" && NiriState.maxWorkspaceIndex >= count) count = NiriState.maxWorkspaceIndex + 1;
         if (root.name === "hyprland" && typeof Hyprland !== "undefined" && Hyprland.workspaces && Hyprland.workspaces.values) {
             for (let ws of Hyprland.workspaces.values) {
-                if (!ws || ws.id <= count) continue;
+                if (!ws || ws.id - offset <= count) continue;
                 if (outputName && (!ws.monitor || ws.monitor.name !== outputName)) continue;
-                if (root.isWorkspaceOccupied(outputName, ws.id - 1)) count = ws.id;
+                if (root.isWorkspaceOccupied(outputName, ws.id - 1)) count = ws.id - offset;
             }
         }
         if (root.name === "sway") {
@@ -373,16 +381,20 @@ Item {
         return Math.max(2, count);
     }
 
+    function _niriActionOn(outputName, ...action) {
+        Quickshell.execDetached(["bash", "-c", "[ -z \"$1\" ] || niri msg action focus-monitor \"$1\"; shift; niri msg action \"$@\"", "_", outputName || ""].concat(action));
+    }
+
     function focusWorkspace(outputName, index) {
         let wsId = Math.floor(Number(index)) + 1;
         if (isNaN(wsId) || wsId < 1) return;
 
         if (root.name === "niri") {
-            Quickshell.execDetached(["niri", "msg", "action", "focus-workspace", String(wsId)]);
+            root._niriActionOn(outputName, "focus-workspace", String(wsId));
         } else if (root.name === "sway") {
             SwayState.focusWorkspace(wsId - 1);
         } else if (root.name === "mango") {
-            Quickshell.execDetached(["mmsg", "dispatch", "view," + wsId]);
+            Quickshell.execDetached(["bash", "-c", "[ -z \"$1\" ] || mmsg dispatch \"focusmon,$1\"; mmsg dispatch \"view,$2\"", "_", outputName || "", String(wsId)]);
         } else if (root.name === "umbriel") {
             UmbrielState.focusWorkspace(wsId, outputName);
         } else if (root.name === "hyprland") {
@@ -402,7 +414,7 @@ Item {
         if (!delta) return;
         let step = delta > 0 ? 1 : -1;
         if (root.name === "niri") {
-            Quickshell.execDetached(["niri", "msg", "action", step > 0 ? "focus-workspace-down" : "focus-workspace-up"]);
+            root._niriActionOn(outputName, step > 0 ? "focus-workspace-down" : "focus-workspace-up");
             return;
         }
         let total = (count !== undefined && count !== null && Number(count) > 0) ? Math.floor(Number(count)) : workspaceCountFor(outputName, 8);

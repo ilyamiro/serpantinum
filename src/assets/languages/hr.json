@@ -23,7 +23,6 @@
       "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
-      "welcome": "Dobro došli",
       "general": "Općenito",
       "display": "Zaslon",
       "bar": "Traka",
@@ -34,9 +33,7 @@
       "wellbeing": "Dobrobit",
       "tutorial": "Vodič",
       "update": "Ažuriranje",
-      "about": "O programu",
       "display_widgets": "Widgeti",
-      "display_general": "Općenito",
       "osd": "Zaslonski prikaz (OSD)",
       "dock": "Dock",
       "bar_general": "Općenito",
@@ -46,13 +43,18 @@
       "theme_appearance": "Izgled",
       "theme_apps": "Teme aplikacija",
       "theme_wallpapers": "Pozadine",
-      "general_main": "Općenito",
       "general_presets": "Predlošci",
       "general_presets_personal": "Osobno",
       "general_presets_community": "Zajednica",
       "general_weather": "Vrijeme",
+      "notifications_styles": "Stilovi",
+      "plugins": "Dodaci",
+      "plugins_installed": "Instalirani",
+      "home": "Početna",
+      "general_main": "Općenito",
+      "display_general": "Općenito",
       "notifications_main": "Obavijesti",
-      "notifications_styles": "Stilovi"
+      "about": "O programu"
     },
     "launcher": {
       "position": {
@@ -266,9 +268,13 @@
       }
     },
     "welcome": {
+      "start_tutorial": "Pokreni vodič",
+      "plugins": {
+        "title": "Isprobajte dodatke zajednice",
+        "desc": "Dodajte module trake, widgete i još mnogo toga što su izradili drugi"
+      },
       "by_author": "autor: @{author}",
-      "about": "O programu",
-      "start_tutorial": "Pokreni vodič"
+      "about": "O programu"
     },
     "tutorial": {
       "start": "Pokreni"
@@ -299,6 +305,14 @@
         "title": "Brze radnje",
         "desc": "Omogući plutajući sloj brzih radnji"
       },
+      "quickactions_fullscreen": {
+        "title": "Oslobodi rubove na cijelom zaslonu",
+        "desc": "Ne otvaraj brze radnje s rubova zaslona dok je prozor na cijelom zaslonu"
+      },
+      "separatewindow": {
+        "title": "Otvori postavke u zasebnom prozoru",
+        "desc": "Otvori postavke kao običan prozor aplikacije promjenjive veličine umjesto ploče unutar ljuske"
+      },
       "daily_ping": {
         "title": "Dnevni ping",
         "desc": "Šalje jedan prazan zahtjev dnevno radi brojanja aktivnih korisnika. Ne prilažu se nikakvi podaci"
@@ -309,7 +323,8 @@
         "popup_title": "Pojedinosti lokacije",
         "latitude": "Zemljopisna širina",
         "longitude": "Zemljopisna dužina",
-        "apply": "Primijeni"
+        "apply": "Primijeni",
+        "auto_detect": "Otkrij automatski"
       },
       "weatherinterval": {
         "title": "Interval dohvaćanja vremenske prognoze",
@@ -338,6 +353,11 @@
           "button": "Spremi predložak"
         },
         "empty": "Još nema predložaka. Spremite trenutačnu postavku da biste izradili prvi predložak.",
+        "missing_plugins": {
+          "title": "Neki dodaci nedostaju",
+          "body": "Nije instalirano ili je isključeno: {names}. Instalirajte ih ili uključite i ponovno primijenite ovaj predložak za potpuni izgled",
+          "before": "Izrađeno s dodacima koji ovdje nisu instalirani ili su isključeni: {names}. Prvo ih dodajte, inače će dijelovi ovog predloška nedostajati"
+        },
         "confirm": {
           "title": "Primijeniti predložak?",
           "desc": "Želite li doista primijeniti ovaj predložak prije nego što spremite vlastite postavke? Time ćete prebrisati postojeće postavke i nećete ih moći vratiti.",
@@ -362,6 +382,10 @@
         "share": {
           "done": "Predložak izvezen",
           "saved": "Spremljeno u {path}",
+          "left_out": {
+            "title": "Neki dodaci su izostavljeni",
+            "body": "{names}: nije u trgovini. Možda se i dalje vide na slici"
+          },
           "failed": "Izvoz predloška nije uspio",
           "button": "Podijeli",
           "too_many_images": "Dijeljeni predlošci mogu imati najviše {max} slika. Ovaj ima {count}"
@@ -432,6 +456,12 @@
         "show_distances": {
           "title": "Prikaži udaljenosti",
           "desc": "Prikaži udaljenosti između widgeta tijekom njihova premještanja ili promjene veličine u uređivaču"
+        },
+        "editor_style": {
+          "title": "Izgled uređivača",
+          "desc": "Odaberite kako izgleda uređivač widgeta",
+          "sidebar": "Bočna traka",
+          "classic": "Klasičan"
         },
         "hide_presets": "Sakrij predloške",
         "choose_preset": "Odaberi predložak",
@@ -581,7 +611,8 @@
         "usage": "Korištenje sustava",
         "clock": "Sat",
         "microphone": "Mikrofon",
-        "dock": "Dock"
+        "dock": "Dock",
+        "privacy": "Pokazatelj privatnosti"
       },
       "position": {
         "title": "Položaj trake",
@@ -1012,6 +1043,26 @@
       "height": {
         "title": "Visina trake",
         "desc": "Postavite visinu trake kao postotak"
+      },
+      "privacy": {
+        "style": {
+          "title": "Stil",
+          "desc": "Odaberite izgled pokazatelja privatnosti",
+          "name": {
+            "icon": "Ikona",
+            "button": "Gumb",
+            "pill": "Kapsula"
+          },
+          "icon": "Jednostavne ikone bez pozadine",
+          "button": "Zaseban ispunjeni gumb za svaki uređaj",
+          "pill": "Obje ikone u jednoj ispunjenoj kapsuli"
+        }
+      },
+      "plugin": {
+        "style": {
+          "title": "Stil",
+          "desc": "Odaberite vizualni izgled ovog modula"
+        }
       }
     },
     "theme": {
@@ -1319,7 +1370,7 @@
         "overall_limit": "Ukupno dnevno ograničenje",
         "off": "Isključeno",
         "app_limits": "Ograničenja korištenja aplikacija",
-        "app_limits_desc": "Postavite najveće dopušteno dnevno vrijeme za svaku aplikaciju",
+        "app_limits_desc": "Prikaži zaslon za pauzu kada dnevno korištenje aplikacije dosegne ograničenje",
         "excluded_apps": "Isključene aplikacije",
         "excluded_apps_desc": "Isključi aplikacije iz budućeg ukupnog praćenja",
         "overall_limit_desc": "Obavijesti me kada ukupno vrijeme pred zaslonom dosegne ovu vrijednost",
@@ -1328,13 +1379,15 @@
         "picker_search": "Pretraži aplikacije...",
         "picker_empty": "Nema odgovarajućih aplikacija",
         "picker_apply": "Primijeni",
-        "picker_cancel": "Odustani"
+        "picker_cancel": "Odustani",
+        "picker_limit_title": "Dodaj ograničenje aplikacije",
+        "picker_exclude_title": "Izuzmi aplikaciju",
+        "removed_limit": "Uklonjeno ograničenje za {app}",
+        "removed_excluded": "Vraćeno praćenje za {app}",
+        "undo": "Poništi"
       },
       "day": "Dan",
       "week": "Tjedan",
-      "less_than_prev": "{time} manje nego prethodnog dana",
-      "more_than_prev": "{time} više nego prethodnog dana",
-      "same_as_prev": "Isto kao prethodnog dana",
       "limit_progress": "{used} od dnevnog ograničenja {limit}",
       "limit_reached": "Dosegnuto je dnevno ograničenje od {limit}",
       "peak_hour": "Vršni sat",
@@ -1347,7 +1400,15 @@
       "limit_overlay": {
         "title": "Dosegnuto je dnevno ograničenje",
         "hold": "Drži za nastavak"
-      }
+      },
+      "unit_min": " min",
+      "load_error": "Nije moguće učitati podatke o vremenu zaslona",
+      "retry": "Pokušaj ponovno",
+      "empty_day_hint": "Aktivnost će se pojaviti ovdje čim se zabilježi vrijeme zaslona za ovaj dan",
+      "empty_week_hint": "Nema zabilježenog vremena zaslona za ovaj tjedan",
+      "app_limit": "Dnevno ograničenje",
+      "app_limit_desc": "Prikaži zaslon za pauzu kada dnevno korištenje ove aplikacije dosegne ograničenje",
+      "app_excluded_note": "Izuzeto iz praćenja"
     },
     "update_available": "Dostupno je ažuriranje",
     "osd": {
@@ -1386,8 +1447,7 @@
       }
     },
     "common": {
-      "show_bar": "Prikaži traku",
-      "unavailable": "Nije dostupno"
+      "show_bar": "Prikaži traku"
     },
     "position": {
       "custom": "Prilagođeno"
@@ -1541,6 +1601,10 @@
         "title": "Direktorij snimki zaslona",
         "desc": "Mapa u koju se spremaju snimke zaslona",
         "select_dir": "Odaberi direktorij..."
+      },
+      "subfolder": {
+        "title": "Podmape po datumu",
+        "desc": "Uzorak datuma, npr. %Y-%m ili %Y/%m-%d. Ostavite prazno za isključivanje"
       }
     },
     "weather": {
@@ -1633,13 +1697,137 @@
           "desc": "Prognozira se loša kvaliteta zraka"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "button": "Instaliraj",
+        "cancel": "Odustani",
+        "permissions": "Ovaj dodatak traži pristup za",
+        "no_permissions": "Ovaj dodatak ne traži dopuštenja",
+        "failed": "Dodatak nije moguće pročitati",
+        "installing": "Instaliranje dodatka...",
+        "updating": "Ažuriranje dodatka..."
+      },
+      "installed": {
+        "title": "Instalirani dodaci",
+        "count": "Instalirano: {count}",
+        "empty": "Još nema instaliranih dodataka",
+        "empty_marketplace": "Pronađite dodatke na tržnici",
+        "browse": "Pregledaj dodatke",
+        "filter": "Filtriraj instalirane dodatke",
+        "no_results": "Nijedan dodatak ne odgovara pretrazi"
+      },
+      "update": {
+        "check": "Provjeri ažuriranja",
+        "none": "Svi su dodaci ažurni",
+        "available": "Dostupna ažuriranja: {count}",
+        "button": "Ažuriraj",
+        "all": "Ažuriraj sve",
+        "new_permissions": "Neka ažuriranja traže nova dopuštenja",
+        "others": "Ažuriraj ostale"
+      },
+      "source": {
+        "bundled": "Ugrađen",
+        "nix": "Nix"
+      },
+      "problems_count": "Problema: {count}",
+      "safe": {
+        "title": "Isključi sve dodatke",
+        "desc": "Ne učitava dodatke, korisno kada ljuska ne radi ispravno",
+        "env_notice": "Sigurni način je aktivan putem SERPANTINUM_NO_PLUGINS=1",
+        "paused_notice": "Svi dodaci su pauzirani",
+        "reenable": "Ponovno omogući",
+        "crash_notice": "Ljuska se srušila dvaput zaredom, pa su dodaci isključeni dok ih ne uključite ili ponovno ne pokrenete ljusku"
+      },
+      "problems": "Problemi",
+      "revoked_notice": "Nije učitan, ovaj je dodatak opozvan",
+      "unchecked_notice": "Serpantinum ga nije provjerio. Može se ažurirati samo iz terminala",
+      "permissions": "Dopuštenja",
+      "unknown_permission": "Nepoznato dopuštenje",
+      "reload": "Ponovno učitaj",
+      "open_folder": "Otvori mapu",
+      "open_log": "Otvori dnevnik",
+      "remove": "Ukloni",
+      "remove_data": "Ukloni s podacima",
+      "confirm_click": "Kliknite ponovno za potvrdu",
+      "settings": "Postavke dodatka",
+      "settings_unavailable": "Uključite dodatak da biste vidjeli njegove postavke",
+      "contributions": "Pruža",
+      "contrib": {
+        "barModules": "Moduli trake",
+        "widgets": "Widgeti",
+        "windows": "Prozori",
+        "popups": "Skočni prozori",
+        "launcher": "Pružatelji pokretača",
+        "quickActions": "Brze radnje",
+        "settingsTabs": "Kartice postavki",
+        "settingsCards": "Okviri u postavkama",
+        "menuItems": "Stavke izbornika",
+        "additions": "Dodaci prozorima",
+        "ipc": "IPC metode"
+      },
+      "additions": {
+        "title": "U prozorima ljuske",
+        "desc": "Isključite one koje ne želite vidjeti",
+        "desktop_menu": "Izbornik radne površine"
+      },
+      "managed_nix": "Upravlja Nix",
+      "live_reload": "Ponovno učitavanje uživo",
+      "badge": {
+        "checked": "Provjeren",
+        "local": "Lokalni",
+        "unchecked": "Neprovjeren",
+        "revoked": "Opozvan",
+        "disabled": "Onemogućen"
+      },
+      "popup": {
+        "title": "Instalirati ovaj dodatak?",
+        "update_title": "Ažurirati ovaj dodatak?",
+        "already": "Ovaj je dodatak već instaliran",
+        "done": "Dodatak je instaliran",
+        "checked": "Provjerio Serpantinum",
+        "adds": "Što dodaje",
+        "new": "Novo",
+        "no_sandbox": "Dodaci nisu izolirani u sandboxu. Rade s vašim punim pristupom, a isključivanje dopuštenja gasi samo odgovarajuću pomoćnu funkciju ljuske.",
+        "open_settings": "Otvori postavke",
+        "close": "Zatvori",
+        "failed": "Dodatak nije moguće instalirati",
+        "not_approved": "Ovdje se mogu instalirati samo dodaci s tržnice",
+        "revoked": "Ovaj je dodatak opozvan s tržnice",
+        "updated": "Dodatak je ažuriran",
+        "updated_many": "Dodaci su ažurirani",
+        "reloading": "Ponovno učitavanje ljuske..."
+      },
+      "programs": {
+        "title": "Programi koje koristi",
+        "missing": "nije instalirano",
+        "optional": "neobavezno"
+      }
+    },
+    "sections": {
+      "placement": "Veličina i položaj",
+      "search": "Pretraživanje i otvaranje",
+      "shown_for": "Prikaži i za",
+      "behavior": "Ponašanje",
+      "timeouts": "Vrijeme na zaslonu",
+      "sounds": "Zvukovi",
+      "style": "Stil",
+      "modules": "Moduli na traci",
+      "profile": "Profil",
+      "region": "Vrijeme i lokacija",
+      "privacy": "Privatnost",
+      "wallpaper_picker": "Mapa i birač",
+      "wallpaper_change": "Promjena pozadina",
+      "dock_hover": "Efekt prelaska",
+      "hiding": "Skrivanje",
+      "running": "Pokrenute aplikacije"
     }
   },
   "sysnotif": {
     "battery": {
       "app_name": "Sustav",
       "full_title": "Baterija je napunjena",
-      "full_body": "Baterija je potpuno napunjena (100 %).",
+      "full_body": "Baterija je potpuno napunjena ({pct} %).",
       "low_title": "Baterija je pri kraju",
       "low_body": "Razina baterije iznosi {pct} %. Priključite punjač.",
       "critical_title": "Kritično niska razina baterije",
@@ -1721,7 +1909,8 @@
     "calc_result": "Rezultat izračuna (Enter za kopiranje)",
     "command_hint": "Upišite naredbu za izvršavanje",
     "command_run": "Izvrši naredbu: {cmd}",
-    "no_emojis_found": "Nema pronađenih emojija"
+    "no_emojis_found": "Nema pronađenih emojija",
+    "placeholder_plugin": "Pretraži {name}..."
   },
   "calendar": {
     "loading": "Učitavanje...",
@@ -1771,7 +1960,6 @@
     "default_user": "Korisnik",
     "unknown": "Nepoznato",
     "redactor": {
-      "done": "Gotovo",
       "element": {
         "avatar": "Avatar",
         "user": "Korisnik",
@@ -1814,10 +2002,15 @@
         }
       },
       "setting": {
-        "show_text": "Prikaži tekst"
+        "show_text": "Prikaži tekst",
+        "clicks": "Dopusti klikove"
       },
       "category": {
         "lockscreen": "Zaključani zaslon"
+      },
+      "page": {
+        "screen": "Zaslon",
+        "panel": "Ploča"
       }
     }
   },
@@ -1870,7 +2063,10 @@
     "searching_lyrics": "Traženje tekstova pjesama...",
     "no_lyrics": "Nije pronađen tekst pjesme",
     "select_local_file": "Odaberi lokalnu datoteku",
-    "lyrics": "Tekst pjesme"
+    "lyrics": "Tekst pjesme",
+    "unknown_track": "Nepoznata pjesma",
+    "bluetooth_audio": "Bluetooth zvuk",
+    "usb_audio": "USB zvuk"
   },
   "network": {
     "tabs": {
@@ -1889,7 +2085,10 @@
       "disconnected": "Odspojeno",
       "disconnecting": "Odspajanje...",
       "hold": "Pričekajte...",
-      "connected": "Povezano"
+      "connected": "Povezano",
+      "secured": "Zaštićena",
+      "enterprise": "{protocol} Enterprise",
+      "headset": "Slušalice s mikrofonom (HFP)"
     },
     "actions": {
       "unpair": "Ukloni uparivanje",
@@ -2060,6 +2259,14 @@
     "no_microphones": "Nema mikrofona (instalirajte pulseaudio)",
     "qr_timeout": "Skeniranje je isteklo ili nije uspjelo.",
     "qr_not_found": "QR kod nije pronađen.",
+    "recording": {
+      "quality": "Kvaliteta",
+      "medium": "Srednja",
+      "high": "Visoka",
+      "very_high": "Vrlo visoka",
+      "ultra": "Ultra",
+      "frame_rate": "Broj sličica u sekundi"
+    },
     "notifications": {
       "screenshot_app_name": "Snimka zaslona",
       "recorder_app_name": "Snimač zaslona",
@@ -2122,7 +2329,8 @@
       "discharging": "Pražnjenje",
       "left_time": "Preostalo je {hours} h {mins} min",
       "until_full": "do punjenja",
-      "remaining": "preostalo"
+      "remaining": "preostalo",
+      "not_found": "Baterija nije pronađena"
     },
     "actions": {
       "system_name": "Sustav",
@@ -2140,7 +2348,10 @@
       "outputs": "Izlazi",
       "inputs": "Ulazi",
       "streams": "Tokovi"
-    }
+    },
+    "unknown_device": "Nepoznat uređaj",
+    "unknown_app": "Nepoznata aplikacija",
+    "audio_stream": "Zvučni tok"
   },
   "wallpaper": {
     "notifications": {
@@ -2250,7 +2461,8 @@
     },
     "redactor": {
       "no_widgets_active": "Nijedan widget nije aktivan",
-      "click_to_add": "Odaberite kategoriju ili pretražite na donjoj alatnoj traci da biste dodali widget",
+      "click_to_add": "Odaberite widget na bočnoj traci da biste ga dodali",
+      "click_to_add_toolbar": "Odaberite kategoriju na donjoj alatnoj traci da biste dodali widget",
       "done": "Gotovo",
       "widget_singular": "widget",
       "widgets_plural": "widgeti",
@@ -2259,11 +2471,11 @@
         "media": "Mediji",
         "system": "Sustav",
         "info": "Informacije",
-        "other": "Ostalo"
+        "other": "Ostalo",
+        "plugins": "Dodaci"
       },
       "search": "Pretraži widgete",
-      "results": "Rezultati",
-      "no_results": "Ništa nije pronađeno"
+      "results": "Rezultati"
     },
     "types": {
       "snake": "Zmija",
@@ -2443,8 +2655,8 @@
     "error_unknown_language": "Pogreška: nepoznat jezik '{CODE}'.",
     "update_available": "Dostupno je ažuriranje: {LOCAL} -> {REMOTE}",
     "up_to_date": "Serpantinum je ažuriran ({VERSION}).",
-    "state_on": "on",
-    "state_off": "off",
+    "state_on": "uključeno",
+    "state_off": "isključeno",
     "error_unknown_theme": "Pogreška: nepoznata tema '{NAME}'.",
     "error_no_wallpapers": "Pogreška: u direktoriju pozadina nisu pronađene pozadine.",
     "error_file_not_found": "Pogreška: datoteka nije pronađena: {PATH}",
@@ -2655,13 +2867,15 @@
       },
       "screenshot": {
         "full": "Odmah snimi monitor u fokusu",
-        "edit": "Otvori snimku u uređivaču Satty",
+        "edit": "Otvori prekrivač za odabir sa spremnim alatima za crtanje",
         "record": "Pokreni ili zaustavi snimanje zaslona",
         "scan_qr": "Traži QR kodove u odabranom području",
         "ocr": "Kopiraj tekst iz odabranog područja",
         "color_picker": "Otvori birač boja",
         "geometry": "Područje za snimanje",
         "backend": "Pozadinski sustav snimanja",
+        "fps": "Broj sličica u sekundi snimke",
+        "quality": "Kvaliteta snimke",
         "desk_vol": "Glasnoća zvuka radne površine u snimkama",
         "desk_mute": "Utišaj zvuk radne površine u snimkama",
         "mic_vol": "Glasnoća mikrofona u snimkama",
@@ -2685,6 +2899,103 @@
         "note_output": "Bez izlaza mijenjaju se svi izlazi.",
         "note_schedule": "Bez koordinata ili s 0 0 raspored prelazi na noć u 19:00 i na dan u 06:30."
       }
+    },
+    "plugin": {
+      "desc": "Instalirajte, upravljajte i razvijajte dodatke",
+      "help": {
+        "description": "Instalirajte, upravljajte i razvijajte dodatke za ljusku.",
+        "list": "Prikaži instalirane i ugrađene dodatke",
+        "info": "Prikaži pojedinosti o dodatku",
+        "install": "Instaliraj dodatak po id-u s tržnice, owner/repo[@ref] ili GitHub URL-u",
+        "update": "Ažuriraj dodatke ili provjeri ažuriranja",
+        "remove": "Ukloni dodatak (--purge briše i njegove podatke)",
+        "enable": "Uključi dodatak",
+        "disable": "Isključi dodatak",
+        "permissions": "Prikaži, dodijeli ili opozovi dopuštenja",
+        "ipc": "Prikaži ili pozovi IPC metode dodatka",
+        "window": "Otvori, zatvori ili prebaci prozor dodatka",
+        "link": "Učitaj lokalnu mapu dodatka na mjestu",
+        "unlink": "Prestani učitavati povezani dodatak",
+        "validate": "Provjeri ima li problema u mapi dodatka",
+        "new": "Izradi dodatak iz predloška",
+        "logs": "Prikaži dnevnik dodatka",
+        "search": "Pretraži tržnicu dodataka",
+        "unchecked_note": "Serpantinum ne provjerava dodatke izvan tržnice i za njih traži dvostruku potvrdu.",
+        "popup": "Otvori, zatvori ili prebaci skočni prozor dodatka"
+      },
+      "core_missing": "serpantinum-core nije pronađen.",
+      "none": "Nema instaliranih dodataka.",
+      "col_id": "ID",
+      "col_version": "Verzija",
+      "col_source": "Izvor",
+      "col_enabled": "Uključen",
+      "col_status": "Status",
+      "yes": "da",
+      "no": "ne",
+      "label_name": "Naziv",
+      "label_description": "Opis",
+      "label_authors": "Autori",
+      "label_homepage": "Početna stranica",
+      "label_repo": "Repozitorij",
+      "label_ref": "Ref",
+      "label_commit": "Commit",
+      "label_current_commit": "Trenutačni commit",
+      "label_new_commit": "Novi commit",
+      "label_dir": "Direktorij",
+      "label_permissions": "Dopuštenja:",
+      "label_new_permissions": "Nova dopuštenja:",
+      "label_problems": "Problemi:",
+      "label_errors": "Pogreške:",
+      "label_warnings": "Upozorenja:",
+      "granted": "dodijeljeno",
+      "revoked": "opozvano",
+      "status_checked": "provjeren",
+      "status_unchecked": "neprovjeren",
+      "status_local": "lokalni",
+      "status_revoked": "opozvan: {REASON}",
+      "not_found": "Dodatak '{ID}' nije pronađen.",
+      "validation_failed": "Dodatak nije prošao provjeru:",
+      "permissions_none": "Ovaj dodatak ne traži dopuštenja.",
+      "confirm": "Instalirati ovaj dodatak?",
+      "confirm_update": "Ažurirati ovaj dodatak?",
+      "checked_notice": "Serpantinum je provjerio ovaj commit.",
+      "checked_available": "Postoji verzija koju je provjerio Serpantinum ({REPO}). Za instalaciju: serpantinum plugin install {ID}",
+      "unchecked_title": "UPOZORENJE: ovaj dodatak dolazi od treće strane i Serpantinum ga nije provjerio.",
+      "unchecked_review": "Nitko iz Serpantinuma nije pregledao ovaj kôd.",
+      "unchecked_access": "Dodaci nisu izolirani u sandboxu i rade s vašim punim pristupom, pa ovaj može sadržavati zlonamjerni kôd te čitati ili brisati vaše datoteke ili ukrasti vaše lozinke.",
+      "unchecked_responsibility": "Preuzimate punu odgovornost za sve što se dogodi.",
+      "unchecked_continue": "Upišite yes za nastavak:",
+      "unchecked_sure": "Jeste li sigurni da to želite učiniti? Upišite yes za instalaciju {REPO}:",
+      "unchecked_no_terminal": "Serpantinum nije provjerio ovaj dodatak. Može se instalirati ili ažurirati samo iz terminala, gdje ga sami možete potvrditi.",
+      "aborted": "Instalacija je otkazana.",
+      "installed": "Instaliran je {NAME} {VERSION} ({ID}).",
+      "enabled": "{ID} je uključen.",
+      "disabled": "{ID} je isključen.",
+      "removed": "{ID} je uklonjen.",
+      "linked": "{ID} je povezan iz {DIR}.",
+      "unlinked": "{ID} je odspojen.",
+      "updates_none": "Svi su dodaci ažurni.",
+      "update_available": "{ID}: dostupno je ažuriranje ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: postoji noviji neprovjereni kôd ({CURRENT} -> {LATEST}). Za ažuriranje: serpantinum plugin update {ID}",
+      "update_needs_yes": "{ID} je preskočen: traži nova dopuštenja. Pokrenite ovo u terminalu ili dodajte --yes.",
+      "update_skipped": "{ID} je preskočen.",
+      "updated": "{ID} je ažuriran na {VERSION}.",
+      "update_failed": "Nije moguće ažurirati {ID}: {ERROR}",
+      "valid": "Ispravan dodatak: {ID} {VERSION}",
+      "invalid": "Dodatak nije ispravan.",
+      "permission_granted": "Dopuštenje {PERM} dodijeljeno je dodatku {ID}.",
+      "permission_revoked": "Dopuštenje {PERM} opozvano je za {ID}.",
+      "unknown_permission": "{ID} ne traži dopuštenje '{PERM}'.",
+      "invalid_id": "'{ID}' nije ispravan ID dodatka. Koristite mala slova, znamenke i crtice, na primjer yourname.yourplugin.",
+      "template_missing": "Nedostaje predložak dodatka: {DIR}",
+      "dir_exists": "Direktorij '{DIR}' već postoji i nije prazan.",
+      "created": "Dodatak {ID} izrađen je u {DIR}.",
+      "no_logs": "Za {ID} još nema dnevnika.",
+      "search_none": "Nisu pronađeni dodaci.",
+      "col_installed": "Instaliran",
+      "registry_stale": "Tržnicu nije moguće osvježiti, prikazuje se zadnji spremljeni popis.",
+      "registry_error": "Tržnicu nije moguće učitati: {ERROR}",
+      "label_contributes": "Pruža:"
     }
   },
   "daemon": {
@@ -3130,9 +3441,12 @@
     "title": "Što je novo",
     "exit": "Izlaz",
     "notes": {
-      "cli_timers": "Naredbe za mjerač vremena, štopericu i Pomodoro u CLI-ju",
-      "cli_help": "Prevedeni --help za svaku serpantinum naredbu",
-      "bangla": "Prijevod na bengalski",
+      "widget_editor": "Redizajnirani uređivač widgeta: radna površina se smanjuje, a bočna traka prikazuje žive preglede svih widgeta",
+      "lock_editor": "Uređivač zaključanog zaslona ima isti novi izgled",
+      "lock_plugins": "Widgeti dodataka mogu se postaviti na zaključani zaslon",
+      "plugins_page": "Redizajnirana stranica dodataka, s postavkama svakog dodatka pokraj popisa",
+      "settings_window": "Postavke se mogu otvoriti kao prozor",
+      "screenshot_folders": "Snimke zaslona mogu se razvrstati u mape po datumu",
       "fixes": "Ispravci grešaka i poboljšanja performansi"
     },
     "christmas": {
@@ -3142,6 +3456,95 @@
       "yes": "Da, učini je svečanom",
       "title": "Božićno ažuriranje",
       "no": "Ne, hvala"
+    }
+  },
+  "plugins": {
+    "addition_failed": "{name} nije moguće učitati",
+    "permissions": {
+      "media": {
+        "label": "Mediji",
+        "desc": "Čitanje što se reproducira i upravljanje medijskim playerima"
+      },
+      "audio": {
+        "label": "Zvuk",
+        "desc": "Čitanje i promjena glasnoće te pregled audio uređaja"
+      },
+      "system": {
+        "label": "Informacije o sustavu",
+        "desc": "Čitanje stanja procesora, memorije, temperature, diska i baterije"
+      },
+      "network": {
+        "label": "Mreža",
+        "desc": "Pregled stanja mreže i slanje internetskih zahtjeva"
+      },
+      "weather": {
+        "label": "Vrijeme",
+        "desc": "Čitanje trenutačnog vremena"
+      },
+      "location": {
+        "label": "Lokacija",
+        "desc": "Čitanje vaše približne lokacije"
+      },
+      "compositor": {
+        "label": "Prozori i radni prostori",
+        "desc": "Pregled prozora i radnih prostora te prebacivanje među njima"
+      },
+      "notifications": {
+        "label": "Obavijesti",
+        "desc": "Čitanje, brisanje i utišavanje obavijesti"
+      },
+      "clipboard": {
+        "label": "Međuspremnik",
+        "desc": "Čitanje povijesti međuspremnika i kopiranje teksta"
+      },
+      "wallpaper": {
+        "label": "Pozadina",
+        "desc": "Pregled i promjena pozadine"
+      },
+      "theme-control": {
+        "label": "Upravljanje temom",
+        "desc": "Prebacivanje unaprijed postavljenih tema, Matugen boja i ikona ljuske"
+      },
+      "power": {
+        "label": "Radnje napajanja",
+        "desc": "Zaključavanje, stanje mirovanja, ponovno pokretanje, isključivanje i odjava"
+      },
+      "shell-settings": {
+        "label": "Postavke ljuske",
+        "desc": "Čitanje i promjena globalnih postavki ljuske"
+      },
+      "ipc": {
+        "label": "IPC ljuske",
+        "desc": "Pozivanje drugih IPC ciljeva ljuske"
+      },
+      "exec": {
+        "label": "Pokretanje naredbi",
+        "desc": "Pokretanje bilo kojeg programa s vašim korisničkim pravima"
+      },
+      "unknown": {
+        "label": "Nepoznato dopuštenje"
+      },
+      "brightness": {
+        "label": "Svjetlina",
+        "desc": "Pregled i promjena svjetline zaslona"
+      }
+    },
+    "error": {
+      "badArgument": "Neispravan argument",
+      "core": "Nije moguće pokrenuti serpantinum-core"
+    },
+    "problem": {
+      "badEntry": "Preskočen je neispravan unos {index} u {section}",
+      "idMismatch": "ID u manifestu ne odgovara mapi dodatka",
+      "mainFailed": "Glavna datoteka nije se mogla učitati: {error}",
+      "manifestInvalid": "Manifest nije ispravan",
+      "manifestMissing": "Manifest nedostaje",
+      "newerApi": "Potrebna je novija verzija Serpantinuma",
+      "unknownContribution": "Nepodržan prilog: {name}",
+      "copyFailed": "Nije moguće pripremiti dodatak za ponovno učitavanje uživo: {error}",
+      "revoked": "Uklonjen s tržnice",
+      "partFailed": "{file} nije moguće učitati: {error}",
+      "programMissing": "{name} nije instaliran"
     }
   }
 }

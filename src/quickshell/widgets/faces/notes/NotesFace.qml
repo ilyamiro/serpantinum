@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Window
 import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
@@ -123,7 +122,7 @@ Item {
             shakeAnim.start();
             return;
         }
-        FloatingController.showNotes(root.Window.window ? root.Window.window.screen : null);
+        FloatingController.showNotes(root.QsWindow.window.screen);
     }
 
     FileView {

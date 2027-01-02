@@ -5,6 +5,7 @@ BarPreviewWidget 1.0 BarPreviewWidget.qml
 BarModulesSettings 1.0 BarModulesSettings.qml
 BarToggleModuleCard 1.0 BarToggleModuleCard.qml
 BarMenuCard 1.0 BarMenuCard.qml
+BarPluginCard 1.0 BarPluginCard.qml
 BarWorkspacesCard 1.0 BarWorkspacesCard.qml
 BarTimeDateCard 1.0 BarTimeDateCard.qml
 BarVisualizerCard 1.0 BarVisualizerCard.qml

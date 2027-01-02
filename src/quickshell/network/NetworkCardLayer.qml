@@ -72,7 +72,7 @@ Item {
             property real unifiedRatio: window.activeMode === "wifi" || window.activeMode === "eth" ? 0.0 : window.multiTransitionState
 
             property real activeCount: (unifiedRatio > 0.5 && myParentIdx !== -1) ? siblingsCount : window.orbitModel.count
-            property real dynamicScale: activeCount > 10 ? Math.max(0.6, 12.0 / activeCount) : (unifiedRatio > 0.5 ? (window.activeCoreCount > 2 ? 0.7 : 0.8) : 1.0)
+            property real dynamicScale: activeCount > 10 ? Math.max(0.6, 10.0 / activeCount) : (unifiedRatio > 0.5 ? (window.activeCoreCount > 2 ? 0.7 : 0.8) : 1.0)
 
             property real safeMultiShift: window.activeMode === "wifi" || window.activeMode === "eth" ? 0.0 : window.multiTransitionState
             property var pItem: (myParentIdx !== -1 && myParentIdx >= 0 && myParentIdx < coreRepeater.count) ? coreRepeater.itemAt(myParentIdx) : null
@@ -89,7 +89,7 @@ Item {
 
             property real singleLiveAngle: (window.globalOrbitAngle * 1.5) + singleBaseAngle
 
-            property real arcSpread: Math.PI * 0.8
+            property real arcSpread: Math.PI * Math.min(1.4, 0.8 * Math.max(1, (siblingsCount - 1) / 3))
             property real targetNodeOffset: (siblingsCount > 1) ? ((localIndex / (siblingsCount - 1)) - 0.5) * arcSpread : 0
             property real nodeOffset: targetNodeOffset
             Behavior on nodeOffset { enabled: window.visible; NumberAnimation { duration: 800; easing.type: Easing.OutExpo } }
@@ -104,8 +104,8 @@ Item {
             property real singleRadX: (typeof isInfoNode !== "undefined" && isInfoNode) ? window.s(253) : window.s(260) + ringOffset
             property real singleRadY: (typeof isInfoNode !== "undefined" && isInfoNode) ? window.s(154) : window.s(160) + ringOffset
 
-            property real multiRadX: (typeof isInfoNode !== "undefined" && isInfoNode) ? (myParentIdx === -1 ? 0 : (window.activeCoreCount > 2 ? window.s(165) : window.s(149))) : window.s(270) + ringOffset
-            property real multiRadY: (typeof isInfoNode !== "undefined" && isInfoNode) ? (myParentIdx === -1 ? 0 : (window.activeCoreCount > 2 ? window.s(165) : window.s(149))) : window.s(190) + ringOffset
+            property real multiRadX: (typeof isInfoNode !== "undefined" && isInfoNode) ? (myParentIdx === -1 ? 0 : (window.activeCoreCount > 2 ? window.s(165) : window.s(149))) : window.s(292) + ringOffset
+            property real multiRadY: (typeof isInfoNode !== "undefined" && isInfoNode) ? (myParentIdx === -1 ? 0 : (window.activeCoreCount > 2 ? window.s(165) : window.s(149))) : window.s(212) + ringOffset
 
             property real currentRadX: window.activeMode === "eth" ? window.s(253) : (unifiedRatio <= 0.0001 ? singleRadX : ((singleRadX * (1 - unifiedRatio)) + (multiRadX * unifiedRatio)))
             property real currentRadY: window.activeMode === "eth" ? window.s(154) : (unifiedRatio <= 0.0001 ? singleRadY : ((singleRadY * (1 - unifiedRatio)) + (multiRadY * unifiedRatio)))
@@ -117,18 +117,23 @@ Item {
             property real animRadX: (currentRadX + pwrDrift) * entryAnim
             property real animRadY: (currentRadY + pwrDrift) * entryAnim
 
+            function keepInside(value, size, extent) {
+                let inset = window.s(8) - size * (1 - dynamicScale) / 2;
+                return Math.max(inset, Math.min(extent - size - inset, value));
+            }
+
             property real targetX: {
                 let tx = (myParentIdx === -1 || safeMultiShift <= 0.0001)
                     ? (orbitContainer.width / 2) - (width / 2) + Math.cos(currentAngle) * animRadX
                     : safeParentX - (width / 2) + Math.cos(currentAngle) * animRadX;
-                return isNaN(tx) ? (orbitContainer.width / 2 - width / 2) : tx;
+                return isNaN(tx) ? (orbitContainer.width / 2 - width / 2) : keepInside(tx, width, orbitContainer.width);
             }
 
             property real targetY: {
                 let ty = (myParentIdx === -1 || safeMultiShift <= 0.0001)
                     ? (orbitContainer.height / 2) - (height / 2) + Math.sin(currentAngle) * animRadY
                     : safeParentY - (height / 2) + Math.sin(currentAngle) * animRadY;
-                return isNaN(ty) ? (orbitContainer.height / 2 - height / 2) : ty;
+                return isNaN(ty) ? (orbitContainer.height / 2 - height / 2) : keepInside(ty, height, orbitContainer.height);
             }
 
             property real liveBob: myParentIdx === -1 && (typeof isInfoNode !== "undefined" && isInfoNode) && unifiedRatio < 0.999
@@ -171,7 +176,8 @@ Item {
 
             property bool isPairedBT: window.activeMode === "bt" && (typeof action !== "undefined" && action === "Connect")
             property bool isTargetWifi: window.activeMode === "wifi" && !window.isWifiConn && itemId === window.targetWifiSsid
-            property bool isSpecialAction: itemId === "action_scan" || itemId === "action_settings" || itemId === "ip_0" || itemId === "action_portal" || itemId.indexOf("forget_") === 0
+            property bool isSpecialAction: itemId === "action_scan" || itemId === "action_settings" || itemId === "ip_0" || itemId === "action_portal" || itemId.indexOf("forget_") === 0 || (itemId.startsWith("p:") && isMyActionable)
+            property bool isViewToggle: itemId === "action_scan" || itemId === "action_settings"
             property bool isHighlighted: isPairedBT || isTargetWifi || isSpecialAction
 
             property bool isCurrentlyConnected: {
@@ -199,6 +205,9 @@ Item {
                 return ThemeBackend.text;
             }
 
+            property bool isInfoCard: typeof isInfoNode !== "undefined" && isInfoNode
+            property color cardColor: isViewToggle ? Qt.tint(ThemeBackend.surface0, Qt.alpha(window.activeColor, 0.25)) : (isInfoCard ? ThemeBackend.surface0 : ThemeBackend.surface1)
+            property color cardHoverColor: isViewToggle ? Qt.tint(ThemeBackend.surface0, Qt.alpha(window.activeColor, 0.35)) : (isInfoCard ? ThemeBackend.surface1 : ThemeBackend.surface2)
             property bool isAccentGlass: ThemeBackend.liquidGlass && (isHighlighted || isCurrentlyConnected)
             property color filledContentColor: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.crust
 
@@ -239,6 +248,8 @@ Item {
                         Quickshell.execDetached(["bash", "-c", "printf '%s' \"$1\" | wl-copy", "_", currentCmd.substring(5)]);
                     } else if (currentCmd.indexOf("OPEN:") === 0) {
                         AppMatcher.execDetached(["xdg-open", currentCmd.substring(5)]);
+                    } else if (currentCmd.indexOf("PLUGIN:") === 0) {
+                        window.pluginNodeClicked(currentCmd.substring(7));
                     }
                 } else {
                     let sec = typeof security !== "undefined" && security ? security.trim().toLowerCase() : "";
@@ -283,8 +294,8 @@ Item {
                     buttonText: ""
                     buttonIcon: ""
                     accentColor: window.activeColor
-                    baseColor: floatCardDelegateContainer.isAccentGlass ? window.activeColor : ThemeBackend.base
-                    hoverColor: floatCardDelegateContainer.isAccentGlass ? window.activeColor : ThemeBackend.surface0
+                    baseColor: floatCardDelegateContainer.isAccentGlass ? window.activeColor : floatCardDelegateContainer.cardColor
+                    hoverColor: floatCardDelegateContainer.isAccentGlass ? window.activeColor : (floatCardDelegateContainer.isCardHovered ? floatCardDelegateContainer.cardHoverColor : floatCardDelegateContainer.cardColor)
                     bgOpacity: floatCardDelegateContainer.isAccentGlass ? 2.0 : ThemeBackend.elementOpacity
                     textColor: floatCardDelegateContainer.dynamicTextColor
                     filledTextColor: floatCardDelegateContainer.filledContentColor
@@ -414,6 +425,7 @@ Item {
                                                         spacing: marqueeClip.marqueeSpacing
 
                                                         Text {
+                                                            textFormat: Text.PlainText
                                                             text: floatCardDelegateContainer.myButtonText
                                                             font.family: ThemeBackend.fontFamily
                                                             font.weight: Font.Bold
@@ -422,6 +434,7 @@ Item {
                                                         }
 
                                                         Text {
+                                                            textFormat: Text.PlainText
                                                             text: floatCardDelegateContainer.myButtonText
                                                             font.family: ThemeBackend.fontFamily
                                                             font.weight: Font.Bold

@@ -9,6 +9,8 @@ Item {
     required property var dockContainer
     required property var model
     required property int index
+    property var part: null
+    property string partIcon: ""
 
     property bool pinned: true
     property bool draggable: pinned
@@ -20,7 +22,7 @@ Item {
     Layout.alignment: Qt.AlignCenter
     z: (dockButton.draggable && (dockButton.isBeingDragged || dockWindow.dragSourceIndex === index)) ? 99999 : Math.round(btnShape.scale * 100)
 
-    property int itemIndex: pinned ? index : (dockWindow.dockAppsModel.count + 1 + index)
+    property int itemIndex: pinned ? index : (dockWindow.dockAppsModel.count + 1 + index + (part && dockContainer.runningCount > 0 ? dockContainer.runningCount + 1 : 0))
     property real popScale: 1.0
     property real flashOpacity: 0.0
     property color btnColor: ThemeBackend.surface0
@@ -29,8 +31,8 @@ Item {
     property bool isBeingDragged: draggable && btnMa.drag.active
     property int btnSize: dockWindow.s(dockWindow.dockElementSize)
 
-    readonly property var runningInfo: dockWindow.getRunningInfoForApp(model.desktop_id)
-    readonly property bool isAppRunning: runningInfo !== null && runningInfo.hasWindows
+    readonly property var runningInfo: part ? null : dockWindow.getRunningInfoForApp(model.desktop_id)
+    readonly property bool isAppRunning: part ? part.running : (runningInfo !== null && runningInfo.hasWindows)
     readonly property bool isAppHere: runningInfo !== null && runningInfo.count > 0
     readonly property bool isAppFocused: runningInfo !== null && runningInfo.isFocused
     readonly property int appWindowCount: runningInfo !== null ? runningInfo.count : 0
@@ -234,9 +236,10 @@ Item {
                 }
                 property bool failedLoad: false
 
-                visible: source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(source)
+                visible: source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(appIcon)
 
                 source: {
+                    if (dockButton.part) return dockButton.part.image;
                     let ic = model.icon || "";
                     return AppMatcher.iconSource(ic);
                 }
@@ -251,11 +254,11 @@ Item {
             Text {
                 anchors.centerIn: parent
                 visible: !appIcon.visible && appIcon.status !== Image.Loading
-                text: model.name ? model.name.charAt(0).toUpperCase() : "?"
-                font.family: ThemeBackend.fontFamily
-                font.pixelSize: dockWindow.s(Math.round(dockWindow.dockElementSize * 0.42))
-                font.weight: Font.Bold
-                color: ThemeBackend.text
+                text: dockButton.part ? (dockButton.part.icon || dockButton.partIcon) : (model.name ? model.name.charAt(0).toUpperCase() : "?")
+                font.family: dockButton.part ? ThemeBackend.iconFont : ThemeBackend.fontFamily
+                font.pixelSize: dockWindow.s(Math.round(dockWindow.dockElementSize * (dockButton.part ? 0.5 : 0.42)))
+                font.weight: dockButton.part ? Font.Normal : Font.Bold
+                color: dockButton.part ? dockButton.part.color : ThemeBackend.text
             }
 
             Rectangle {
@@ -273,6 +276,31 @@ Item {
                 to: 0
                 duration: 400
                 easing.type: Easing.OutExpo
+            }
+        }
+
+        Rectangle {
+            visible: dockButton.part !== null && dockButton.part.badge !== ""
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.rightMargin: -dockWindow.s(2)
+            anchors.topMargin: -dockWindow.s(2)
+            width: Math.min(parent.width, Math.max(height, badgeText.implicitWidth + dockWindow.s(8)))
+            height: dockWindow.s(16)
+            radius: height / 2
+            color: ThemeBackend.mauve
+
+            Text {
+                id: badgeText
+                anchors.centerIn: parent
+                width: Math.min(implicitWidth, parent.width - dockWindow.s(4))
+                text: dockButton.part ? dockButton.part.badge : ""
+                textFormat: Text.PlainText
+                elide: Text.ElideRight
+                font.family: ThemeBackend.fontFamily
+                font.pixelSize: dockWindow.s(10)
+                font.weight: Font.Bold
+                color: ThemeBackend.crust
             }
         }
 
@@ -457,6 +485,22 @@ Item {
 
             onClicked: function(mouse) {
                 if (dockWindow.editMode || inDragHold || drag.active) return;
+
+                if (dockButton.part) {
+                    if (DockAppMenuController.isVisible) DockAppMenuController.hide();
+                    if (mouse.button === Qt.LeftButton) {
+                        btnPopAnim.start();
+                        dockButton.flashOpacity = 0.4;
+                        btnFlashAnim.start();
+                        Sounds.playSfx("reusables/iconbutton/click.wav");
+                        dockButton.part.clicked();
+                    } else if (mouse.button === Qt.RightButton) {
+                        dockButton.part.rightClicked();
+                    } else {
+                        dockButton.part.middleClicked();
+                    }
+                    return;
+                }
 
                 if (mouse.button === Qt.MiddleButton) {
                     if (dockButton.pinned) {

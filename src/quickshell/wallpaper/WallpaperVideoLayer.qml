@@ -1,5 +1,6 @@
 import QtQuick
 import QtMultimedia
+import "../"
 
 Item {
     id: root
@@ -17,7 +18,7 @@ Item {
 
     MediaPlayer {
         id: player
-        source: root.videoPath !== "" ? ("file://" + root.videoPath) : ""
+        source: Caching.fileUrl(root.videoPath)
         videoOutput: videoOutput
         loops: MediaPlayer.Infinite
         onMediaStatusChanged: {

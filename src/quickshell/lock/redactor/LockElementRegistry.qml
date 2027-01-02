@@ -102,6 +102,15 @@ QtObject {
         }
     })
 
+    readonly property var clicksSetting: ({
+        id: "iclicks",
+        type: "toggle",
+        property: "iclicks",
+        label: I18n.t("lock.redactor.setting.clicks", "Allow clicks"),
+        row: "bottom",
+        defaultValue: false
+    })
+
     function isWidget(type) {
         let t = registry.types[type];
         return (!!t && !!t.widgetKey) || String(type).indexOf("widget:") === 0;
@@ -113,8 +122,17 @@ QtObject {
         return String(type).indexOf("widget:") === 0 ? String(type).substring(7) : "";
     }
 
+    function isPlugin(type) {
+        return /^widget:p:[^\/]+\/./.test(type);
+    }
+
+    function isMissing(type) {
+        return registry.isPlugin(type) && !WidgetRegistry.types[registry.widgetKey(type)];
+    }
+
     function hasType(type) {
-        if (registry.isWidget(type)) return WidgetRegistry.types[registry.widgetKey(type)] !== undefined;
+        if (registry.isPlugin(type)) return true;
+        if (registry.isWidget(type)) return WidgetRegistry.builtinTypes[registry.widgetKey(type)] !== undefined;
         return registry.types[type] !== undefined;
     }
 
@@ -175,8 +193,8 @@ QtObject {
         return (t.variants || []).map(id => ({ id: id, name: I18n.t("lock.redactor.variant." + type + "." + id) }));
     }
 
-    function variantProps(type, variant) {
-        if (registry.isWidget(type)) return WidgetRegistry.variantProps(registry.widgetKey(type), variant);
+    function variantProps(type, variant, overrides) {
+        if (registry.isWidget(type)) return WidgetRegistry.variantProps(registry.widgetKey(type), variant, overrides);
         return null;
     }
 
@@ -186,7 +204,10 @@ QtObject {
     }
 
     function additionalSettings(type, row, variant) {
-        if (registry.isWidget(type)) return WidgetRegistry.additionalSettings(registry.widgetKey(type), row, variant);
+        if (registry.isWidget(type)) {
+            let settings = WidgetRegistry.additionalSettings(registry.widgetKey(type), row, variant);
+            return registry.isPlugin(type) && row === "bottom" ? settings.concat([registry.clicksSetting]) : settings;
+        }
         let t = registry.types[type];
         if (!t || !t.additionalSettings) return [];
         return t.additionalSettings.filter(s => (s.row || "top") === row);
@@ -252,9 +273,18 @@ QtObject {
         }
     }
 
-    function lockTypeList(scope) {
+    function lockTypeList() {
         return registry.lockTypeIds
-            .filter(id => registry.allowedIn(id, scope) && registry.isDeletable(id))
-            .map(id => ({ id: id, icon: registry.typeIcon(id), name: registry.typeName(id) }));
+            .filter(id => registry.isDeletable(id))
+            .map(id => ({
+                id: id,
+                icon: registry.typeIcon(id),
+                name: registry.typeName(id),
+                scopes: registry.types[id].scopes,
+                widget: registry.widgetKey(id),
+                face: registry.isWidget(id) ? "" : Qt.resolvedUrl(registry.types[id].file),
+                variant: registry.defaultVariant(id),
+                size: registry.defaultSize(id)
+            }));
     }
 }

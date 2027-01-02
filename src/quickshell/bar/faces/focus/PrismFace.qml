@@ -38,6 +38,7 @@ Item {
     implicitWidth: isVertical ? (capsuleThick + s(4)) : totalLength
     implicitHeight: isVertical ? totalLength : (capsuleThick + s(4))
 
+    readonly property int shaderStepMs: 33
     property real shaderTime: 0.0
     property real switchSweep: 0.0
     property real gemSpin: 0.0
@@ -52,12 +53,11 @@ Item {
         SpringAnimation { spring: 4.5; damping: 0.55; mass: 1.0; epsilon: 0.05 }
     }
 
-    NumberAnimation on shaderTime {
-        from: 0.0
-        to: 3600.0
-        duration: 3600000
+    SequentialAnimation {
         loops: Animation.Infinite
         running: face.shouldAnimate
+        PauseAnimation { duration: face.shaderStepMs }
+        ScriptAction { script: face.shaderTime = (face.shaderTime + face.shaderStepMs / 1000.0) % 3600.0 }
     }
 
     SequentialAnimation {

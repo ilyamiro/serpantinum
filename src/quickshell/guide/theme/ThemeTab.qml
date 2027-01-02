@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../reusables"
+import "../plugins"
 
 ThemeTabState {
     id: themeTabRoot
@@ -50,5 +51,7 @@ ThemeTabState {
         ThemeChristmasRow { tab: themeTabRoot; scrollView: scrollView }
 
         ThemePresetsSection { tab: themeTabRoot; scrollView: scrollView }
+
+        PluginCards { page: "appearance"; tab: themeTabRoot }
     }
 }

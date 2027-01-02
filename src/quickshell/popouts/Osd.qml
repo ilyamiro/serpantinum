@@ -43,6 +43,8 @@ PanelWindow {
     readonly property int briVal: OsdController.briVal
     readonly property string stateVal: OsdController.stateVal
 
+    readonly property var pluginSpec: OsdController.pluginSpec
+
     readonly property int volVal: Audio.sinkVolumePercent
     readonly property bool isMuted: Audio.sinkMuted
     readonly property int micVal: Audio.sourceVolumePercent
@@ -119,17 +121,27 @@ PanelWindow {
             value: 0,
             icon: "󰌌",
             title: osdWindow.layoutTitle
+        },
+        "plugin": {
+            toggle: !osdWindow.pluginSpec || osdWindow.pluginSpec.value === undefined,
+            allowed: osdWindow.pluginSpec !== null,
+            color: (osdWindow.pluginSpec && osdWindow.pluginSpec.color) || ThemeBackend.mauve,
+            muted: osdWindow.pluginSpec !== null && osdWindow.pluginSpec.muted,
+            value: osdWindow.pluginSpec ? osdWindow.pluginSpec.value : 0,
+            icon: osdWindow.pluginSpec ? osdWindow.pluginSpec.icon : "",
+            title: osdWindow.pluginSpec ? osdWindow.pluginSpec.title : ""
         }
     })
 
     readonly property var currentKind: osdKinds[kind] || osdKinds["brightness"]
     readonly property bool isToggleKind: Boolean(currentKind.toggle)
-    readonly property bool isToggleActive: kind === "layout" || stateVal === "on" || stateVal === "true" || stateVal === "1"
-    readonly property bool isToggleAllowed: !isToggleKind || (!isVerticalLayout && Boolean(currentKind.allowed))
+    readonly property bool isToggleActive: kind === "plugin" ? pluginSpec !== null && pluginSpec.active : kind === "layout" || stateVal === "on" || stateVal === "true" || stateVal === "1"
+    readonly property bool isToggleAllowed: !isToggleKind || Boolean(currentKind.allowed)
     readonly property bool isVisible: OsdController.isVisible && isToggleAllowed
     readonly property color toggleActiveColor: currentKind.color || ThemeBackend.mauve
     readonly property string toggleTitle: currentKind.title || ""
-    readonly property string toggleStatus: kind === "layout" ? layoutCode : (isToggleActive ? I18n.t("osd.on", "On") : I18n.t("osd.off", "Off"))
+    readonly property string toggleStatus: kind === "plugin" ? (pluginSpec ? pluginSpec.text : "") : kind === "layout" ? layoutCode : (isToggleActive ? I18n.t("osd.on", "On") : I18n.t("osd.off", "Off"))
+    readonly property bool showsStatusText: kind === "layout" || (kind === "plugin" && toggleStatus !== "" && toggleStatus.length <= 3)
     readonly property bool isMutedState: Boolean(currentKind.muted)
     readonly property int currentVal: Number(currentKind.value) || 0
 
@@ -143,6 +155,8 @@ PanelWindow {
             Connectivity.toggleAirplaneMode();
         } else if (osdWindow.kind === "layout") {
             KeyboardLayout.switchNext();
+        } else if (osdWindow.kind === "plugin") {
+            if (osdWindow.pluginSpec && osdWindow.pluginSpec.onClicked) osdWindow.pluginSpec.onClicked();
         } else if (osdWindow.kind === "brightness") {
             Brightness.toggle();
             OsdController.briVal = Brightness.value;
@@ -159,6 +173,9 @@ PanelWindow {
             if (Audio.effectiveSink) Audio.setVolumeAndUnmute(Audio.effectiveSink, pct, true);
         } else if (osdWindow.kind === "mic") {
             if (Audio.effectiveSource) Audio.setVolumeAndUnmute(Audio.effectiveSource, pct, true);
+        } else if (osdWindow.kind === "plugin" && osdWindow.pluginSpec.onMoved) {
+            OsdController.pluginSpec = Object.assign({}, osdWindow.pluginSpec, { "value": pct });
+            osdWindow.pluginSpec.onMoved(pct);
         }
     }
 
@@ -228,7 +245,7 @@ PanelWindow {
     readonly property bool isBottomBar: barPosition === "bottom"
     readonly property bool isFill: SurfaceRegistry.isFillBar
     readonly property bool isSolid: SurfaceRegistry.isSolidBar || SurfaceRegistry.isFillBar
-    readonly property bool isAttached: attachToBar && isSolid && !isBarEffectivelyHidden && (!isSideBar || !isToggleKind) && (isSideBar ? isVertical : !isVertical)
+    readonly property bool isAttached: attachToBar && isSolid && !isBarEffectivelyHidden && (isSideBar ? isVertical : !isVertical)
     readonly property bool isVerticalLayout: isAttached ? isSideBar : isVertical
 
     readonly property real barHeight: s(SurfaceRegistry.barRawHeight)
@@ -236,7 +253,11 @@ PanelWindow {
     readonly property real menuMargin: isAttached ? 0 : s(20)
 
     readonly property real osdWidth: isVerticalLayout ? s(58) : s(296)
-    readonly property real osdHeight: isVerticalLayout ? s(296) : s(58)
+    property real osdHeight: isVerticalLayout ? (isToggleKind ? s(144) : s(296)) : s(58)
+    Behavior on osdHeight {
+        enabled: osdWindow.isVisible && osdContainer.animProgress > 0.5
+        NumberAnimation { duration: 300; easing.type: Easing.OutQuint }
+    }
     readonly property real collapsedWidth: s(58)
 
     property bool mountedReady: false
@@ -302,6 +323,12 @@ PanelWindow {
         onDragStarted: OsdController.cancelHide()
         onDragFinished: osdWindow.finishSliderDrag()
         onMoved: val => osdWindow.applySliderValue(val)
+
+        MouseArea {
+            anchors.fill: parent
+            visible: osdWindow.kind === "plugin" && !(osdWindow.pluginSpec && osdWindow.pluginSpec.onMoved)
+            onWheel: wheel => wheel.accepted = true
+        }
     }
 
     AttachedSurface {
@@ -396,7 +423,7 @@ PanelWindow {
             }
 
             ColumnLayout {
-                visible: osdWindow.isVerticalLayout
+                visible: osdWindow.isVerticalLayout && !osdWindow.isToggleKind
                 anchors.fill: parent
                 anchors.topMargin: osdWindow.s(14)
                 anchors.bottomMargin: osdWindow.s(14)
@@ -409,27 +436,8 @@ PanelWindow {
                     size: osdWindow.s(26)
                 }
 
-                Rectangle {
-                    visible: osdWindow.isToggleKind
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: osdWindow.s(28)
-                    Layout.preferredHeight: osdWindow.s(22)
-                    radius: osdWindow.s(6)
-                    color: osdWindow.isToggleActive ? Qt.rgba(osdWindow.toggleActiveColor.r, osdWindow.toggleActiveColor.g, osdWindow.toggleActiveColor.b, 0.2) : ThemeBackend.surface1
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: osdWindow.toggleStatus
-                        font.family: ThemeBackend.fontFamily
-                        font.pixelSize: osdWindow.s(10)
-                        font.bold: true
-                        color: osdWindow.isToggleActive ? osdWindow.toggleActiveColor : ThemeBackend.overlay0
-                    }
-                }
-
                 OsdSlider {
                     id: verticalSlider
-                    visible: !osdWindow.isToggleKind
                     vertical: true
                     Layout.fillHeight: true
                     Layout.preferredWidth: osdWindow.s(16)
@@ -438,7 +446,6 @@ PanelWindow {
 
                 Item {
                     id: verticalValueContainer
-                    visible: !osdWindow.isToggleKind
                     Layout.alignment: Qt.AlignHCenter
                     Layout.preferredWidth: osdWindow.s(26)
                     Layout.preferredHeight: osdWindow.s(26)
@@ -450,6 +457,77 @@ PanelWindow {
                         font.pixelSize: osdWindow.s(13)
                         font.bold: true
                         color: osdWindow.isMutedState ? ThemeBackend.overlay0 : ThemeBackend.text
+                    }
+                }
+            }
+
+            Item {
+                visible: osdWindow.isVerticalLayout && osdWindow.isToggleKind
+                anchors.fill: parent
+
+                OsdIconButton {
+                    anchors.top: parent.top
+                    anchors.topMargin: osdWindow.s(14)
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    size: osdWindow.s(30)
+                }
+
+                Item {
+                    width: osdWindow.s(38)
+                    height: osdWindow.s(74)
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: osdWindow.s(14)
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    opacity: Math.max(0.0, Math.min(1.0, (osdContainer.animProgress - 0.4) / 0.6))
+
+                    ClickButton {
+                        visible: osdWindow.showsStatusText
+                        anchors.fill: parent
+                        cornerRadius: osdWindow.s(7)
+                        horizontalPadding: osdWindow.s(4)
+                        buttonText: osdWindow.toggleStatus
+                        textFontSize: osdWindow.s(14)
+                        accentColor: osdWindow.toggleActiveColor
+                        textColor: ThemeBackend.base
+                        onClicked: osdWindow.triggerPrimaryAction()
+                    }
+
+                    Rectangle {
+                        visible: !osdWindow.showsStatusText
+                        width: osdWindow.s(24)
+                        height: parent.height
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        radius: Math.min(width / 2, osdWindow.cornerRadius)
+                        color: switchGlass.active ? "transparent" : switchGlass.tintColor
+
+                        GlassFill {
+                            id: switchGlass
+                            anchors.fill: parent
+                            radius: parent.radius
+                            tintColor: osdWindow.isToggleActive ? osdWindow.toggleActiveColor : ThemeBackend.surface1
+                            tintAmount: osdWindow.isToggleActive ? 0.7 : 0.3
+                            Behavior on tintColor { ColorAnimation { duration: 250 } }
+                        }
+
+                        Rectangle {
+                            readonly property real inset: osdWindow.s(3)
+                            width: parent.width - inset * 2
+                            height: width
+                            radius: Math.max(0, parent.radius - inset)
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: osdWindow.isToggleActive ? inset : parent.height - height - inset
+                            color: osdWindow.isToggleActive ? ThemeBackend.base : ThemeBackend.overlay0
+
+                            Behavior on y { NumberAnimation { duration: 250; easing.type: Easing.OutBack; easing.overshoot: 1.2 } }
+                            Behavior on color { ColorAnimation { duration: 150 } }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: osdWindow.kind === "airplane"
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: osdWindow.triggerPrimaryAction()
+                        }
                     }
                 }
             }
@@ -492,6 +570,7 @@ PanelWindow {
 
                     ClickButton {
                         id: toggleBtn
+                        visible: buttonText !== ""
                         Layout.alignment: Qt.AlignVCenter
                         Layout.preferredHeight: osdWindow.s(24)
                         Layout.preferredWidth: implicitWidth
@@ -509,6 +588,8 @@ PanelWindow {
                                 Connectivity.toggleAirplaneMode();
                             } else if (osdWindow.kind === "layout") {
                                 KeyboardLayout.switchNext();
+                            } else if (osdWindow.kind === "plugin") {
+                                osdWindow.triggerPrimaryAction();
                             }
                         }
                     }

@@ -238,6 +238,8 @@ Item {
                             source: artImg
                             maskEnabled: true
                             maskSource: maskRect
+                            maskThresholdMin: 0.5
+                            maskSpreadAtMin: 1.0
                             opacity: artHolder.hasArt ? 1.0 : 0.0
 
                             onOpacityChanged: {
@@ -268,6 +270,7 @@ Item {
                         Text {
                             anchors.centerIn: parent
                             text: "󰝚"
+                            font.family: ThemeBackend.iconFont
                             font.pixelSize: parent.width * 0.26
                             color: ThemeBackend.overlay1
                         }

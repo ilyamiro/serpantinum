@@ -40,10 +40,10 @@ ShellRoot {
                     if (!engine) return "";
                     if (engine.activeLayer === 0) {
                         if (engine.isVideoA) return engine.snapReadyA ? "file://" + engine.layerSnapshotPathA + "?rev=" + engine.snapRevA : "";
-                        return engine.pathA !== "" ? "file://" + engine.pathA : "";
+                        return Caching.fileUrl(engine.pathA);
                     }
                     if (engine.isVideoB) return engine.snapReadyB ? "file://" + engine.layerSnapshotPathB + "?rev=" + engine.snapRevB : "";
-                    return engine.pathB !== "" ? "file://" + engine.pathB : "";
+                    return Caching.fileUrl(engine.pathB);
                 }
 
                 property string displayedSource: ""
@@ -238,7 +238,8 @@ ShellRoot {
                                 if (savedName !== "") {
                                     let histFile = barWindow.wpCacheDir + "/history.txt";
                                     Quickshell.execDetached(["bash", "-c",
-                                        "HIST='" + histFile + "'; if [ -f \"$HIST\" ]; then if [ \"$(head -n 1 \"$HIST\" 2>/dev/null)\" != '" + savedName + "' ]; then grep -v -F -x '" + savedName + "' \"$HIST\" > \"$HIST.tmp\" 2>/dev/null || true; printf '%s\n' '" + savedName + "' | cat - \"$HIST.tmp\" > \"$HIST\"; rm -f \"$HIST.tmp\"; fi; else printf '%s\n' '" + savedName + "' > \"$HIST\"; fi"
+                                        "HIST=\"$1\"; if [ -f \"$HIST\" ]; then if [ \"$(head -n 1 \"$HIST\" 2>/dev/null)\" != \"$2\" ]; then grep -v -F -x -- \"$2\" \"$HIST\" > \"$HIST.tmp\" 2>/dev/null || true; printf '%s\n' \"$2\" | cat - \"$HIST.tmp\" > \"$HIST\"; rm -f \"$HIST.tmp\"; fi; else printf '%s\n' \"$2\" > \"$HIST\"; fi",
+                                        "_", histFile, savedName
                                     ]);
                                 }
                             }
@@ -588,7 +589,7 @@ ShellRoot {
                     }
                     if (!raw) return;
 
-                    let cleanPath = decodeURIComponent(raw.replace(/^file:\/\//, "")).trim();
+                    let cleanPath = (raw.startsWith("file://") ? decodeURIComponent(raw.substring(7)) : raw).trim();
                     if (!barWindow.isSupportedMedia(cleanPath)) return;
 
                     let scrW = barWindow.width > 0 ? barWindow.width : (barWindow.screen && barWindow.screen.geometry ? barWindow.screen.geometry.width : 1920);
@@ -687,7 +688,7 @@ ShellRoot {
                         Image {
                             id: imgA
                             anchors.fill: parent
-                            source: !barWindow.isVideoA && barWindow.pathA ? "file://" + barWindow.pathA : ""
+                            source: !barWindow.isVideoA ? Caching.fileUrl(barWindow.pathA) : ""
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             visible: !barWindow.isVideoA && barWindow.pathA !== ""
@@ -769,7 +770,7 @@ ShellRoot {
                         Image {
                             id: imgB
                             anchors.fill: parent
-                            source: !barWindow.isVideoB && barWindow.pathB ? "file://" + barWindow.pathB : ""
+                            source: !barWindow.isVideoB ? Caching.fileUrl(barWindow.pathB) : ""
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             visible: !barWindow.isVideoB && barWindow.pathB !== ""

@@ -49,13 +49,6 @@ PanelWindow {
         return !!(item && item.cursorVisible !== undefined && item.readOnly !== true);
     }
 
-    Timer {
-        id: exitTimer
-        interval: 100
-        repeat: false
-        onTriggered: host.close()
-    }
-
     function exitRedactor() {
         if (isClosing) return;
         isClosing = true;
@@ -64,7 +57,7 @@ PanelWindow {
         redactorMode.selectedId = "";
         host.targetSelectedWidgetId = "";
         WidgetSync.setRedactMode(win.safeMonitorName, false);
-        exitTimer.start();
+        redactorMode.leave();
     }
 
     Component.onDestruction: {
@@ -79,8 +72,7 @@ PanelWindow {
         sequence: "Escape"
         enabled: !redactorMode.imagePickerOpen
         onActivated: {
-            if (redactorMode.toolbar.dismiss()) return;
-            redactorMode.selectedId = "";
+            if (redactorMode.toolbar && redactorMode.toolbar.dismiss()) return;
             win.exitRedactor();
         }
     }

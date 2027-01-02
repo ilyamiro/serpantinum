@@ -114,8 +114,20 @@ ColumnLayout {
         return Math.max(s(8), Math.min(chrome.limitY - implicitHeight - s(15), Math.max(s(15), chrome.targetY + chrome.targetHeight - implicitHeight - s(15))));
     }
 
-    x: chrome.relativeToTarget ? (chrome.screenPosX - chrome.targetX) : chrome.screenPosX
-    y: chrome.relativeToTarget ? (chrome.screenPosY - chrome.targetY) : chrome.screenPosY
+    x: Math.round(chrome.relativeToTarget ? (chrome.screenPosX - chrome.targetX) : chrome.screenPosX)
+    y: Math.round(chrome.relativeToTarget ? (chrome.screenPosY - chrome.targetY) : chrome.screenPosY)
+
+    component BottomSetting: SettingControlLoader {
+        required property var modelData
+        setting: modelData
+        targetItem: chrome.targetItem
+        targetData: chrome.targetData
+        typeData: chrome.typeData
+        hostOwner: chrome.hostOwner
+        revision: chrome.settingsRevision
+        onPropertyEdited: (propName, value) => chrome.settingPropertyEdited(propName, value)
+        onActionTriggered: (actionName) => chrome.settingActionTriggered(actionName)
+    }
 
     component ReadoutPill: Rectangle {
         property alias label: pillText.text
@@ -216,24 +228,21 @@ ColumnLayout {
         }
     }
 
-    RowLayout {
+    Flow {
+        id: bottomRow
         visible: chrome.showBottomRow
         spacing: chrome.s(6)
         Layout.alignment: Qt.AlignHCenter
+        Layout.preferredWidth: Math.min(bottomRow.lineWidth, chrome.boundsWidth - chrome.s(16))
+
+        readonly property real lineWidth: {
+            let shown = Array.from(bottomRow.children).filter(item => item.visible && item.width > 0);
+            return shown.reduce((sum, item) => sum + item.width, bottomRow.spacing * (shown.length - 1));
+        }
 
         Repeater {
-            model: chrome.bottomSettings
-            delegate: SettingControlLoader {
-                required property var modelData
-                setting: modelData
-                targetItem: chrome.targetItem
-                targetData: chrome.targetData
-                typeData: chrome.typeData
-                hostOwner: chrome.hostOwner
-                revision: chrome.settingsRevision
-                onPropertyEdited: (propName, value) => chrome.settingPropertyEdited(propName, value)
-                onActionTriggered: (actionName) => chrome.settingActionTriggered(actionName)
-            }
+            model: chrome.bottomSettings.filter(setting => setting.type !== "swatches")
+            delegate: BottomSetting {}
         }
 
         Dropdown {
@@ -335,6 +344,18 @@ ColumnLayout {
                     onDragFinished: chrome.opacityFinished()
                 }
             }
+        }
+    }
+
+    Row {
+        visible: chrome.showBottomRow && swatchSettings.count > 0
+        spacing: chrome.s(6)
+        Layout.alignment: Qt.AlignHCenter
+
+        Repeater {
+            id: swatchSettings
+            model: chrome.bottomSettings.filter(setting => setting.type === "swatches")
+            delegate: BottomSetting {}
         }
     }
 }

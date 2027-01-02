@@ -146,7 +146,7 @@ Item {
                     size: width
                     cornerRadius: width / 2
                     imageRadius: width / 2
-                    source: SystemInfo.avatarPath !== "" ? "file://" + SystemInfo.avatarPath : ""
+                    source: Caching.fileUrl(SystemInfo.avatarPath)
                     backgroundColor: SystemInfo.avatarPath === "" ? ThemeBackend.surface1 : "transparent"
                     borderColor: Festive.decorations ? Qt.alpha(Festive.gold, 0.8) : Qt.alpha(ThemeBackend.text, 0.18)
                     borderWidth: Festive.decorations ? Math.max(1.5, root.u(2)) : 1
@@ -201,7 +201,7 @@ Item {
                     Text {
                         text: Weather.currentIcon
                         color: ThemeBackend.subtext1
-                        font.family: ThemeBackend.fontFamily
+                        font.family: ThemeBackend.iconFont
                         font.pixelSize: root.u(13)
                     }
 
@@ -251,7 +251,7 @@ Item {
                 accentColor: ThemeBackend.surface1
                 bgOpacity: ThemeBackend.elementOpacity
                 textColor: ThemeBackend.text
-                onClicked: ShellRouter.toggle("settings")
+                onClicked: ShellRouter.toggle("settings", "", root.QsWindow.window.screen)
             }
 
             FillButton {

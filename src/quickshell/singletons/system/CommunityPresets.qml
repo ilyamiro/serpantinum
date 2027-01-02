@@ -59,6 +59,8 @@ Item {
     readonly property string userFontsDir: Caching.stateDir + "/fonts"
     readonly property var fontExtensions: ["ttf", "otf", "ttc"]
 
+    property real installProgress: -1
+
     signal installFinished(string id, bool ok)
 
     function validId(id) {
@@ -90,20 +92,42 @@ Item {
         }
     }
 
-    function sanitize(settings) {
-        let clean = Safety.sanitize(root.allowlist, root.plain(settings));
+    function sanitize(settings, plugins) {
+        let clean = Safety.sanitize(root.allowlist, root.keepPlugins(settings, plugins));
         if (Object.keys(clean).length === 0) return clean;
         if (!clean.theme || typeof clean.theme !== "object") clean.theme = {};
         if (clean.theme.christmasDecorations === undefined) clean.theme.christmasDecorations = false;
         return clean;
     }
 
-    function sanitizeWidgets(list) {
-        return Safety.sanitizeWidgets(root.allowlist, root.plain(list));
+    function sanitizeWidgets(list, plugins) {
+        return Safety.sanitizeWidgets(root.allowlist, root.keepPlugins(list, plugins));
     }
 
-    function sanitizeLockscreen(data) {
-        return Safety.sanitizeLockscreen(root.allowlist, root.plain(data));
+    function keepPlugins(value, ids) {
+        return Safety.keepPlugins(root.plain(value), ids);
+    }
+
+    function missingPlugins(preset) {
+        let used = preset ? root.plain(preset.plugins) : null;
+        if (Array.isArray(used)) {
+            return Safety.pluginList(used).filter(p => !PluginManager.pluginInfo(p.id) || !PluginManager.isActive(p.id));
+        }
+        return Object.keys(used || {}).filter(id => used[id].enabled && (!PluginManager.pluginInfo(id) || !PluginManager.canRun(id))).map(id => ({ id: id, name: used[id].name }));
+    }
+
+    function notifyMissing(plugins) {
+        if (plugins.length === 0) return;
+        SysNotif.send({
+            app: "Serpantinum",
+            title: I18n.t("guide.general.presets.missing_plugins.title", "Some plugins are missing"),
+            body: I18n.t("guide.general.presets.missing_plugins.body", { names: plugins.map(p => p.name).join(", ") }),
+            icon: "dialog-information"
+        });
+    }
+
+    function sanitizeLockscreen(data, plugins) {
+        return Safety.sanitizeLockscreen(root.allowlist, root.keepPlugins(data, plugins));
     }
 
     function applyLockscreen(data) {
@@ -169,6 +193,8 @@ Item {
             }
             if (dst[key] === undefined) dst[key] = src[key];
         }
+        delete result.plugins;
+        if (current.plugins !== undefined) result.plugins = JSON.parse(JSON.stringify(current.plugins));
         return result;
     }
 
@@ -323,7 +349,7 @@ Item {
             return;
         }
         installedProc.command = ["bash", "-c",
-            "for f in \"$1\"/*/preset.json; do [ -f \"$f\" ] && jq -c . \"$f\" 2>/dev/null; done | jq -s .",
+            "for f in \"$1\"/*/preset.json; do [[ -f \"$f\" && \"$f\" != *.part/preset.json ]] && jq -c . \"$f\" 2>/dev/null; done | jq -s .",
             "_", root.communityDir];
         installedProc.running = true;
     }
@@ -383,13 +409,15 @@ Item {
 
     function apply(preset) {
         if (!root.ready || !preset || !root.validId(preset.id)) return false;
-        let settings = root.sanitize(preset.settings);
+        let missing = root.missingPlugins(preset);
+        let ready = Safety.pluginList(root.plain(preset.plugins)).map(p => p.id).filter(id => !missing.some(p => p.id === id));
+        let settings = root.sanitize(preset.settings, ready);
         let finalSettings = Object.keys(settings).length > 0 ? root.withInstalledDockApps(root.withPresetVisuals(settings)) : null;
-        let widgets = root.withWidgetImages(root.sanitizeWidgets(preset.widgets), preset);
+        let widgets = root.withWidgetImages(root.sanitizeWidgets(preset.widgets, ready), preset);
         let screen = Compositor.focusedScreen();
         let monKey = screen ? screen.name.replace(/[^a-zA-Z0-9_-]/g, "_") : "";
         let fittedWidgets = screen ? root.fitWidgets(widgets, preset, settings, screen) : null;
-        let lockData = root.withLockImages(root.sanitizeLockscreen(preset.lockscreen), preset);
+        let lockData = root.withLockImages(root.sanitizeLockscreen(preset.lockscreen, ready), preset);
         let hasFont = root.fontFile(preset) !== "";
         let video = root.videoFile(preset);
         let hasWall = !(preset.wallpaper === null && video === "");
@@ -428,6 +456,7 @@ Item {
                 root.applyLockscreen(lockData);
             });
         }
+        stages.push(function() { root.notifyMissing(missing); });
         root.runStaged(stages);
         return true;
     }
@@ -447,6 +476,7 @@ Item {
         let dev = root.devApi && urls.every(u => String(u).indexOf(root.apiBase + "/") === 0);
         root.lastError = "";
         root.installingId = detail.id;
+        root.installProgress = -1;
         root.pendingApplyId = applyAfter ? detail.id : "";
         installProc.local = false;
         installProc.command = ["bash", "-c", root.installScript, "_",
@@ -535,6 +565,7 @@ Item {
         root.popupRequest = null;
         root.popupOpen = false;
         root.popupDetail = null;
+        root.installProgress = -1;
         if (root.popupMode === "file") {
             extractProc.queued = "";
             extractProc.running = false;
@@ -572,7 +603,9 @@ Item {
         let file = root.popupFile;
         if (root.installingId !== "" || !file || !root.validId(file.id)) return false;
         let doc = file.doc;
-        let settings = root.sanitize(doc.settings);
+        let plugins = Safety.pluginList(root.plain(doc.plugins));
+        let pluginIds = plugins.map(p => p.id);
+        let settings = root.sanitize(doc.settings, pluginIds);
         let source = (doc.palette && typeof doc.palette === "object") ? doc.palette : ((settings.theme || {}).colors || {});
         let palette = {};
         for (let key in source) {
@@ -596,11 +629,11 @@ Item {
             clips[name] = { file: source.slice(6) };
             clipSpec.push(name + " " + source);
         }
-        let widgets = root.sanitizeWidgets(doc.widgets).filter(w => w.type !== "image" || !!images[w.wImage]);
+        let widgets = root.sanitizeWidgets(doc.widgets, pluginIds).filter(w => w.type !== "image" || !!images[w.wImage]);
         widgets.forEach(function(w) {
             if (w.wClip !== undefined && !clips[w.wClip]) delete w.wClip;
         });
-        let lockscreen = root.sanitizeLockscreen(doc.lockscreen);
+        let lockscreen = root.sanitizeLockscreen(doc.lockscreen, pluginIds);
         if (lockscreen) {
             let hasImage = entry => entry.iimage === "" || !!images[entry.iimage];
             lockscreen.screen = lockscreen.screen.filter(hasImage);
@@ -622,6 +655,7 @@ Item {
             palette: palette,
             settings: settings,
             widgets: widgets,
+            plugins: plugins,
             canvas: Layout.sourceCanvas(doc),
             lockscreen: lockscreen || undefined,
             images: images,
@@ -643,6 +677,7 @@ Item {
         });
         root.lastError = "";
         root.installingId = file.id;
+        root.installProgress = -1;
         root.pendingApplyId = applyAfter ? file.id : "";
         installProc.local = true;
         installProc.command = ["bash", "-c", root.installFileScript, "_", file.dir, root.presetDir(file.id), file.wallpaper,
@@ -652,8 +687,45 @@ Item {
         return true;
     }
 
+    property bool sharing: false
+    property string shareLeftOut: ""
+
     function shareBundle(preset, dir, widgetsLayer) {
-        if (!root.ready || !preset || shareProc.running) return;
+        if (!root.ready || !preset || shareProc.running || root.sharing) return;
+        let saved = preset.plugins || {};
+        let placed = Safety.pluginsIn(root.plain([(preset.settings || {}).bar, preset.widgets, preset.lockscreen]));
+        let ids = placed.concat(Object.keys(saved).filter(id => saved[id].enabled)).filter((id, i, all) => all.indexOf(id) === i);
+        if (ids.length === 0) {
+            root.shareLeftOut = "";
+            root.bundle(preset, dir, widgetsLayer, []);
+            return;
+        }
+        root.sharing = true;
+        PluginManager.marketplace(function(listed) {
+            root.sharing = false;
+            if (!listed) {
+                root.notifyShareFailed();
+                return;
+            }
+            let entry = id => listed.find(p => p.id === id);
+            let plugins = ids.filter(id => entry(id) && (placed.indexOf(id) !== -1 || (entry(id).contributes || []).indexOf("windows") !== -1))
+                .map(id => ({ id: id, name: entry(id).name }));
+            root.shareLeftOut = placed.filter((id, i) => !entry(id) && placed.indexOf(id) === i).map(id => saved[id] ? saved[id].name : id).join(", ");
+            root.bundle(preset, dir, widgetsLayer, plugins);
+        });
+    }
+
+    function notifyShareFailed() {
+        SysNotif.send({
+            app: "Serpantinum",
+            title: I18n.t("guide.general.presets.share.failed", "Could not export preset"),
+            icon: "dialog-error",
+            urgency: "critical"
+        });
+    }
+
+    function bundle(preset, dir, widgetsLayer, plugins) {
+        let pluginIds = plugins.map(p => p.id);
         shareServerProc.opened = true;
         shareServerProc.running = false;
         let snapshot = preset.snapshot || null;
@@ -737,12 +809,13 @@ Item {
             name: String(preset.name || preset.id || ""),
             shellVersion: root.shellVersion,
             palette: preset.palette || ((preset.settings || {}).theme || {}).colors || {},
-            settings: root.sanitize(preset.settings),
-            widgets: root.sanitizeWidgets(entries),
+            settings: root.sanitize(preset.settings, pluginIds),
+            widgets: root.sanitizeWidgets(entries, pluginIds),
+            plugins: plugins,
             canvas: { width: layout.width, height: layout.height },
             snapshot: layout
         };
-        let cleanLock = root.sanitizeLockscreen(lockscreen);
+        let cleanLock = root.sanitizeLockscreen(lockscreen, pluginIds);
         if (cleanLock) {
             doc.lockscreen = cleanLock;
             ["lockscreen", "lockpanel"].forEach(function(key, index) {
@@ -762,14 +835,30 @@ Item {
         + "rm -rf \"$tmp\"; mkdir -p \"$tmp\" || exit 1\n"
         + "fail() { rm -rf \"$tmp\"; exit \"$1\"; }\n"
         + "proto=\"$7\"; base=\"${5%/*}\"\n"
-        + "dl() { curl -fsSL --max-filesize \"$3\" --connect-timeout 15 --max-time \"${4:-180}\" --proto \"$proto\" --proto-redir =https -o \"$tmp/$2\" \"$1\"; }\n"
+        + "dl() { curl -fsSL --max-filesize \"$3\" --connect-timeout 15 --speed-limit 1024 --speed-time 30 --proto \"$proto\" --proto-redir =https -o \"$tmp/$2\" \"$1\"; }\n"
         + "dl \"$3\" preset.json 1M || fail 10\n"
+        + "jq -e --arg id \"$2\" '.kind == \"serpantinum-preset\" and .format == 1 and .id == $id' \"$tmp/preset.json\" >/dev/null 2>&1 || fail 13\n"
+        + "imgs=$(jq -r '(.images // {}) | to_entries[] | .key as $k | (.value.file // \"\") as $f | select(($k | test(\"^image-[0-9]$\")) and ($f | test(\"^image-[0-9][.](jpg|png)$\")) and ($f | startswith($k + \".\")) and ((.value.sha256 // \"\") | test(\"^[0-9a-f]{64}$\"))) | $f + \" \" + .value.sha256' \"$tmp/preset.json\") || fail 13\n"
+        + "clips=$(jq -r '(.clips // {}) | to_entries[] | .key as $k | (.value.file // \"\") as $f | select(($k | test(\"^clip-[0-9]$\")) and ($f | test(\"^clip-[0-9][.](mp4|webm|mkv|mov)$\")) and ($f | startswith($k + \".\")) and ((.value.sha256 // \"\") | test(\"^[0-9a-f]{64}$\"))) | $f + \" \" + .value.sha256' \"$tmp/preset.json\") || fail 13\n"
+        + "font=$(jq -r '(.font.file // \"\") as $f | (.font.sha256 // \"\") as $s | select(($f | test(\"^font[.](ttf|otf|ttc)$\")) and ($s | test(\"^[0-9a-f]{64}$\"))) | $f + \" \" + $s' \"$tmp/preset.json\") || fail 13\n"
+        + "urls=(\"$3\" \"$4\" \"$5\")\n"
+        + "[ -n \"${10}\" ] && urls+=(\"${10}\")\n"
+        + "while read -r f sum; do [ -n \"$f\" ] && urls+=(\"$base/$f\"); done <<< \"$imgs\"$'\\n'\"$clips\"$'\\n'\"$font\"\n"
+        + "size() { curl -fsSIL --connect-timeout 15 --max-time 20 --proto \"$proto\" --proto-redir =https \"$1\" | awk '/^HTTP/ { ok = $2 == 200; n = 0 } ok && tolower($1) == \"content-length:\" { n = $2 + 0 } END { if (n > 0) print n }'; }\n"
+        + "progress() {\n"
+        + "    local total\n"
+        + "    total=$(for u in \"${urls[@]}\"; do size \"$u\" & done | awk '{ s += $1 } END { print NR, s + 0 }')\n"
+        + "    [ \"${total% *}\" = \"${#urls[@]}\" ] || return\n"
+        + "    while [ -d \"$tmp\" ] && kill -0 $$ 2>/dev/null; do\n"
+        + "        stat -c %s \"$tmp\"/* 2>/dev/null | awk -v total=\"${total#* }\" '{ s += $1 } END { print s + 0, total }'\n"
+        + "        sleep 0.2\n"
+        + "    done\n"
+        + "}\n"
+        + "progress &\n"
         + "dl \"$4\" preview.jpg 2M || fail 11\n"
         + "dl \"$5\" wallpaper.jpg 15M || fail 12\n"
-        + "jq -e --arg id \"$2\" '.kind == \"serpantinum-preset\" and .format == 1 and .id == $id' \"$tmp/preset.json\" >/dev/null 2>&1 || fail 13\n"
         + "[ \"$(sha256sum \"$tmp/wallpaper.jpg\" | cut -d' ' -f1)\" = \"$6\" ] || fail 14\n"
         + "for f in preview.jpg wallpaper.jpg; do [ \"$(file -b --mime-type \"$tmp/$f\")\" = image/jpeg ] || fail 15; done\n"
-        + "imgs=$(jq -r '(.images // {}) | to_entries[] | .key as $k | (.value.file // \"\") as $f | select(($k | test(\"^image-[0-9]$\")) and ($f | test(\"^image-[0-9][.](jpg|png)$\")) and ($f | startswith($k + \".\")) and ((.value.sha256 // \"\") | test(\"^[0-9a-f]{64}$\"))) | $f + \" \" + .value.sha256' \"$tmp/preset.json\") || fail 13\n"
         + "while read -r f sum; do\n"
         + "    [ -n \"$f\" ] || continue\n"
         + "    dl \"$base/$f\" \"$f\" 3M || fail 12\n"
@@ -777,14 +866,12 @@ Item {
         + "    case \"$f\" in *.png) want=image/png ;; *) want=image/jpeg ;; esac\n"
         + "    [ \"$(file -b --mime-type \"$tmp/$f\")\" = \"$want\" ] || fail 15\n"
         + "done <<< \"$imgs\"\n"
-        + "clips=$(jq -r '(.clips // {}) | to_entries[] | .key as $k | (.value.file // \"\") as $f | select(($k | test(\"^clip-[0-9]$\")) and ($f | test(\"^clip-[0-9][.](mp4|webm|mkv|mov)$\")) and ($f | startswith($k + \".\")) and ((.value.sha256 // \"\") | test(\"^[0-9a-f]{64}$\"))) | $f + \" \" + .value.sha256' \"$tmp/preset.json\") || fail 13\n"
         + "while read -r f sum; do\n"
         + "    [ -n \"$f\" ] || continue\n"
-        + "    dl \"$base/$f\" \"$f\" 10M 300 || fail 12\n"
+        + "    dl \"$base/$f\" \"$f\" 10M || fail 12\n"
         + "    [ \"$(sha256sum \"$tmp/$f\" | cut -d' ' -f1)\" = \"$sum\" ] || fail 14\n"
         + "    case \"$(file -b --mime-type \"$tmp/$f\")\" in video/*) ;; *) fail 15 ;; esac\n"
         + "done <<< \"$clips\"\n"
-        + "font=$(jq -r '(.font.file // \"\") as $f | (.font.sha256 // \"\") as $s | select(($f | test(\"^font[.](ttf|otf|ttc)$\")) and ($s | test(\"^[0-9a-f]{64}$\"))) | $f + \" \" + $s' \"$tmp/preset.json\") || fail 13\n"
         + "if [ -n \"$font\" ]; then\n"
         + "    read -r f sum <<< \"$font\"\n"
         + "    dl \"$base/$f\" \"$f\" 11M || fail 12\n"
@@ -793,7 +880,7 @@ Item {
         + "fi\n"
         + "video=\"${10##*/}\"\n"
         + "if [ -n \"${10}\" ]; then\n"
-        + "    dl \"${10}\" \"$video\" 52M 900 || fail 12\n"
+        + "    dl \"${10}\" \"$video\" 52M || fail 12\n"
         + "    [ \"$(sha256sum \"$tmp/$video\" | cut -d' ' -f1)\" = \"${11}\" ] || fail 14\n"
         + "    case \"$(file -b --mime-type \"$tmp/$video\")\" in video/*) ;; *) fail 15 ;; esac\n"
         + "fi\n"
@@ -1230,10 +1317,17 @@ Item {
     Process {
         id: installProc
         property bool local: false
+        stdout: SplitParser {
+            onRead: function(line) {
+                let match = /^(\d+) (\d+)$/.exec(line);
+                if (match && root.installingId !== "" && Number(match[2]) > 0) root.installProgress = Math.min(1, Number(match[1]) / Number(match[2]));
+            }
+        }
         onExited: function(exitCode) {
             let id = root.installingId;
             root.installingId = "";
             if (exitCode === 0) {
+                if (root.installProgress >= 0) root.installProgress = 1;
                 if (!installProc.local) root.pingDownload(id);
                 root.reloadInstalled();
             } else {
@@ -1280,19 +1374,21 @@ Item {
                     body: I18n.t("guide.general.presets.share.saved", { path: path }),
                     icon: "document-save"
                 });
+                if (root.shareLeftOut !== "") {
+                    SysNotif.send({
+                        app: "Serpantinum",
+                        title: I18n.t("guide.general.presets.share.left_out.title", "Some plugins were left out"),
+                        body: I18n.t("guide.general.presets.share.left_out.body", { names: root.shareLeftOut }),
+                        icon: "dialog-information"
+                    });
+                }
                 shareServerProc.opened = false;
                 shareServerProc.command = ["python3", "-I", "-c", root.shareServerScript, path, root.siteOrigin];
                 shareServerProc.running = true;
             }
         }
         onExited: function(exitCode) {
-            if (exitCode === 0) return;
-            SysNotif.send({
-                app: "Serpantinum",
-                title: I18n.t("guide.general.presets.share.failed", "Could not export preset"),
-                icon: "dialog-error",
-                urgency: "critical"
-            });
+            if (exitCode !== 0) root.notifyShareFailed();
         }
     }
 
@@ -1326,5 +1422,8 @@ Item {
         }
     }
 
-    Component.onCompleted: root.reloadInstalled()
+    Component.onCompleted: {
+        Quickshell.execDetached(["bash", "-c", "rm -rf -- \"$1\"/*.part", "_", root.communityDir]);
+        root.reloadInstalled();
+    }
 }

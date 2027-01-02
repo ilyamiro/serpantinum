@@ -197,7 +197,7 @@ Item {
             }
         }
 
-        if (pct < 100) {
+        if (state === UPowerDeviceState.Discharging) {
             root.notifiedFull = false;
         }
 
@@ -209,7 +209,7 @@ Item {
 
             if ((pct >= 100 || state === UPowerDeviceState.FullyCharged) && !root.notifiedFull && root.lastPercentage < 100) {
                 let title = I18n.t("sysnotif.battery.full_title");
-                let body = I18n.t("sysnotif.battery.full_body");
+                let body = I18n.t("sysnotif.battery.full_body", { "pct": pct.toString() });
                 if (title === "sysnotif.battery.full_title" || body === "sysnotif.battery.full_body") return;
                 root.notifiedFull = true;
                 root.sendNotification(

@@ -169,9 +169,10 @@ export async function logout(ctx: Ctx): Promise<Response> {
 
 export async function me(ctx: Ctx): Promise<Response> {
   const user = await requireUser(ctx);
-  const [usage, liked] = await Promise.all([
+  const [usage, liked, bookmarks] = await Promise.all([
     usageOf(ctx.env.DB, user.id, Date.now()),
     ctx.env.DB.prepare("SELECT preset_id FROM likes WHERE user_id = ?").bind(user.id).all<{ preset_id: string }>(),
+    ctx.env.DB.prepare("SELECT plugin_id FROM plugin_bookmarks WHERE user_id = ?").bind(user.id).all<{ plugin_id: string }>(),
   ]);
   return json({
     login: user.login,
@@ -179,6 +180,7 @@ export async function me(ctx: Ctx): Promise<Response> {
     isAdmin: user.isAdmin,
     banned: !!user.banned,
     liked: liked.results.map((row) => row.preset_id),
+    bookmarks: bookmarks.results.map((row) => row.plugin_id),
     quota: {
       live: usage.live,
       maxLive: MAX_LIVE,

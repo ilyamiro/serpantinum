@@ -4,6 +4,7 @@ import QtQuick.Controls
 import "../../"
 import "../../reusables"
 import "../../reusables/guide"
+import "../plugins"
 
 DisplayLockscreenState {
     id: displayLockscreenRoot
@@ -97,6 +98,8 @@ DisplayLockscreenState {
                 title: I18n.t("guide.display.lockscreen.wallpaper_blur.title", "Background blur")
                 description: I18n.t("guide.display.lockscreen.wallpaper_blur.desc", "How strongly the lock screen background is blurred")
                 searchKeywords: "lockscreen lock screen wallpaper background blur strength amount visible"
+
+                SliderValue { slider: wallpaperBlurSlider }
 
                 Draggable {
                     id: wallpaperBlurSlider
@@ -285,5 +288,7 @@ DisplayLockscreenState {
                     }
                 ]
             }
+
+            PluginCards { page: "lockscreen"; tab: displayLockscreenRoot }
         }
     }

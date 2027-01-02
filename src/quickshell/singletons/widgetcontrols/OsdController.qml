@@ -14,6 +14,7 @@ Item {
     property int briVal: Brightness.value
     property string stateVal: "off"
     property string layoutName: ""
+    property var pluginSpec: null
     property var screen: null
     property bool isHovered: false
     property bool isFullscreen: false
@@ -59,8 +60,7 @@ Item {
         if (!osd && typeof Config.getSetting === "function") {
             osd = Config.getSetting("osd", null);
         }
-        if (!osd || osd.showKeyboardLayout !== true) return false;
-        return osd.orientation !== "vertical";
+        return Boolean(osd) && osd.showKeyboardLayout === true;
     }
 
     function syncKeyboardLayoutSetting() {
@@ -263,6 +263,11 @@ Item {
         }
         controller.isVisible = true;
         hideTimer.restart();
+    }
+
+    function showPlugin(spec) {
+        controller.pluginSpec = spec;
+        controller.show("plugin");
     }
 
     function display(k, v, scr) {

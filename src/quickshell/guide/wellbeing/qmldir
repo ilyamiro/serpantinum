@@ -12,3 +12,4 @@ WellbeingSettingsView 1.0 WellbeingSettingsView.qml
 WellbeingMetric 1.0 WellbeingMetric.qml
 WellbeingAppPicker 1.0 WellbeingAppPicker.qml
 WellbeingLimitOverlay 1.0 WellbeingLimitOverlay.qml
+WellbeingUndoBar 1.0 WellbeingUndoBar.qml

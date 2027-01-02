@@ -131,7 +131,7 @@ function otherBoxesFromRepeater(repeater, excluded) {
     if (!repeater) return out;
     for (var i = 0; i < repeater.count; i++) {
         var p = repeater.itemAt(i);
-        if (p && p !== excluded) out.push(boxOf(p));
+        if (p && p.visible && p !== excluded) out.push(boxOf(p));
     }
     return out;
 }

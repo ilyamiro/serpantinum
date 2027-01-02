@@ -76,8 +76,8 @@ function acronym(words) {
 
 function prepareEntry(title, desc, section, tabTitle, subtabTitle, keywords, tabKey, subtabKey, id) {
     let titleNorm = normalize(title);
-    let sectionNorm = normalize([section, tabTitle, subtabTitle].join(" "));
-    let keywordsNorm = normalize([keywords, tabKey, subtabKey, id].join(" "));
+    let sectionNorm = normalize(section);
+    let keywordsNorm = normalize([keywords, id].join(" "));
     let descNorm = normalize(desc);
 
     let titleWords = splitWords(titleNorm);
@@ -87,18 +87,15 @@ function prepareEntry(title, desc, section, tabTitle, subtabTitle, keywords, tab
 
     return {
         title: titleNorm,
-        titleCompact: compact(titleNorm),
         titleWords: titleWords,
         titleAcronym: acronym(titleWords),
         section: sectionNorm,
-        sectionCompact: compact(sectionNorm),
         sectionWords: sectionWords,
         keywords: keywordsNorm,
-        keywordsCompact: compact(keywordsNorm),
         keywordWords: keywordWords,
         desc: descNorm,
         descWords: descWords,
-        allCompact: compact(titleNorm + " " + sectionNorm + " " + keywordsNorm)
+        placeWords: splitWords(normalize([tabTitle, subtabTitle, tabKey, subtabKey].join(" ")))
     };
 }
 
@@ -186,10 +183,9 @@ function fuzzyWordScore(token, words, baseScore, stepPenalty) {
         }
         if (w.length > len + 1) {
             let pref = w.slice(0, len);
-            let dp = damerauDistance(token, pref, Math.min(1, bestDist - 1));
-            if (dp < bestDist) {
-                bestDist = dp;
-                if (bestDist === 1) break;
+            if (damerauDistance(token, pref, 1) <= 1) {
+                bestDist = 1;
+                break;
             }
         }
     }
@@ -208,34 +204,39 @@ function matchWords(token, words, exactScore, prefixScore) {
     return best;
 }
 
-function scoreToken(token, entry) {
+function joinedMatch(token, words) {
+    for (let i = 0; i < words.length; i++) {
+        let joined = words[i];
+        for (let j = i + 1; j < words.length && token.indexOf(joined) === 0; j++) {
+            joined += words[j];
+            if (joined.indexOf(token) === 0) return true;
+        }
+    }
+    return false;
+}
+
+function scoreToken(token, entry, fuzzy) {
     let best = -1;
 
     let tw = matchWords(token, entry.titleWords, 120, 96);
     if (tw > best) best = tw;
     if (best < 100 && entry.titleAcronym && entry.titleAcronym === token && token.length >= 2) best = 100;
-    if (best < 76 && (entry.title.indexOf(token) !== -1 || (token.length >= 4 && entry.titleCompact.indexOf(token) !== -1))) {
-        best = 76;
-    }
+    if (best < 76 && token.length >= 4 && joinedMatch(token, entry.titleWords)) best = 76;
+    if (best < 58 && entry.title.indexOf(token) !== -1) best = 58;
 
     let kw = matchWords(token, entry.keywordWords, 84, 68);
     if (kw > best) best = kw;
     let sw = matchWords(token, entry.sectionWords, 80, 66);
     if (sw > best) best = sw;
 
-    if (best < 54) {
-        if (entry.keywords.indexOf(token) !== -1 || entry.section.indexOf(token) !== -1) {
-            best = 54;
-        } else if (token.length >= 4 && (entry.keywordsCompact.indexOf(token) !== -1 || entry.sectionCompact.indexOf(token) !== -1 || entry.allCompact.indexOf(token) !== -1)) {
-            best = 52;
-        }
-    }
+    if (best < 54 && token.length >= 4 && (joinedMatch(token, entry.keywordWords) || joinedMatch(token, entry.sectionWords))) best = 54;
+    if (best < 40 && (entry.keywords.indexOf(token) !== -1 || entry.section.indexOf(token) !== -1)) best = 40;
 
     let dw = matchWords(token, entry.descWords, 56, 44);
     if (dw > best) best = dw;
     if (best < 32 && entry.desc.indexOf(token) !== -1) best = 32;
 
-    if (best >= 0) return best;
+    if (best >= 0 || !fuzzy) return best;
 
     let ft = fuzzyWordScore(token, entry.titleWords, 46, 16);
     if (ft > best) best = ft;
@@ -249,36 +250,61 @@ function scoreToken(token, entry) {
     return best;
 }
 
-function scoreEntry(entry, rawQuery, tokens, preNormQ, preCompactQ) {
-    if (!entry || !tokens || tokens.length === 0) return -1;
+function placeScore(token, words) {
+    let score = matchWords(token, words, 80, 66);
+    return score < 0 && token.length >= 4 && joinedMatch(token, words) ? 54 : score;
+}
 
+function scoreEntry(entry, query, fuzzy, required) {
+    let tokens = query.tokens;
     let total = 0;
+    let found = 0;
     let titleHits = 0;
+    let own = false;
 
     for (let i = 0; i < tokens.length; i++) {
-        let tok = tokens[i];
-        let s = scoreToken(tok, entry);
-        if (s < 0) return -1;
+        let ownScore = scoreToken(tokens[i], entry, fuzzy);
+        let s = Math.max(ownScore, placeScore(tokens[i], entry.placeWords));
+        if (s < 0 || (required < tokens.length && (s < 66 || tokens[i].length < 3))) continue;
+        found++;
+        if (ownScore >= 0) own = true;
         total += s;
         if (s >= 76) titleHits++;
     }
+    if (found < required || !own) return -1;
 
     let avg = total / tokens.length;
-    let normQ = preNormQ !== undefined ? preNormQ : normalize(rawQuery);
-    let compactQ = preCompactQ !== undefined ? preCompactQ : compact(normQ);
-
-    if (normQ !== "") {
-        if (entry.title === normQ) avg += 220;
-        else if (entry.title.indexOf(normQ) === 0) avg += 120;
-        else if (entry.title.indexOf(normQ) !== -1) avg += 65;
-        else if (compactQ.length >= 4 && entry.titleCompact.indexOf(compactQ) !== -1) avg += 50;
-        else if (entry.keywords.indexOf(normQ) !== -1 || entry.section.indexOf(normQ) !== -1) avg += 30;
-        else if (entry.desc.indexOf(normQ) !== -1) avg += 18;
-    }
+    if (entry.title === query.norm) avg += 220;
+    else if (entry.title.indexOf(query.norm) === 0) avg += 120;
+    else if (entry.title.indexOf(query.norm) !== -1) avg += 65;
+    else if (query.compact.length >= 4 && joinedMatch(query.compact, entry.titleWords)) avg += 50;
+    else if (entry.keywords.indexOf(query.norm) !== -1 || entry.section.indexOf(query.norm) !== -1) avg += 30;
+    else if (entry.desc.indexOf(query.norm) !== -1) avg += 18;
 
     if (tokens.length > 1 && titleHits === tokens.length) avg += 40;
+    if (tokens.length > 1 && (entry.titleWords.indexOf(query.compact) !== -1 || entry.keywordWords.indexOf(query.compact) !== -1)) avg += 120;
     avg -= Math.min(8, entry.title.length * 0.08);
     return avg;
+}
+
+function search(items, query, prepare) {
+    let count = query.tokens.length;
+    if (count === 0) return [];
+    let passes = [[false, count], [true, count]];
+    for (let required = count - 1; required > 0; required--) passes.push([false, required]);
+
+    for (let [fuzzy, required] of passes) {
+        let hits = [];
+        for (let i = 0; i < items.length; i++) {
+            let score = scoreEntry(prepare(items[i]), query, fuzzy, required);
+            if (score >= 0) hits.push({ item: items[i], score: score, order: i });
+        }
+        if (hits.length > 0) {
+            let best = Math.max(0, ...hits.filter(hit => !hit.item.isPage).map(hit => hit.score));
+            return hits.filter(hit => hit.score >= best * 0.4).sort((a, b) => b.score - a.score || a.order - b.order);
+        }
+    }
+    return [];
 }
 
 function escapeHtml(text) {

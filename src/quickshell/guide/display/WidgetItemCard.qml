@@ -53,6 +53,7 @@ Rectangle {
 
             Text {
                 text: widgetItemCard.typeInfo && widgetItemCard.typeInfo.name ? widgetItemCard.typeInfo.name : widgetItemCard.wType
+                textFormat: Text.PlainText
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: rootObj.s(12)
                 font.bold: true

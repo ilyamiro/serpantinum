@@ -25,6 +25,7 @@ Rectangle {
     property bool isRightAligned: false
     readonly property bool isRightBar: barWindow ? (barWindow.barPosition === "right") : false
     property real contentWrapperWidth: 0
+    property real maxLength: Infinity
     readonly property real barOpacity: ThemeBackend.elementOpacity
 
     function s(val) {
@@ -87,13 +88,15 @@ Rectangle {
     color: isGrouped || pillGlass.active ? "transparent" : (isSolid ? (distinctPills ? Qt.alpha(Qt.darker(ThemeBackend.surface0, 1.15), root.barOpacity) : "transparent") : Qt.alpha(ThemeBackend.base, root.barOpacity))
     clip: true
 
-    WallpaperBlur {
-        id: ownBlur
+    Loader {
+        id: ownBlurLoader
         z: -1
         anchors.fill: parent
-        radius: root.radius
-        surfaceEnabled: !root.isGrouped && !root.isSolid
-        standalone: true
+        active: !root.providedBackdrop && !root.isGrouped && !root.isSolid
+        sourceComponent: WallpaperBlur {
+            radius: root.radius
+            standalone: true
+        }
     }
 
     GlassFill {
@@ -133,13 +136,14 @@ Rectangle {
         if (!faceWanted) return;
         if (loadedFaceSource === faceSource && faceLoader.item) return;
         loadedFaceSource = faceSource;
-        faceLoader.setSource(faceSource, { "module": root });
+        if (BarModuleRegistry.isPluginModule(moduleId)) BarModuleRegistry.applyFace(faceLoader, moduleId, faceSource, { "module": root });
+        else faceLoader.setSource(faceSource, { "module": root });
     }
 
     onFaceSourceChanged: loadFace()
     onFaceWantedChanged: loadFace()
     Component.onCompleted: {
-        glassBackdropItem = Qt.binding(() => providedBackdrop ? providedBackdrop : ((!isGrouped && !isSolid) ? ownBlur : null));
+        glassBackdropItem = Qt.binding(() => providedBackdrop ? providedBackdrop : ((!isGrouped && !isSolid) ? ownBlurLoader.item : null));
         loadFace();
         updateVisible();
     }
@@ -153,6 +157,9 @@ Rectangle {
                 if (item.module !== undefined) item.module = root;
                 if (item.widget !== undefined) item.widget = root;
                 if (item.barModule !== undefined) item.barModule = root;
+                if (BarModuleRegistry.isPluginModule(root.moduleId) && item.variant !== undefined) {
+                    item.variant = Qt.binding(() => root.variant || BarModuleRegistry.getModuleVariant(root.moduleId));
+                }
             }
         }
     }

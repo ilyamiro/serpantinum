@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Layouts
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
@@ -7,6 +7,7 @@ import "../../"
 import "../../reusables"
 import "../../reusables/canvas"
 import "../../widgets"
+import "../../widgets/redactor"
 
 Scope {
     id: root
@@ -18,9 +19,15 @@ Scope {
     function open(mon) {
         root.targetMonitorName = (mon && typeof mon === "string") ? mon.trim() : "";
         root.isActive = true;
+        if (windowLoader.item) windowLoader.item.enter();
     }
 
     function close() {
+        if (windowLoader.item) windowLoader.item.leave();
+        else root.finish();
+    }
+
+    function finish() {
         LockLayoutStore.flush();
         root.isActive = false;
         root.targetMonitorName = "";
@@ -58,7 +65,9 @@ Scope {
     }
 
     Loader {
+        id: windowLoader
         active: root.isActive
+        onLoaded: item.enter()
 
         sourceComponent: Component {
             PanelWindow {
@@ -81,15 +90,10 @@ Scope {
                     return lp.endsWith(".mp4") || lp.endsWith(".mkv") || lp.endsWith(".mov") || lp.endsWith(".webm");
                 }
                 readonly property string videoPath: win.backgroundIsVideo ? win.backgroundPath : ""
-                readonly property string wallpaperSource: {
-                    if (win.customBackgroundActive && !win.backgroundIsVideo) {
-                        return "file://" + win.customBackgroundPath;
-                    }
-                    if (win.customBackgroundActive) {
-                        return "";
-                    }
-                    return "file://" + Caching.getCacheDir("wallpaper") + "/current_wallpaper_" + win.monitorName + ".png";
-                }
+                readonly property string wallpaperStill: win.customBackgroundActive
+                    ? (win.backgroundIsVideo ? "" : win.customBackgroundPath)
+                    : Caching.getCacheDir("wallpaper") + "/current_wallpaper_" + win.monitorName + ".png"
+                readonly property string wallpaperSource: Caching.fileUrl(win.wallpaperStill)
 
                 screen: win.targetScreen
 
@@ -108,6 +112,11 @@ Scope {
                 readonly property real screenW: win.targetScreen ? win.targetScreen.width : 1920
                 readonly property real screenH: win.targetScreen ? win.targetScreen.height : 1080
 
+                property bool closing: false
+                readonly property bool textInputFocused: {
+                    let item = win.activeFocusItem;
+                    return !!(item && item.cursorVisible !== undefined && item.readOnly !== true);
+                }
                 property int page: 0
                 property real pageProgress: win.page
                 property bool gridScreen: false
@@ -124,7 +133,7 @@ Scope {
                 readonly property bool gridOn: win.page === 0 ? win.gridScreen : win.gridPanel
                 readonly property var selProxy: win.activeScene.selectedProxy
                 readonly property bool panelMode: win.page === 1 && win.selProxy === null && panelStage.panelSelected
-                readonly property bool canNudge: win.selProxy !== null && !toolbar.panelOpen && !imagePickerHost.isOpen
+                readonly property bool canNudge: win.selProxy !== null && !imagePickerHost.isOpen
                 readonly property Item chromeTarget: win.selProxy ? win.selProxy : (win.panelMode ? panelStage.selectionItem : null)
                 property Item shownTarget: null
                 property Item shownProxy: null
@@ -137,7 +146,42 @@ Scope {
 
                 Behavior on pageProgress { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
+                function enter() {
+                    if (!clockFrame.ready || (ui.zoom === 1 && !win.closing)) return;
+                    win.closing = false;
+                    closeAnim.stop();
+                    openAnim.start();
+                }
+
+                function leave() {
+                    if (win.closing) return;
+                    win.closing = true;
+                    LockLayoutStore.flush();
+                    openAnim.stop();
+                    if (ui.openProgress === 0) root.finish();
+                    else closeAnim.start();
+                }
+
+                SequentialAnimation {
+                    id: openAnim
+                    NumberAnimation { target: ui; property: "openProgress"; to: 1; duration: 120; easing.type: Easing.OutQuad }
+                    NumberAnimation { target: ui; property: "zoom"; to: 1; duration: 380; easing.type: Easing.OutCubic }
+                }
+
+                SequentialAnimation {
+                    id: closeAnim
+                    NumberAnimation { target: ui; property: "zoom"; to: 0; duration: 280; easing.type: Easing.InOutCubic }
+                    NumberAnimation { target: ui; property: "openProgress"; to: 0; duration: 100; easing.type: Easing.InQuad }
+                    ScriptAction { script: root.finish() }
+                }
+
+                function deselect() {
+                    win.activeScene.selectedId = "";
+                    panelStage.panelSelected = false;
+                }
+
                 function go(delta) {
+                    if (win.closing) return;
                     win.page = Math.max(0, Math.min(1, win.page + delta));
                 }
 
@@ -165,39 +209,38 @@ Scope {
                     }
                     let entry = LockLayoutStore.makeEntry(type, LockElementRegistry.defaultVariant(type), x, y, w, h);
                     entry.iimage = imagePath || "";
+                    if (LockElementRegistry.isPlugin(type)) entry.iwidget = win.desktopWidget(type);
                     scene.selectedId = LockLayoutStore.addItem(scene.scope, entry);
+                }
+
+                function desktopWidget(type) {
+                    let placed = Object.values(WidgetSync.placed).reduce((all, list) => all.concat(list), []);
+                    let shown = LockLayoutStore.modelToJson(LockLayoutStore.screenItems).concat(LockLayoutStore.modelToJson(LockLayoutStore.panelItems));
+                    let match = placed.find(w => w.type === LockElementRegistry.widgetKey(type) && !shown.some(e => e.iwidget === w.id));
+                    return match ? match.id : "";
                 }
 
                 function openImagePicker(itemType, itemId, currentPath, rounded) {
                     imagePickerHost.open(itemType, itemId, currentPath, rounded);
                 }
 
-                QtObject {
-                    id: widgetAdder
-
-                    function addWidget(typeKey) {
-                        let t = WidgetRegistry.types[typeKey];
-                        if (!t) return;
-                        let fullType = "widget:" + typeKey;
-                        if (WidgetRegistry.pickerFor(typeKey) || t.requiresFilePicker) {
-                            win.openImagePicker(fullType, "", "", false);
-                            return;
-                        }
-                        win.addItem(fullType, "");
-                    }
+                function addWidget(typeKey) {
+                    let t = WidgetRegistry.types[typeKey];
+                    if (!t) return;
+                    let fullType = "widget:" + typeKey;
+                    if (WidgetRegistry.pickerFor(typeKey) || t.requiresFilePicker) win.openImagePicker(fullType, "", "", false);
+                    else win.addItem(fullType, "");
                 }
 
                 Shortcut {
                     sequence: "Escape"
-                    onActivated: {
-                        if (toolbar.dismiss()) return;
-                        root.close();
-                    }
+                    enabled: !imagePickerHost.isOpen
+                    onActivated: root.close()
                 }
 
                 Shortcut {
                     sequence: "Left"
-                    enabled: !toolbar.panelOpen
+                    enabled: !imagePickerHost.isOpen
                     onActivated: {
                         if (win.canNudge) win.activeScene.nudgeSelected(-1, 0, false);
                         else win.go(-1);
@@ -206,7 +249,7 @@ Scope {
 
                 Shortcut {
                     sequence: "Right"
-                    enabled: !toolbar.panelOpen
+                    enabled: !imagePickerHost.isOpen
                     onActivated: {
                         if (win.canNudge) win.activeScene.nudgeSelected(1, 0, false);
                         else win.go(1);
@@ -215,14 +258,20 @@ Scope {
 
                 Shortcut {
                     sequence: "Up"
-                    enabled: win.canNudge
-                    onActivated: win.activeScene.nudgeSelected(0, -1, false)
+                    enabled: !imagePickerHost.isOpen
+                    onActivated: {
+                        if (win.canNudge) win.activeScene.nudgeSelected(0, -1, false);
+                        else win.go(-1);
+                    }
                 }
 
                 Shortcut {
                     sequence: "Down"
-                    enabled: win.canNudge
-                    onActivated: win.activeScene.nudgeSelected(0, 1, false)
+                    enabled: !imagePickerHost.isOpen
+                    onActivated: {
+                        if (win.canNudge) win.activeScene.nudgeSelected(0, 1, false);
+                        else win.go(1);
+                    }
                 }
 
                 Shortcut {
@@ -268,10 +317,16 @@ Scope {
                     id: ui
                     anchors.fill: parent
 
-                    readonly property real topH: Scaler.s(24)
-                    readonly property real bottomH: Scaler.s(94)
-                    readonly property real frameGap: ui.width * 0.03
-                    readonly property real k: Math.max(0.05, Math.min(ui.width * 0.84 / win.screenW, pager.height * 0.99 / win.screenH))
+                    enabled: !win.closing
+
+                    property real openProgress: 0
+                    property real zoom: 0
+                    readonly property real sidebarSpace: sidebar.width + Scaler.s(24)
+                    readonly property real frameGap: Scaler.s(24)
+                    readonly property real fitK: Math.max(0.05, Math.min((ui.width - ui.sidebarSpace - Scaler.s(64)) / win.screenW, (ui.height - Scaler.s(64)) / win.screenH))
+                    readonly property real k: 1 - (1 - ui.fitK) * ui.zoom
+                    readonly property real frameX: (ui.width - ui.sidebarSpace - win.screenW * ui.fitK) / 2 * ui.zoom
+                    readonly property real frameY: (ui.height - win.screenH * ui.fitK) / 2 * ui.zoom
 
                     readonly property var chromeBounds: {
                         let target = win.shownTarget;
@@ -281,8 +336,6 @@ Scope {
                         ui.width;
                         ui.height;
                         ui.k;
-                        pager.width;
-                        pager.height;
                         clockFrame.x;
                         clockFrame.y;
                         clockFrame.scale;
@@ -306,127 +359,146 @@ Scope {
                         return Scaler.s(val);
                     }
 
-                    Image {
-                        anchors.fill: parent
-                        source: win.wallpaperSource
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        sourceSize: Qt.size(ui.width / 2, ui.height / 2)
-                    }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        color: Qt.rgba(ThemeBackend.crust.r, ThemeBackend.crust.g, ThemeBackend.crust.b, 0.78)
-                    }
-
                     Item {
-                        id: pager
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.topMargin: ui.topH
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: ui.bottomH
+                        id: canvas
+                        anchors.fill: parent
+                        opacity: Math.max(0.001, ui.openProgress)
+                        layer.enabled: ui.openProgress < 1
 
-                        LockStageFrame {
-                            id: clockFrame
-                            readonly property real distance: Math.abs(0 - win.pageProgress)
-                            screenW: win.screenW
-                            screenH: win.screenH
-                            k: ui.k
-                            current: win.page === 0
-                            wallpaper: win.wallpaperSource
-                            videoPath: win.videoPath
-                            x: pager.width / 2 + (0 - win.pageProgress) * (width + ui.frameGap) - width / 2
-                            y: (pager.height - height) / 2
-                            opacity: Math.max(0.3, 1 - distance * 0.7)
-                            scale: 1 - 0.1 * Math.min(1, distance)
-                            onActivated: win.page = 0
+                        Image {
+                            id: backdropImage
+                            visible: ui.zoom > 0
+                            anchors.fill: parent
+                            source: win.wallpaperSource
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            sourceSize: Qt.size(ui.width / 2, ui.height / 2)
+                        }
 
-                            LockScene {
-                                id: screenScene
-                                width: win.screenW
-                                height: win.screenH
-                                scope: "screen"
-                                k: ui.k
-                                active: win.page === 0
-                                gridEnabled: win.gridScreen
-                                onImagePickRequested: (itemType, itemId, currentPath, rounded) => win.openImagePicker(itemType, itemId, currentPath, rounded)
+                        Rectangle {
+                            anchors.fill: parent
+                            visible: ui.zoom > 0
+                            color: Qt.rgba(ThemeBackend.crust.r, ThemeBackend.crust.g, ThemeBackend.crust.b, backdropImage.status === Image.Ready ? 0.78 : 1)
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: win.deselect()
+                        }
+
+                        Item {
+                            id: framesMask
+                            anchors.fill: parent
+                            visible: false
+                            layer.enabled: true
+
+                            Repeater {
+                                model: [clockFrame, panelFrame]
+
+                                Rectangle {
+                                    required property Item modelData
+                                    x: modelData.x
+                                    y: modelData.y
+                                    width: modelData.width
+                                    height: modelData.height
+                                    scale: modelData.scale
+                                    radius: ThemeBackend.borderRadius * ui.zoom
+                                }
                             }
                         }
 
-                        LockStageFrame {
-                            id: panelFrame
-                            readonly property real distance: Math.abs(1 - win.pageProgress)
-                            screenW: win.screenW
-                            screenH: win.screenH
-                            k: ui.k
-                            current: win.page === 1
-                            wallpaper: win.wallpaperSource
-                            videoPath: win.videoPath
-                            x: pager.width / 2 + (1 - win.pageProgress) * (width + ui.frameGap) - width / 2
-                            y: (pager.height - height) / 2
-                            opacity: Math.max(0.3, 1 - distance * 0.7)
-                            scale: 1 - 0.1 * Math.min(1, distance)
-                            onActivated: win.page = 1
+                        Item {
+                            anchors.fill: parent
+                            layer.enabled: true
+                            layer.effect: MultiEffect {
+                                autoPaddingEnabled: false
+                                maskEnabled: true
+                                maskSource: framesMask
+                                maskThresholdMin: 0.5
+                                maskSpreadAtMin: 1.0
+                            }
 
-                            LockPanelStage {
-                                id: panelStage
-                                width: win.screenW
-                                height: win.screenH
+                            LockStageFrame {
+                                id: clockFrame
+                                readonly property real distance: Math.abs(0 - win.pageProgress)
+                                screenW: win.screenW
+                                screenH: win.screenH
                                 k: ui.k
-                                active: win.page === 1
-                                gridEnabled: win.gridPanel
-                                Component.onCompleted: scene.imagePickRequested.connect((itemType, itemId, currentPath, rounded) => win.openImagePicker(itemType, itemId, currentPath, rounded))
+                                current: win.page === 0
+                                wallpaper: win.wallpaperSource
+                                videoPath: win.videoPath
+                                x: ui.frameX
+                                y: ui.frameY + (0 - win.pageProgress) * (height + ui.frameGap)
+                                opacity: Math.max(0.3, 1 - distance * 0.7)
+                                scale: 1 - 0.05 * Math.min(1, distance)
+                                onReadyChanged: if (ready && !win.closing) win.enter()
+                                onActivated: win.page = 0
+
+                                LockScene {
+                                    id: screenScene
+                                    width: win.screenW
+                                    height: win.screenH
+                                    scope: "screen"
+                                    k: ui.k
+                                    active: win.page === 0
+                                    gridEnabled: win.gridScreen
+                                    onImagePickRequested: (itemType, itemId, currentPath, rounded) => win.openImagePicker(itemType, itemId, currentPath, rounded)
+                                }
+                            }
+
+                            LockStageFrame {
+                                id: panelFrame
+                                readonly property real distance: Math.abs(1 - win.pageProgress)
+                                screenW: win.screenW
+                                screenH: win.screenH
+                                k: ui.k
+                                current: win.page === 1
+                                wallpaper: win.wallpaperSource
+                                videoPath: win.videoPath
+                                x: ui.frameX
+                                y: ui.frameY + (1 - win.pageProgress) * (height + ui.frameGap)
+                                opacity: Math.max(0.3, 1 - distance * 0.7)
+                                scale: 1 - 0.05 * Math.min(1, distance)
+                                onActivated: win.page = 1
+
+                                LockPanelStage {
+                                    id: panelStage
+                                    width: win.screenW
+                                    height: win.screenH
+                                    k: ui.k
+                                    active: win.page === 1
+                                    gridEnabled: win.gridPanel
+                                    Component.onCompleted: scene.imagePickRequested.connect((itemType, itemId, currentPath, rounded) => win.openImagePicker(itemType, itemId, currentPath, rounded))
+                                }
                             }
                         }
+                    }
 
-                        IconButton {
-                            anchors.left: parent.left
-                            anchors.leftMargin: Scaler.s(32)
-                            anchors.verticalCenter: parent.verticalCenter
-                            size: Scaler.s(52)
-                            cornerRadius: ThemeBackend.borderRadius
-                            buttonIcon: "󰅁"
-                            iconFontSize: Scaler.s(24)
-                            accentColor: ThemeBackend.surface0
-                            textColor: ThemeBackend.text
-                            opacity: win.page > 0 ? 1.0 : 0.0
-                            enabled: win.page > 0
-                            Behavior on opacity { NumberAnimation { duration: 150 } }
-                            onClicked: win.go(-1)
-                        }
-
-                        IconButton {
-                            anchors.right: parent.right
-                            anchors.rightMargin: Scaler.s(32)
-                            anchors.verticalCenter: parent.verticalCenter
-                            size: Scaler.s(52)
-                            cornerRadius: ThemeBackend.borderRadius
-                            buttonIcon: "󰅂"
-                            iconFontSize: Scaler.s(24)
-                            accentColor: ThemeBackend.surface0
-                            textColor: ThemeBackend.text
-                            opacity: win.page < 1 ? 1.0 : 0.0
-                            enabled: win.page < 1
-                            Behavior on opacity { NumberAnimation { duration: 150 } }
-                            onClicked: win.go(1)
-                        }
+                    WallpaperBlur {
+                        id: chromeBackdrop
+                        standalone: true
+                        surfaceEnabled: ThemeBackend.liquidGlass && chrome.visible
+                        opacity: 0
+                        x: chrome.x
+                        y: chrome.y
+                        width: chrome.width
+                        height: chrome.height
+                        radius: 0
                     }
 
                     EditorChrome {
                         id: chrome
+                        glassBackdropItem: chromeBackdrop
                         z: 100
-                        active: win.chromeTarget !== null && !toolbar.panelOpen
+                        active: win.chromeTarget !== null && ui.zoom === 1 && !win.closing
                         dragging: win.activeScene.dragging
                         relativeToTarget: false
                         targetX: ui.chromeBounds.x
                         targetY: ui.chromeBounds.y
                         targetWidth: ui.chromeBounds.w
                         targetHeight: ui.chromeBounds.h
-                        boundsWidth: ui.width
+                        boundsWidth: ui.width - ui.sidebarSpace
                         boundsHeight: ui.height
-                        limitY: toolbar.y - Scaler.s(8)
                         selectionGap: 0
                         margin: Scaler.s(14)
                         allowSidePlacement: false
@@ -451,7 +523,7 @@ Scope {
                         variants: chrome.hasProxy ? LockElementRegistry.variantList(chrome.pType) : []
                         currentVariant: chrome.pVariant
                         targetItem: chrome.hasProxy ? win.shownProxy.faceItem : null
-                        targetData: chrome.hasProxy ? win.shownProxy.rowData : null
+                        targetData: chrome.hasProxy ? win.shownProxy.pProps : null
                         typeData: (chrome.hasProxy && LockElementRegistry.isWidget(chrome.pType)) ? WidgetRegistry.types[LockElementRegistry.widgetKey(chrome.pType)] : null
                         hostOwner: win.activeScene
                         settingsRevision: LockLayoutStore.revision
@@ -474,56 +546,56 @@ Scope {
                         }
                     }
 
-                    WidgetPicker {
-                        id: toolbar
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: Scaler.s(24)
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        z: 50
-                        maxWidth: ui.width - Scaler.s(48)
-                        redactor: widgetAdder
-                        leadingSections: [{
+                    RedactorSidebar {
+                        id: sidebar
+                        x: ui.width - ui.sidebarSpace * ui.zoom
+                        y: Scaler.s(24)
+                        width: Math.min(Scaler.s(326), ui.width * 0.36)
+                        height: ui.height - Scaler.s(48)
+                        visible: ui.zoom > 0
+                        sections: [{
                             id: "lockscreen",
                             name: I18n.t("lock.redactor.category.lockscreen", "Lock screen"),
                             icon: String.fromCodePoint(0xF033E),
-                            items: LockElementRegistry.lockTypeList(win.activeScene.scope)
-                        }]
+                            items: LockElementRegistry.lockTypeList()
+                        }].concat(WidgetRegistry.sections)
+                        scope: win.activeScene.scope
+                        hostScreen: win.targetScreen
+                        wallpaper: win.wallpaperStill
+                        zoom: ui.zoom
+                        gridEnabled: win.gridOn
+                        keysEnabled: !imagePickerHost.isOpen && !win.textInputFocused
+                        clearIcon: "󰑐"
+                        clearHoverColor: ThemeBackend.text
+                        headerContent: Component {
+                            Switch {
+                                id: pageSwitch
+                                implicitHeight: Scaler.s(26)
+                                cornerRadius: Math.min(ThemeBackend.borderRadius, implicitHeight / 2)
+                                smallRadius: cornerRadius
+                                fontPixelSize: Scaler.s(11)
+                                horizontalPadding: Scaler.s(8)
+                                options: [I18n.t("lock.redactor.page.screen", "Screen"), I18n.t("lock.redactor.page.panel", "Panel")]
+                                accentColor: ThemeBackend.mauve
+                                baseColor: ThemeBackend.surface0
+                                onToggled: (index) => win.page = index
 
-                        onLeadingItemActivated: (id) => win.addItem(id, "")
-
-                        IconButton {
-                            size: toolbar.controlHeight
-                            cornerRadius: ThemeBackend.borderRadius
-                            buttonIcon: "󰕰"
-                            iconFontSize: Scaler.s(16)
-                            accentColor: win.gridOn ? ThemeBackend.mauve : ThemeBackend.surface0
-                            textColor: win.gridOn ? ThemeBackend.crust : ThemeBackend.text
-                            onClicked: win.toggleGrid()
-                        }
-
-                        IconButton {
-                            size: toolbar.controlHeight
-                            cornerRadius: ThemeBackend.borderRadius
-                            buttonIcon: "󰑐"
-                            iconFontSize: Scaler.s(16)
-                            accentColor: ThemeBackend.surface0
-                            textColor: ThemeBackend.text
-                            onClicked: {
-                                win.activeScene.selectedId = "";
-                                LockLayoutStore.resetScope(win.activeScene.scope);
+                                Binding {
+                                    target: pageSwitch
+                                    property: "currentIndex"
+                                    value: win.page
+                                }
                             }
                         }
-
-                        ClickButton {
-                            maxWidth: Scaler.s(100)
-                            implicitHeight: toolbar.controlHeight
-                            horizontalPadding: Scaler.s(14)
-                            cornerRadius: ThemeBackend.borderRadius
-                            buttonText: I18n.t("lock.redactor.done")
-                            textFontSize: Scaler.s(12)
-                            accentColor: ThemeBackend.mauve
-                            textColor: ThemeBackend.crust
-                            onClicked: root.close()
+                        onClearClicked: {
+                            win.activeScene.selectedId = "";
+                            LockLayoutStore.resetScope(win.activeScene.scope);
+                        }
+                        onGridClicked: win.toggleGrid()
+                        onDoneClicked: root.close()
+                        onPicked: (entry) => {
+                            if (entry.scopes) win.addItem(entry.id, "");
+                            else win.addWidget(entry.id);
                         }
                     }
 

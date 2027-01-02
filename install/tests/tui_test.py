@@ -357,7 +357,7 @@ class DepsProgressTests(unittest.TestCase):
             "(  2/90) installing libbar   [##########] 100%",
             "( 50/90) installing grim     [##########] 100%",
             "( 51/90) reinstalling grim   [##########] 100%",
-        ], {"kitty": False, "grim": False, "jq": False, "satty": False})
+        ], {"kitty": False, "grim": False, "jq": False, "playerctl": False})
         self.assertEqual(ratios, [0.05, 0.275, 0.275, 0.5, 0.5])
         self.assertEqual(step.sub_text, "grim (2/4)")
 

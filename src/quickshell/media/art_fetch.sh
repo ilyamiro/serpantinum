@@ -172,16 +172,16 @@ if ! $CACHE_VALID && [ -n "$trackHash" ]; then
                 candidates=("$RAW_URL")
             fi
         elif [[ "$RAW_URL" =~ mzstatic\.com ]]; then
-            if [[ "$RAW_URL" =~ ^(.*)[0-9]+x[0-9]+[a-z0-9-]*\.(jpg|jpeg|png|webp)(.*)$ ]]; then
+            if [[ "$RAW_URL" =~ ^(.*/)[0-9]+x[0-9]+[a-z0-9-]*\.(jpg|jpeg|png|webp)(.*)$ ]]; then
                 p1="${BASH_REMATCH[1]}"; p2="${BASH_REMATCH[2]}"; p3="${BASH_REMATCH[3]}"
-                candidates=("${p1}1400x1400bb.${p2}${p3}" "${p1}1000x1000bb.${p2}${p3}")
+                candidates=("${p1}1400x1400bb.${p2}${p3}" "${p1}1000x1000bb.${p2}${p3}" "$RAW_URL")
             else
                 candidates=("$RAW_URL")
             fi
         elif [[ "$RAW_URL" =~ dzcdn\.net ]]; then
-            if [[ "$RAW_URL" =~ ^(.*)[0-9]+x[0-9]+-000000(.*)$ ]]; then
+            if [[ "$RAW_URL" =~ ^(.*/)[0-9]+x[0-9]+-000000(.*)$ ]]; then
                 p1="${BASH_REMATCH[1]}"; p2="${BASH_REMATCH[2]}"
-                candidates=("${p1}1000x1000-000000${p2}" "${p1}500x500-000000${p2}")
+                candidates=("${p1}1000x1000-000000${p2}" "${p1}500x500-000000${p2}" "$RAW_URL")
             else
                 candidates=("$RAW_URL")
             fi
@@ -193,7 +193,7 @@ if ! $CACHE_VALID && [ -n "$trackHash" ]; then
                 candidates=("$RAW_URL")
             fi
         elif [[ "$RAW_URL" =~ resources\.tidal\.com ]]; then
-            if [[ "$RAW_URL" =~ ^(.*)[0-9]+x[0-9]+\.jpg$ ]]; then
+            if [[ "$RAW_URL" =~ ^(.*/)[0-9]+x[0-9]+\.jpg$ ]]; then
                 p1="${BASH_REMATCH[1]}"
                 candidates=("${p1}1280x1280.jpg" "${p1}640x640.jpg" "$RAW_URL")
             else
@@ -315,13 +315,13 @@ fi
 printf -v NOW_TS '%(%s)T' -1
 DEVICE_CACHE_OK=false
 DEV_ICON="󰓃"
-DEV_NAME="Speaker"
+DEV_NAME=""
 
 if [ -s "$DEVICE_CACHE" ]; then
     IFS=$'\t' read -r CACHE_TS C_ICON C_NAME < "$DEVICE_CACHE"
     if [[ "$CACHE_TS" =~ ^[0-9]+$ ]] && [ $((NOW_TS - CACHE_TS)) -lt 5 ]; then
         DEV_ICON="${C_ICON:-󰓃}"
-        DEV_NAME="${C_NAME:-Speaker}"
+        DEV_NAME="$C_NAME"
         DEVICE_CACHE_OK=true
     fi
 fi
@@ -347,7 +347,7 @@ if ! $DEVICE_CACHE_OK; then
     elif [[ "$NODE_NAME" == *"usb"* ]]; then
         DEV_NAME="USB Audio"
     elif [[ "$NODE_NAME" == *"pci"* ]]; then
-        DEV_NAME="Speaker"
+        DEV_NAME=""
     elif [ -n "$NODE_DESC" ]; then
         DEV_NAME="$NODE_DESC"
     fi

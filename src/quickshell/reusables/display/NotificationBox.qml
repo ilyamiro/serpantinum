@@ -341,7 +341,7 @@ Item {
                         let canReuse = (arr.length === memberList.length);
                         if (canReuse) {
                             for (let i = 0; i < arr.length; i++) {
-                                if (arr[i].uid !== memberList[i].uid) { canReuse = false; break; }
+                                if (arr[i].uid !== memberList[i].uid || arr[i].timestamp !== memberList[i].timestamp) { canReuse = false; break; }
                             }
                         }
 
@@ -817,7 +817,7 @@ Item {
                                                     anchors.centerIn: parent
                                                     visible: groupWrapper.customType === "update"
                                                     text: "󰚰"
-                                                    font.family: ThemeBackend.fontFamily
+                                                    font.family: ThemeBackend.iconFont
                                                     font.pixelSize: root.s(22)
                                                     color: ThemeBackend.green
                                                 }
@@ -842,7 +842,7 @@ Item {
                                                     }
                                                     sourceSize: Qt.size(48, 48)
                                                     fillMode: Image.PreserveAspectFit
-                                                    visible: groupWrapper.customType === "default" && status === Image.Ready && source !== "" && !AppMatcher.iconMissing(source)
+                                                    visible: groupWrapper.customType === "default" && status === Image.Ready && source !== "" && !AppMatcher.iconMissing(groupHeaderIcon)
                                                 }
 
                                                 Text {
@@ -851,7 +851,7 @@ Item {
                                                     anchors.verticalCenterOffset: -1
                                                     visible: groupWrapper.customType === "default" && !groupHeaderIcon.visible
                                                     text: "󰋽"
-                                                    font.family: ThemeBackend.fontFamily
+                                                    font.family: ThemeBackend.iconFont
                                                     font.pixelSize: root.s(22)
                                                     color: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.subtext0
                                                 }

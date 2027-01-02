@@ -4,6 +4,7 @@ import QtQuick.Controls
 import Quickshell
 import "../"
 import "../reusables"
+import "plugins"
 
 GuideTab {
     id: osdTabRoot
@@ -511,220 +512,155 @@ GuideTab {
                 }
             }
 
-            GridLayout {
-                Layout.fillWidth: true
-                columns: 2
-                columnSpacing: rootObj.s(6)
-                rowSpacing: rootObj.s(6)
+            SettingsSection {
+                title: I18n.t("guide.sections.shown_for", "Also show it for")
 
-                SettingsBlob {
+                GridLayout {
                     Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    Layout.alignment: Qt.AlignTop
-                    baseColor: osdTabRoot.isVertical ? Qt.alpha(ThemeBackend.surface0, 0.18) : Qt.alpha(ThemeBackend.surface0, 0.4)
+                    columns: 2
+                    columnSpacing: rootObj.s(6)
+                    rowSpacing: rootObj.s(6)
 
-                    SettingsRow {
-                        rootObj: osdTabRoot.rootObj
-                        settingId: "osd_capslock"
-                        searchKeywords: "osd caps lock keyboard indicator popup"
-                        icon: "󰘲"
-                        title: I18n.t("guide.osd.capslock.title", "Show on Caps Lock")
-                        titlePixelSize: 12
-                        wrapText: true
-                        stackBelowWidth: 0
-                        titleColor: osdTabRoot.isVertical ? ThemeBackend.subtext0 : ThemeBackend.text
-                        opacity: osdTabRoot.isVertical ? 0.6 : 1.0
-                        Behavior on opacity { NumberAnimation { duration: 250 } }
-                        spacing: rootObj.s(10)
+                    SettingsBlob {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        Layout.alignment: Qt.AlignTop
 
-                        Text {
-                            visible: osdTabRoot.isVertical
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            text: I18n.t("guide.common.unavailable", "Unavailable")
-                            font.family: ThemeBackend.fontFamily
-                            font.pixelSize: rootObj.s(11)
-                            font.bold: true
-                            color: ThemeBackend.subtext0
-                        }
+                        SettingsRow {
+                            rootObj: osdTabRoot.rootObj
+                            settingId: "osd_capslock"
+                            searchKeywords: "osd caps lock keyboard indicator popup"
+                            icon: "󰘲"
+                            title: I18n.t("guide.osd.capslock.title", "Show on Caps Lock")
+                            titlePixelSize: 12
+                            wrapText: true
+                            stackBelowWidth: 0
+                            spacing: rootObj.s(10)
 
-                        Toggle {
-                            visible: !osdTabRoot.isVertical
-                            enabled: !osdTabRoot.isVertical
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            checked: osdTabRoot.showCapsLock
-                            accentColor: ThemeBackend.mauve
-                            baseColor: ThemeBackend.surface1
-                            handleColor: ThemeBackend.crust
-                            handleOffColor: ThemeBackend.text
-                            onToggled: function(c) {
-                                osdTabRoot.updateOsdSetting("showCapsLock", c);
+                            Toggle {
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                checked: osdTabRoot.showCapsLock
+                                accentColor: ThemeBackend.mauve
+                                baseColor: ThemeBackend.surface1
+                                handleColor: ThemeBackend.crust
+                                handleOffColor: ThemeBackend.text
+                                onToggled: function(c) {
+                                    osdTabRoot.updateOsdSetting("showCapsLock", c);
+                                }
                             }
                         }
                     }
-                }
 
-                SettingsBlob {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    Layout.alignment: Qt.AlignTop
-                    baseColor: osdTabRoot.isVertical ? Qt.alpha(ThemeBackend.surface0, 0.18) : Qt.alpha(ThemeBackend.surface0, 0.4)
+                    SettingsBlob {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        Layout.alignment: Qt.AlignTop
 
-                    SettingsRow {
-                        rootObj: osdTabRoot.rootObj
-                        settingId: "osd_numlock"
-                        searchKeywords: "osd num lock numpad keyboard indicator popup"
-                        icon: "󰎤"
-                        title: I18n.t("guide.osd.numlock.title", "Show on Num Lock")
-                        titlePixelSize: 12
-                        wrapText: true
-                        stackBelowWidth: 0
-                        titleColor: osdTabRoot.isVertical ? ThemeBackend.subtext0 : ThemeBackend.text
-                        opacity: osdTabRoot.isVertical ? 0.6 : 1.0
-                        Behavior on opacity { NumberAnimation { duration: 250 } }
-                        spacing: rootObj.s(10)
+                        SettingsRow {
+                            rootObj: osdTabRoot.rootObj
+                            settingId: "osd_numlock"
+                            searchKeywords: "osd num lock numpad keyboard indicator popup"
+                            icon: "󰎤"
+                            title: I18n.t("guide.osd.numlock.title", "Show on Num Lock")
+                            titlePixelSize: 12
+                            wrapText: true
+                            stackBelowWidth: 0
+                            spacing: rootObj.s(10)
 
-                        Text {
-                            visible: osdTabRoot.isVertical
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            text: I18n.t("guide.common.unavailable", "Unavailable")
-                            font.family: ThemeBackend.fontFamily
-                            font.pixelSize: rootObj.s(11)
-                            font.bold: true
-                            color: ThemeBackend.subtext0
-                        }
-
-                        Toggle {
-                            visible: !osdTabRoot.isVertical
-                            enabled: !osdTabRoot.isVertical
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            checked: osdTabRoot.showNumLock
-                            accentColor: ThemeBackend.mauve
-                            baseColor: ThemeBackend.surface1
-                            handleColor: ThemeBackend.crust
-                            handleOffColor: ThemeBackend.text
-                            onToggled: function(c) {
-                                osdTabRoot.updateOsdSetting("showNumLock", c);
+                            Toggle {
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                checked: osdTabRoot.showNumLock
+                                accentColor: ThemeBackend.mauve
+                                baseColor: ThemeBackend.surface1
+                                handleColor: ThemeBackend.crust
+                                handleOffColor: ThemeBackend.text
+                                onToggled: function(c) {
+                                    osdTabRoot.updateOsdSetting("showNumLock", c);
+                                }
                             }
                         }
                     }
-                }
 
-                SettingsBlob {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    Layout.alignment: Qt.AlignTop
-                    baseColor: osdTabRoot.isVertical ? Qt.alpha(ThemeBackend.surface0, 0.18) : Qt.alpha(ThemeBackend.surface0, 0.4)
+                    SettingsBlob {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        Layout.alignment: Qt.AlignTop
 
-                    SettingsRow {
-                        rootObj: osdTabRoot.rootObj
-                        settingId: "osd_airplane"
-                        searchKeywords: "osd airplane flight mode rfkill wifi wireless indicator popup"
-                        icon: "󰀝"
-                        title: I18n.t("guide.osd.airplane.title", "Show on airplane mode")
-                        titlePixelSize: 12
-                        wrapText: true
-                        stackBelowWidth: 0
-                        titleColor: osdTabRoot.isVertical ? ThemeBackend.subtext0 : ThemeBackend.text
-                        opacity: osdTabRoot.isVertical ? 0.6 : 1.0
-                        Behavior on opacity { NumberAnimation { duration: 250 } }
-                        spacing: rootObj.s(10)
+                        SettingsRow {
+                            rootObj: osdTabRoot.rootObj
+                            settingId: "osd_airplane"
+                            searchKeywords: "osd airplane flight mode rfkill wifi wireless indicator popup"
+                            icon: "󰀝"
+                            title: I18n.t("guide.osd.airplane.title", "Show on airplane mode")
+                            titlePixelSize: 12
+                            wrapText: true
+                            stackBelowWidth: 0
+                            spacing: rootObj.s(10)
 
-                        Text {
-                            visible: osdTabRoot.isVertical
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            text: I18n.t("guide.common.unavailable", "Unavailable")
-                            font.family: ThemeBackend.fontFamily
-                            font.pixelSize: rootObj.s(11)
-                            font.bold: true
-                            color: ThemeBackend.subtext0
-                        }
-
-                        Toggle {
-                            visible: !osdTabRoot.isVertical
-                            enabled: !osdTabRoot.isVertical
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            checked: osdTabRoot.showAirplane
-                            accentColor: ThemeBackend.mauve
-                            baseColor: ThemeBackend.surface1
-                            handleColor: ThemeBackend.crust
-                            handleOffColor: ThemeBackend.text
-                            onToggled: function(c) {
-                                osdTabRoot.updateOsdSetting("showAirplane", c);
+                            Toggle {
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                checked: osdTabRoot.showAirplane
+                                accentColor: ThemeBackend.mauve
+                                baseColor: ThemeBackend.surface1
+                                handleColor: ThemeBackend.crust
+                                handleOffColor: ThemeBackend.text
+                                onToggled: function(c) {
+                                    osdTabRoot.updateOsdSetting("showAirplane", c);
+                                }
                             }
                         }
                     }
-                }
 
-                SettingsBlob {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    Layout.alignment: Qt.AlignTop
-                    baseColor: osdTabRoot.isVertical ? Qt.alpha(ThemeBackend.surface0, 0.18) : Qt.alpha(ThemeBackend.surface0, 0.4)
+                    SettingsBlob {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        Layout.alignment: Qt.AlignTop
 
-                    SettingsRow {
-                        rootObj: osdTabRoot.rootObj
-                        settingId: "osd_keyboard_layout"
-                        searchKeywords: "osd keyboard layout language switch input xkb indicator popup"
-                        icon: "󰌌"
-                        title: I18n.t("guide.osd.keyboard_layout.title", "Show on keyboard layout")
-                        titlePixelSize: 12
-                        wrapText: true
-                        stackBelowWidth: 0
-                        titleColor: osdTabRoot.isVertical ? ThemeBackend.subtext0 : ThemeBackend.text
-                        opacity: osdTabRoot.isVertical ? 0.6 : 1.0
-                        Behavior on opacity { NumberAnimation { duration: 250 } }
-                        spacing: rootObj.s(10)
+                        SettingsRow {
+                            rootObj: osdTabRoot.rootObj
+                            settingId: "osd_keyboard_layout"
+                            searchKeywords: "osd keyboard layout language switch input xkb indicator popup"
+                            icon: "󰌌"
+                            title: I18n.t("guide.osd.keyboard_layout.title", "Show on keyboard layout")
+                            titlePixelSize: 12
+                            wrapText: true
+                            stackBelowWidth: 0
+                            spacing: rootObj.s(10)
 
-                        Text {
-                            visible: osdTabRoot.isVertical
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            text: I18n.t("guide.common.unavailable", "Unavailable")
-                            font.family: ThemeBackend.fontFamily
-                            font.pixelSize: rootObj.s(11)
-                            font.bold: true
-                            color: ThemeBackend.subtext0
-                        }
-
-                        Toggle {
-                            visible: !osdTabRoot.isVertical
-                            enabled: !osdTabRoot.isVertical
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            checked: osdTabRoot.showKeyboardLayout
-                            accentColor: ThemeBackend.mauve
-                            baseColor: ThemeBackend.surface1
-                            handleColor: ThemeBackend.crust
-                            handleOffColor: ThemeBackend.text
-                            onToggled: function(c) {
-                                osdTabRoot.updateOsdSetting("showKeyboardLayout", c);
+                            Toggle {
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                checked: osdTabRoot.showKeyboardLayout
+                                accentColor: ThemeBackend.mauve
+                                baseColor: ThemeBackend.surface1
+                                handleColor: ThemeBackend.crust
+                                handleOffColor: ThemeBackend.text
+                                onToggled: function(c) {
+                                    osdTabRoot.updateOsdSetting("showKeyboardLayout", c);
+                                }
                             }
                         }
                     }
                 }
             }
 
-            RowLayout {
-                Layout.fillWidth: true
+            PluginCards { page: "osd"; tab: osdTabRoot }
+
+            ClickButton {
+                Layout.alignment: I18n.rtl ? Qt.AlignLeft : Qt.AlignRight
                 Layout.topMargin: rootObj.s(4)
-                Layout.leftMargin: rootObj.s(4)
                 Layout.rightMargin: rootObj.s(4)
-                spacing: rootObj.s(12)
-
-                Item { Layout.fillWidth: true }
-
-                ClickButton {
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    implicitHeight: rootObj.s(36)
-                    horizontalPadding: rootObj.s(16)
-                    buttonText: I18n.t("guide.osd.test", "Test OSD")
-                    buttonIcon: "󰕾"
-                    iconFontSize: rootObj.s(16)
-                    textFontSize: rootObj.s(12)
-                    accentColor: ThemeBackend.mauve
-                    textColor: ThemeBackend.crust
-                    cornerRadius: ThemeBackend.borderRadius
-                    onClicked: {
-                        OsdController.show("volume");
-                    }
+                Layout.leftMargin: rootObj.s(4)
+                implicitHeight: rootObj.s(36)
+                horizontalPadding: rootObj.s(16)
+                buttonText: I18n.t("guide.osd.test", "Test OSD")
+                buttonIcon: "󰕾"
+                iconFontSize: rootObj.s(16)
+                textFontSize: rootObj.s(12)
+                accentColor: ThemeBackend.mauve
+                textColor: ThemeBackend.crust
+                cornerRadius: ThemeBackend.borderRadius
+                onClicked: {
+                    OsdController.show("volume");
                 }
             }
         }

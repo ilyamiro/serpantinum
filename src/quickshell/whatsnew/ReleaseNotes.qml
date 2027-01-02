@@ -5,9 +5,12 @@ Item {
     id: root
 
     readonly property var notes: [
-        I18n.t("whatsnew.notes.cli_timers", "Timer, stopwatch and Pomodoro commands in the CLI"),
-        I18n.t("whatsnew.notes.cli_help", "Translated --help for every serpantinum command"),
-        I18n.t("whatsnew.notes.bangla", "Bangla translation"),
+        I18n.t("whatsnew.notes.widget_editor", "Redesigned widget editor: the desktop zooms out, and a sidebar shows live previews of every widget"),
+        I18n.t("whatsnew.notes.lock_editor", "The lock screen editor has the same new look"),
+        I18n.t("whatsnew.notes.lock_plugins", "Plugin widgets can be placed on the lock screen"),
+        I18n.t("whatsnew.notes.plugins_page", "Redesigned plugins page, with each plugin's settings next to the list"),
+        I18n.t("whatsnew.notes.settings_window", "Settings can open as a window"),
+        I18n.t("whatsnew.notes.screenshot_folders", "Screenshots can be sorted into folders by date"),
         I18n.t("whatsnew.notes.fixes", "Bug fixes and performance improvements")
     ]
 

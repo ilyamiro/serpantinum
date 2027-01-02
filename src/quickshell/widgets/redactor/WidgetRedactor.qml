@@ -8,11 +8,13 @@ Scope {
     id: root
 
     property bool isActive: false
+    property bool classic: false
     property string targetMonitorName: ""
     property string targetSelectedWidgetId: ""
     readonly property var activeWidgetsModel: (redactorWindowLoader.item && redactorWindowLoader.item.activeWidgetsModel) ? redactorWindowLoader.item.activeWidgetsModel : null
 
     function open(mon, widgetId) {
+        if (redactorWindowLoader.item && redactorWindowLoader.item.isClosing) root.close();
         let target = (mon && typeof mon === "string") ? mon.trim() : "";
         if (target === "" && root.isActive) {
             target = root.targetMonitorName;
@@ -20,6 +22,7 @@ Scope {
             let focused = Compositor.focusedScreen();
             target = focused ? focused.name : "";
         }
+        if (!root.isActive) root.classic = Config.rawSettings?.widgets?.editorStyle === "classic";
         root.targetMonitorName = target;
         root.targetSelectedWidgetId = (widgetId && typeof widgetId === "string") ? widgetId.trim() : "";
 
@@ -45,9 +48,13 @@ Scope {
         Qt.callLater(gc);
     }
 
+    function leave() {
+        if (redactorWindowLoader.item) redactorWindowLoader.item.exitRedactor();
+    }
+
     function toggle(mon, widgetId) {
         if (root.isActive) {
-            root.close();
+            root.leave();
         } else {
             root.open(mon, widgetId);
         }
@@ -67,7 +74,7 @@ Scope {
         }
 
         function close(): void {
-            root.close();
+            root.leave();
         }
     }
 

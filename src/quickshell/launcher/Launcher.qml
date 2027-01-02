@@ -54,17 +54,26 @@ ShellOverlayWindow {
     property int selectedAppIndex: 0
     property int selectedEmojiIndex: 0
 
-    readonly property var tabs: [
+    readonly property var builtinTabs: [
         { id: "apps", labelKey: "applauncher.tab_applications", fallback: "Applications", placeholderKey: "applauncher.placeholder", placeholderFallback: "Start with > for a command...", debounce: 80, run: q => launcherWindow.executeFilter(q) },
         { id: "files", labelKey: "applauncher.tab_files", fallback: "Files", placeholderKey: "applauncher.placeholder_files", placeholderFallback: "Search files or enter path...", debounce: 80, run: q => launcherWindow.executeFileSearch(q) },
         { id: "emojis", labelKey: "applauncher.tab_emojis", fallback: "Emojis", placeholderKey: "applauncher.placeholder_emojis", placeholderFallback: "Search emojis by name or keyword...", debounce: 60, run: q => launcherWindow.executeEmojiFilter(q) },
         { id: "windows", labelKey: "applauncher.tab_windows", fallback: "Windows", placeholderKey: "applauncher.placeholder_windows", placeholderFallback: "Search open windows...", debounce: 60, run: q => launcherWindow.executeWindowFilter(q) }
     ]
+    readonly property var pluginTabs: PluginManager.launcherProviders.filter(p => p.tab).map(p => ({ id: p.key, title: p.name, placeholder: p.placeholder, debounce: 80, run: q => launcherWindow.showPluginItems([], { "text": q, "providers": [p], "limit": 200 }) }))
+    readonly property var tabs: pluginTabs.length === 0 ? builtinTabs : builtinTabs.concat(pluginTabs)
+    property string currentTabId: "apps"
+
+    onTabsChanged: {
+        let idx = Math.max(0, tabs.findIndex(t => t.id === currentTabId));
+        if (idx !== currentTabIndex) currentTabIndex = idx;
+        else if (isVisible && idx >= builtinTabs.length) runCurrentTabFilter(searchInput.text);
+    }
 
     readonly property var activeTab: tabs[currentTabIndex] || tabs[0]
     readonly property var tabTitles: {
         let _lang = I18n.currentLang;
-        return tabs.map(t => I18n.t(t.labelKey, t.fallback));
+        return tabs.map(t => t.title || I18n.t(t.labelKey, t.fallback));
     }
 
     function runCurrentTabFilter(query) {
@@ -82,7 +91,7 @@ ShellOverlayWindow {
     property string _lastSavedTab: ""
 
     function saveLastTab() {
-        let next = String(currentTabIndex);
+        let next = currentTabIndex < builtinTabs.length ? String(currentTabIndex) : currentTabId;
         if (lastTabWatcher.path !== "" && next !== launcherWindow._lastSavedTab) {
             launcherWindow._lastSavedTab = next;
             lastTabWatcher.setText(next + "\n");
@@ -90,6 +99,7 @@ ShellOverlayWindow {
     }
 
     onCurrentTabIndexChanged: {
+        currentTabId = tabs[currentTabIndex].id;
         if (tabSwitch.currentIndex !== currentTabIndex) {
             tabSwitch.currentIndex = currentTabIndex;
         }
@@ -120,9 +130,9 @@ ShellOverlayWindow {
         try {
             let val = lastTabWatcher.text().trim();
             if (val !== "") {
-                let idx = parseInt(val);
-                if (!isNaN(idx) && (idx >= 0 && idx <= 3)) {
-                    launcherWindow._lastSavedTab = String(idx);
+                let idx = val.indexOf("p:") === 0 ? tabs.findIndex(t => t.id === val) : parseInt(val);
+                if (!isNaN(idx) && idx >= 0 && (idx < builtinTabs.length || tabs[idx]?.id === val)) {
+                    launcherWindow._lastSavedTab = val;
                     launcherWindow._applyingSavedTab = true;
                     launcherWindow.currentTabIndex = idx;
                     tabSwitch.currentIndex = idx;
@@ -194,11 +204,9 @@ ShellOverlayWindow {
     Connections {
         target: Config
         function onSettingsLoaded() {
-            if (launcherWindow.isVisible) {
-                LauncherController.hide();
-            }
             let nextJson = JSON.stringify((Config.rawSettings && Config.rawSettings.launcher) ? Config.rawSettings.launcher : null);
             if (nextJson !== launcherWindow._lastLauncherConfigJson) {
+                if (launcherWindow.isVisible) LauncherController.hide();
                 launcherWindow._lastLauncherConfigJson = nextJson;
                 launcherWindow.configRevision++;
             }
@@ -870,7 +878,114 @@ ShellOverlayWindow {
         return i === sub.length;
     }
 
+    property var pluginBase: []
+    property var pluginTargets: []
+    property string pluginText: ""
+    property int pluginLimit: 5
+    property var pluginRows: ({})
+    property var pluginEntries: ({})
+
+    function reportPluginError(provider, error) {
+        let ctx = PluginManager.contextFor(provider.pluginId);
+        if (ctx) ctx.log.error("launcher provider " + provider.id + " failed: " + error);
+    }
+
+    function pluginMatch(query) {
+        let lead = String(query).replace(/^\s+/, "");
+        let providers = PluginManager.launcherProviders;
+        for (let p of providers) {
+            if (p.prefix !== "" && lead.startsWith(p.prefix)) return { "prefixed": true, "text": lead.slice(p.prefix.length), "providers": [p], "limit": 50 };
+        }
+        let text = lead.trim();
+        let special = text === "" || text.startsWith(">") || text.startsWith("?");
+        return { "prefixed": false, "text": text, "providers": special ? [] : providers.filter(p => p.global), "limit": 5 };
+    }
+
+    function showPluginItems(base, match) {
+        pluginBase = base;
+        pluginTargets = match.providers;
+        pluginText = match.text;
+        pluginLimit = match.limit;
+        pluginRows = ({});
+        pluginEntries = ({});
+        for (let p of match.providers) {
+            try {
+                let result = p.obj.query(match.text);
+                if (result) storePluginItems(p, result);
+            } catch (e) {
+                reportPluginError(p, e);
+            }
+        }
+        applyModelItems(mergedPluginItems());
+    }
+
+    function storePluginItems(provider, items) {
+        let rows = [];
+        try {
+            for (let i = 0; i < items.length && rows.length < pluginLimit; i++) {
+                let item = items[i];
+                if (!item || !item.title) continue;
+                let icon = String(item.iconPath || item.icon || "");
+                let glyph = !item.iconPath && icon !== "" && !/^[A-Za-z0-9_.\/-]+$/.test(icon);
+                let payload = provider.key + " " + (item.id !== undefined && item.id !== null ? item.id : i);
+                pluginEntries[payload] = { "provider": provider, "item": item };
+                rows.push(makeItem("plugin", String(item.title || ""), String(item.subtitle || ""), glyph ? "" : icon, glyph ? icon : (icon === "" ? provider.icon : ""), 0, payload));
+            }
+        } catch (e) {
+            reportPluginError(provider, e);
+        }
+        pluginRows[provider.key] = rows;
+    }
+
+    function mergedPluginItems() {
+        let out = pluginBase;
+        for (let p of pluginTargets) {
+            if (pluginRows[p.key]) out = out.concat(pluginRows[p.key]);
+        }
+        return out;
+    }
+
+    function acceptPluginResults(provider, text, items) {
+        if ((currentTabIndex !== 0 && currentTabId !== provider.key) || text !== pluginText || !items || !pluginTargets.some(p => p.key === provider.key)) return;
+        storePluginItems(provider, items);
+        syncModelItems(mergedPluginItems());
+        if (selectedAppIndex < 0 || selectedAppIndex >= appModel.count) selectedAppIndex = appModel.count > 0 ? 0 : -1;
+    }
+
+    function activatePluginItem(payload) {
+        let entry = pluginEntries[payload];
+        let keepOpen = false;
+        if (entry && entry.provider.obj) {
+            try {
+                keepOpen = entry.provider.obj.activate(entry.item) === false;
+            } catch (e) {
+                reportPluginError(entry.provider, e);
+            }
+        }
+        if (!keepOpen) closeLauncher();
+    }
+
+    Instantiator {
+        model: PluginManager.launcherProviders
+        delegate: Connections {
+            required property var modelData
+            target: modelData.obj
+            function onResultsReady(text, items) {
+                launcherWindow.acceptPluginResults(modelData, text, items);
+            }
+        }
+    }
+
     function applyModelItems(filtered) {
+        syncModelItems(filtered);
+
+        if (appListLoader.item) appListLoader.item.resetScroll();
+        if (appGridLoader.item) appGridLoader.item.resetScroll();
+
+        launcherWindow.selectedAppIndex = appModel.count > 0 ? 0 : -1;
+    }
+
+    function syncModelItems(filtered) {
         let minCount = Math.min(appModel.count, filtered.length);
         for (let i = 0; i < minCount; i++) {
             let cur = appModel.get(i);
@@ -893,11 +1008,6 @@ ShellOverlayWindow {
                 appModel.append(filtered[i]);
             }
         }
-
-        if (appListLoader.item) appListLoader.item.resetScroll();
-        if (appGridLoader.item) appGridLoader.item.resetScroll();
-
-        launcherWindow.selectedAppIndex = appModel.count > 0 ? 0 : -1;
     }
 
     function executeFilter(query) {
@@ -908,6 +1018,13 @@ ShellOverlayWindow {
         let q = query.toLowerCase().trim();
         let filtered = [];
         launcherWindow.specialQuery = rawTrimmed.startsWith(">") || rawTrimmed.startsWith("?");
+
+        let plugins = PluginManager.launcherProviders.length > 0 ? pluginMatch(query) : null;
+        if (plugins && plugins.prefixed) {
+            launcherWindow.specialQuery = true;
+            showPluginItems([], plugins);
+            return;
+        }
 
         if (rawTrimmed.startsWith(">")) {
             let cmd = rawTrimmed.substring(1).trim();
@@ -948,6 +1065,7 @@ ShellOverlayWindow {
                 10000000,
                 term.length > 0 ? SearchProviders.urlFor(launcherWindow.searchProvider, term) : ""
             ));
+            pluginTargets = [];
             applyModelItems(filtered);
             return;
         }
@@ -1021,7 +1139,8 @@ ShellOverlayWindow {
             });
         }
 
-        applyModelItems(filtered);
+        if (plugins) showPluginItems(filtered, plugins);
+        else applyModelItems(filtered);
     }
 
     function activateIndex(index) {
@@ -1077,9 +1196,10 @@ ShellOverlayWindow {
         case "command":
             if (item.payload && item.payload.trim().length > 0) {
                 let term = launcherWindow.terminalCommand ? launcherWindow.terminalCommand.trim() : "";
-                let fullCmd = term !== "" ? (term + " " + item.payload) : item.payload;
+                let needsShell = /[&|;<>()\n]/.test(item.payload);
+                let fullCmd = term === "" ? item.payload : (term + (needsShell ? " bash -c \"$1\"" : " " + item.payload));
                 Quickshell.execDetached({
-                    command: ["bash", "-c", fullCmd],
+                    command: ["bash", "-c", fullCmd, "_", item.payload],
                     environment: AppMatcher.launchEnvironment
                 });
             }
@@ -1088,6 +1208,9 @@ ShellOverlayWindow {
         case "calc":
             Quickshell.execDetached(["wl-copy", "--", item.payload]);
             closeLauncher();
+            return;
+        case "plugin":
+            activatePluginItem(item.payload);
             return;
         case "widget":
             launchWidget(item.name, item.payload);
@@ -1338,6 +1461,7 @@ ShellOverlayWindow {
                     placeholderText: {
                         let _lang = I18n.currentLang;
                         let t = launcherWindow.activeTab;
+                        if (t.title) return t.placeholder || I18n.t("applauncher.placeholder_plugin", { name: t.title });
                         return I18n.t(t.placeholderKey, t.placeholderFallback);
                     }
                     showClearButton: true
@@ -1363,12 +1487,12 @@ ShellOverlayWindow {
                     }
 
                     Keys.onTabPressed: function(event) {
-                        launcherWindow.currentTabIndex = (launcherWindow.currentTabIndex + 1) % 4;
+                        launcherWindow.currentTabIndex = (launcherWindow.currentTabIndex + 1) % launcherWindow.tabs.length;
                         tabSwitch.currentIndex = launcherWindow.currentTabIndex;
                         event.accepted = true;
                     }
                     Keys.onBacktabPressed: function(event) {
-                        launcherWindow.currentTabIndex = (launcherWindow.currentTabIndex + 3) % 4;
+                        launcherWindow.currentTabIndex = (launcherWindow.currentTabIndex + launcherWindow.tabs.length - 1) % launcherWindow.tabs.length;
                         tabSwitch.currentIndex = launcherWindow.currentTabIndex;
                         event.accepted = true;
                     }
@@ -1692,7 +1816,7 @@ ShellOverlayWindow {
                                         if (itemTop < curContentY) {
                                             newContentY = itemTop;
                                         } else if (itemBottom > curContentY + height) {
-                                            newContentY = itemBottom - height;
+                                            newContentY = Math.min(itemTop, itemBottom - height);
                                         }
 
                                         newContentY = Math.max(0, Math.min(maxScroll, newContentY));
@@ -1902,7 +2026,7 @@ ShellOverlayWindow {
                                                             property bool failedLoad: false
                                                             cache: false
 
-                                                            visible: (!model.fontIcon || model.fontIcon === "") && source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(source)
+                                                            visible: (!model.fontIcon || model.fontIcon === "") && source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(delegateIcon)
 
                                                             source: {
                                                                 if (model.fontIcon && model.fontIcon !== "") return "";
@@ -1960,6 +2084,7 @@ ShellOverlayWindow {
                                                         id: delegateText
                                                         Layout.fillWidth: true
                                                         text: model.name
+                                                        textFormat: Text.PlainText
                                                         font.family: ThemeBackend.fontFamily
                                                         font.pixelSize: launcherWindow.s(12)
                                                         font.weight: delegateRoot.isSelected ? Font.Bold : Font.Medium
@@ -1976,6 +2101,7 @@ ShellOverlayWindow {
                                                         Layout.fillWidth: true
                                                         visible: model.description !== undefined && model.description !== null && model.description !== ""
                                                         text: model.description || ""
+                                                        textFormat: Text.PlainText
                                                         font.family: ThemeBackend.fontFamily
                                                         font.pixelSize: launcherWindow.s(10)
                                                         font.weight: Font.Normal
@@ -2106,7 +2232,7 @@ ShellOverlayWindow {
                                         if (itemTop < curContentY) {
                                             newContentY = itemTop;
                                         } else if (itemBottom > curContentY + height) {
-                                            newContentY = itemBottom - height;
+                                            newContentY = Math.min(itemTop, itemBottom - height);
                                         }
 
                                         newContentY = Math.max(0, Math.min(maxScroll, newContentY));
@@ -2233,7 +2359,7 @@ ShellOverlayWindow {
                                                     anchors.fill: parent
                                                     property bool failedLoad: false
                                                     cache: false
-                                                    visible: (!model.fontIcon || model.fontIcon === "") && source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(source)
+                                                    visible: (!model.fontIcon || model.fontIcon === "") && source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(appGridIcon)
                                                     source: {
                                                         if (model.fontIcon && model.fontIcon !== "") return "";
                                                         return AppMatcher.iconSource(model.icon);
@@ -2272,6 +2398,7 @@ ShellOverlayWindow {
                                                 anchors.rightMargin: launcherWindow.s(4)
                                                 anchors.bottomMargin: launcherWindow.s(6)
                                                 text: model.name
+                                                textFormat: Text.PlainText
                                                 font.family: ThemeBackend.fontFamily
                                                 font.pixelSize: launcherWindow.s(10)
                                                 font.weight: appGridDelegateRoot.isSelected ? Font.Bold : Font.Medium
@@ -2406,7 +2533,7 @@ ShellOverlayWindow {
                                         if (itemTop < curContentY) {
                                             newContentY = itemTop;
                                         } else if (itemBottom > curContentY + height) {
-                                            newContentY = itemBottom - height;
+                                            newContentY = Math.min(itemTop, itemBottom - height);
                                         }
 
                                         newContentY = Math.max(0, Math.min(maxScroll, newContentY));
@@ -2541,6 +2668,7 @@ ShellOverlayWindow {
                                                 anchors.rightMargin: launcherWindow.s(4)
                                                 anchors.bottomMargin: launcherWindow.s(4)
                                                 text: model.name
+                                                textFormat: Text.PlainText
                                                 font.family: ThemeBackend.fontFamily
                                                 font.pixelSize: launcherWindow.s(9)
                                                 font.weight: emojiDelegateRoot.isSelected ? Font.Bold : Font.Normal

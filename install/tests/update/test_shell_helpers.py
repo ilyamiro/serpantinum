@@ -11,6 +11,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 OPEN_TERMINAL = REPO / "src" / "scripts" / "update" / "open_terminal.sh"
 DAEMON = REPO / "bin" / "serpantinumd"
+CACHING = REPO / "src" / "scripts" / "caching.sh"
 WHATS_NEW = REPO / "src" / "scripts" / "whats_new.sh"
 
 
@@ -182,7 +183,7 @@ class TestDaemonSingleInstance(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             lock = Path(tmp) / "serpantinumd.lock"
             fake_daemon = Path(tmp) / "serpantinumd"
-            fake_daemon.write_text('exec 9>"$1"\nflock -n 9 || exit 1\nwhile :; do sleep 0.1; done\n', encoding="utf-8")
+            fake_daemon.write_text('exec 9>"$1"\nflock -n 9 || exit 1\nwhile :; do sleep 0.1 9>&-; done\n', encoding="utf-8")
             holder = subprocess.Popen(["bash", str(fake_daemon), str(lock)])
             opener = None
             try:
@@ -279,6 +280,60 @@ class TestWhatsNewCheck(unittest.TestCase):
     def test_skips_after_rollback_to_older_release(self):
         self.assertEqual(self.check("2.8.0", "2.8.0", "2.9.0"), "SKIP")
         self.assertEqual(self.check("2.8.0", "2.8.0", "2.8.10"), "SKIP")
+
+
+class TestVersionStateSync(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.home = Path(tmp.name)
+        self.base = self.home / ".local" / "share" / "serpantinum"
+        self.state = self.home / ".local" / "state" / "serpantinum" / "version"
+        for ver in ("2.8.3", "2.8.0"):
+            self.make_tree(self.base / "versions" / ver, ver)
+        self.switch("2.8.3")
+
+    def make_tree(self, tree: Path, ver: str) -> None:
+        (tree / "src" / "quickshell" / "quickactions").mkdir(parents=True)
+        (tree / "src" / "scripts").mkdir()
+        shutil.copy(CACHING, tree / "src" / "scripts" / "caching.sh")
+        (tree / "src" / "version.txt").write_text(f"{ver}\n", encoding="utf-8")
+
+    def switch(self, ver: str) -> None:
+        current = self.base / "current"
+        current.unlink(missing_ok=True)
+        current.symlink_to(f"versions/{ver}")
+
+    def source(self, tree: Path) -> str:
+        subprocess.run(
+            ["bash", "-euc", 'source "$1/src/scripts/caching.sh"', "_", str(tree)],
+            env={"PATH": os.environ["PATH"], "HOME": str(self.home), "XDG_RUNTIME_DIR": str(self.home)},
+            check=True,
+            capture_output=True,
+            timeout=10,
+        )
+        return self.state.read_text(encoding="utf-8") if self.state.is_file() else ""
+
+    def test_inactive_tree_leaves_the_saved_version_alone(self):
+        self.source(self.base / "versions" / "2.8.0")
+        self.assertFalse(self.state.exists())
+        before = self.source(self.base / "current")
+        self.assertEqual(before, 'SERPANTINUM_VERSION="2.8.3"\n')
+        self.assertEqual(self.source(self.base / "versions" / "2.8.0"), before)
+
+    def test_switching_current_updates_the_saved_version(self):
+        self.source(self.base / "versions" / "2.8.3")
+        self.switch("2.8.0")
+        self.assertEqual(
+            self.source(self.base / "versions" / "2.8.0"),
+            'SERPANTINUM_VERSION="2.8.0"\nPREVIOUS_VERSION="2.8.3"\n',
+        )
+
+    def test_tree_outside_the_managed_versions_still_syncs(self):
+        self.source(self.base / "current")
+        package = self.home / "package"
+        self.make_tree(package, "2.9.0")
+        self.assertIn('SERPANTINUM_VERSION="2.9.0"', self.source(package))
 
 
 if __name__ == "__main__":
