@@ -35,6 +35,7 @@
 , serpantinum-audio ? callPackage ./audio.nix { }
 , serpantinum-gamma ? callPackage ./gamma.nix { }
 , serpantinum-core ? callPackage ./core.nix { }
+, libwebp
 , ...
 }:
 let
@@ -70,6 +71,7 @@ let
     serpantinum-audio
     serpantinum-gamma
     serpantinum-core
+    libwebp
   ];
   qtDeps = [
     quickshell
@@ -89,7 +91,7 @@ stdenv.mkDerivation (finalAttrs: {
     );
   };
   nativeBuildInputs = [ makeWrapper qt6.wrapQtAppsHook ];
-  buildInputs = qtDeps ++ [ libpulseaudio pipewire ];
+  buildInputs = qtDeps ++ [ libpulseaudio pipewire libwebp ];
   dontConfigure = true;
   dontBuild = true;
   dontWrapQtApps = true;
